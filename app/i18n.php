@@ -106,6 +106,17 @@ function todo(string $key): string
 }
 
 /**
+ * Le texte de cette clé est-il fourni ? Faux tant qu'il reste un marqueur « [À FOURNIR : …] » : une section dont le
+ * texte manque n'est pas rendue (jamais de todo() surligné en ligne).
+ */
+function provided(string $key): bool
+{
+    $value = raw($key);
+
+    return is_string($value) && $value !== $key && !str_starts_with($value, '[À FOURNIR');
+}
+
+/**
  * Liste traduite, non échappée : chaque valeur affichée passe par e().
  */
 function tl(string $key): array
