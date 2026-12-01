@@ -1379,9 +1379,9 @@ expect "« Ajouter à mes contacts » : page et carte vers la fiche du dossier" 
 card=$(curl -s "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")
 expect "carte de visite : servie, ni style, ni script, ni image en ligne" "200|0|0|0" \
     "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")|$(grep -c ' style=\|<style' <<< "$card")|$(grep -c '<script' <<< "$card")|$(grep -c 'data:' <<< "$card")"
-# Fichiers appelés par les pages : tous présents, sauf hero-bureau-recul.jpg, absent du kit fourni (question à Marwan).
+# Fichiers appelés par les pages : tous présents (visuel 2 du diaporama fourni par Marwan le 01/12/2026).
 missing=$(cat "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" | grep -oE "assets/[A-Za-z0-9._-]+" | sort -u | while read -r f; do [[ -e "$PARTNER_DIR/$f" ]] || echo "$f"; done | paste -sd '|' -)
-expect "fichiers appelés présents (seul manque connu : le visuel 2 du diaporama)" "assets/hero-bureau-recul.jpg" "$missing"
+expect "fichiers appelés présents" "" "$missing"
 expect "aucune image de plus de 500 Ko, aucun .DS_Store ni fichier de macOS, aucun fichier inutilisé" "0|0|0" \
     "$(find "$PARTNER_DIR" -type f \( -name '*.jpg' -o -name '*.png' \) -size +500k | wc -l | tr -d ' ')|$(find public/partenaires -name '.DS_Store' -o -name '__MACOSX' -o -name '._*' | wc -l | tr -d ' ')|$(for f in "$PARTNER_DIR"/assets/*; do grep -q "assets/$(basename "$f")" "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" || echo "$f"; done | wc -l | tr -d ' ')"
 expect "aucun service tiers chargé (seulement des liens de partage et WhatsApp)" "" \
