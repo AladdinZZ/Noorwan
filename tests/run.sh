@@ -51,6 +51,29 @@ token() { curl -s "$BASE_URL/contact.php?lang=fr" | sed -n '/<form class="contac
 # Textes attendus par langue (bash 3.2 de macOS : pas de tableau associatif). by_lang LANGUE FR EN AR
 by_lang() { case "$1" in fr) echo "$2" ;; en) echo "$3" ;; ar) echo "$4" ;; esac; }
 
+# Accueil (01/12/2026) : COMING_SOON, vrai par défaut, remplace l'accueil par la page d'attente. Pour tester les deux
+# états quel que soit le .env du site testé, deux serveurs intégrés de PHP sont lancés ici, réglés par l'environnement
+# (qui l'emporte sur .env) : FULL_URL avec l'accueil complet, SOON_URL avec la page d'attente. Arrêtés en fin de script.
+free_port() { "$PHP" -r '$s = stream_socket_server("tcp://127.0.0.1:0"); $n = stream_socket_get_name($s, false); echo substr($n, strrpos($n, ":") + 1);'; }
+SERVER_PIDS=()
+start_site() { # start_site VARIABLE VALEUR_DE_COMING_SOON [VARIABLE=VALEUR...] : lance un serveur, son adresse dans VARIABLE
+    local name="$1" value="$2" port; shift 2
+    port=$(free_port)
+    env COMING_SOON="$value" "$@" "$PHP" -S "127.0.0.1:$port" -t public tests/router.php >/dev/null 2>&1 &
+    SERVER_PIDS+=($!)
+    for _ in $(seq 1 50); do
+        curl -s -o /dev/null "http://127.0.0.1:$port/robots.txt" && break
+        sleep 0.1
+    done
+    printf -v "$name" 'http://127.0.0.1:%s' "$port"
+}
+stop_sites() { for pid in "${SERVER_PIDS[@]}"; do kill "$pid" 2>/dev/null; done; }
+trap stop_sites EXIT
+start_site FULL_URL false
+start_site SOON_URL true
+# Rendus en ligne de commande (public/index.php lu par PHP) : l'accueil complet, sauf réglage explicite.
+export COMING_SOON=false
+
 echo "1. Syntaxe PHP"
 while IFS= read -r file; do
     if "$PHP" -l "$file" >/dev/null 2>&1; then :; else fail "php -l $file"; fi
@@ -64,8 +87,8 @@ for page in "" consulting solutions.php edition.php connect contact.php mentions
         expect "/${page:-index} lang=$lang" 200 "$code"
     done
 done
-expect "langue inconnue retombe sur fr" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/?lang=xx")"
-grep -q '<html lang="ar" dir="rtl">' <(curl -s "$BASE_URL/?lang=ar") && pass "arabe en RTL" || fail "arabe en RTL"
+expect "langue inconnue retombe sur fr" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$FULL_URL/?lang=xx")"
+grep -q '<html lang="ar" dir="rtl">' <(curl -s "$FULL_URL/?lang=ar") && pass "arabe en RTL" || fail "arabe en RTL"
 expect "fichier .env inaccessible" 404 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/../.env")"
 expect "dossier app/ inaccessible" 404 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/../app/bootstrap.php")"
 expect "dossier bin/ inaccessible" 404 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/../bin/purge-contacts.php")"
@@ -79,7 +102,7 @@ expect "ancienne icône retirée" 404 "$(curl -s -o /dev/null -w '%{http_code}' 
 
 echo "2 bis. Ressources"
 for lang in fr en ar; do
-    html=$(curl -s "$BASE_URL/?lang=$lang")
+    html=$(curl -s "$FULL_URL/?lang=$lang")
     external=$(echo "$html" | grep -oE '<(link|script|img)[^>]+(href|src)="https?://[^"]+"' | grep -v "rel=\"canonical\"\|rel=\"alternate\"")
     if [[ -z "$external" ]]; then pass "aucune ressource externe ($lang)"; else fail "ressource externe ($lang) : $external"; fi
     if echo "$html" | grep -qE '>(À propos|About|من نحن)<'; then fail "« À propos » encore dans le menu ($lang)"; else pass "pas de « À propos » ($lang)"; fi
@@ -143,7 +166,7 @@ done
 
 echo "2 sexies. Accueil (v6) : haut de page, puis un résumé par onglet avec « En savoir plus »"
 for lang in fr en ar; do
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(curl -s "$FULL_URL/?lang=$lang")
     hero=$(sed -n '/<section id="top" class="screen hero"/,/<\/section>/p' <<< "$home")
     expect "haut de page : sans petit titre, titre en deux temps, accroche, 2 liens, visuel ($lang)" "0|1|1|1|2|1" \
         "$(grep -c 'class="eyebrow' <<< "$hero")|$(grep -c '<h1 id="hero-title" class="h1">' <<< "$hero")|$(grep -c 'class="h1-soft"' <<< "$hero")|$(grep -c 'class="lead"' <<< "$hero")|$(grep -c 'class="more"' <<< "$hero")|$(grep -c 'class="hero-visual"' <<< "$hero")"
@@ -169,9 +192,10 @@ for lang in fr en ar; do
     footer=$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$home")
     grep -q "href=\"edition.php?lang=$lang#catalogue\"" <<< "$footer" && pass "pied de page : page Édition gardée ($lang)" || fail "pied de page : lien vers la page Édition ($lang)"
     grep -q 'id="contact" class="screen screen-mist cta"' <<< "$home" && pass "bandeau contact en bas de l'accueil ($lang)" || fail "bandeau contact ($lang)"
-    # Seuls textes à fournir de l'accueil : titre et phrase de l'arbre des applications (27/11/2026).
-    expect "accueil : textes à fournir seulement dans l'arbre des applications ($lang)" "2|0" \
-        "$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home" | grep -c '<mark class="todo">')|$(sed '/<section id="arbre"/,/<\/section>/d' <<< "$home" | grep -c '<mark class="todo">')"
+    # Titre et phrase de l'arbre des applications encore à fournir (01/12/2026) : la section n'est pas rendue, aucun
+    # texte à fournir en ligne.
+    expect "accueil : arbre absent tant que ses textes manquent, aucun texte à fournir ($lang)" "0|0|0" \
+        "$(grep -c '<section id="arbre"' <<< "$home")|$(grep -c '<mark class="todo">' <<< "$home")|$(grep -c 'FOURNIR' <<< "$home")"
     why=$(sed -n '/aria-labelledby="why-title"/,/<\/section>/p' <<< "$home")
     expect "Pourquoi Noorwan : texte et trois points forts, sans chiffre ($lang)" "1|3|0" \
         "$(grep -c '<p class="lead">' <<< "$why")|$(sed -n '/<ul class="why-points">/,/<\/ul>/p' <<< "$why" | grep -c '<li>')|$(sed -n '/<ul class="why-points">/,/<\/ul>/p' <<< "$why" | grep -cE '[0-9]')"
@@ -234,7 +258,7 @@ expect "couverture_belles_manieres.webp servie" 200 "$(curl -s -o /dev/null -w '
 echo "2 nonies. Solutions : un produit par ligne (Inteek, Reserva, Noorwan Connect, Noor), Inteek une seule fois"
 grep -q '/solutions.php?lang=fr</loc>' <<< "$sitemap" && pass "page Solutions dans le plan du site" || fail "page Solutions absente du plan du site"
 for lang in fr en ar; do
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(curl -s "$FULL_URL/?lang=$lang")
     nav=$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home")
     grep -q "href=\"solutions.php?lang=$lang\">$(by_lang "$lang" "Solutions" "Solutions" "الحلول")<" <<< "$nav" && pass "menu : Solutions mène à solutions.php ($lang)" || fail "menu : lien Solutions ($lang)"
     for page in solutions.php; do
@@ -408,7 +432,7 @@ expect "autre hôte (127.0.0.1) : hôte seul" "-|15552000|/|Lax|false|false" "$(
 expect "faux sous-domaine (evilnoorwan.com) : hôte seul" "-" "$(options evilnoorwan.com on | cut -d'|' -f1)"
 
 echo "2 terdecies. CSP"
-csp_served=$(curl -sI "$BASE_URL/?lang=fr" | grep -i '^Content-Security-Policy:')
+csp_served=$(curl -sI "$FULL_URL/?lang=fr" | grep -i '^Content-Security-Policy:')
 if grep -q 'unsafe-inline' <<< "$csp_served"; then fail "CSP servie : unsafe-inline"; else pass "CSP servie : sans unsafe-inline"; fi
 if [[ -z "$(config GTM_ID)" ]]; then
     if grep -qiE 'google|nonce-' <<< "$csp_served"; then fail "CSP servie sans GTM_ID : ouverte à Google"; else pass "CSP servie sans GTM_ID : fermée à Google"; fi
@@ -449,15 +473,15 @@ expect "www.noorwan.com : ancien cookie de l'hôte effacé, puis cookie commun s
     "$(grep -ciE '^Set-Cookie: nw_consent=deleted;.*path=/' <<< "$(grep -vi 'domain=' <<< "$response")")|$(grep -ciE '^Set-Cookie: nw_consent=v1\.a1\.m1;.*domain=\.noorwan\.com' <<< "$response")"
 expect "jeton signé : choix forgé refusé" 400 "$(curl -s -o /dev/null -w '%{http_code}' -X POST -d 'token=1.2.3&choice=all' "$BASE_URL/consent.php")"
 # Ancienne valeur du site : recopiée dans la valeur commune à la première page vue (« granted » : la mesure seule).
-response=$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=granted' "$BASE_URL/?lang=fr")
+response=$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=granted' "$FULL_URL/?lang=fr")
 grep -q 'Set-Cookie: nw_consent=v1.a1.m0;' <<< "$response" && pass "ancien « granted » recopié en v1.a1.m0" || fail "ancien « granted » : $(grep -i '^Set-Cookie' <<< "$response")"
-response=$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=denied' "$BASE_URL/?lang=fr")
+response=$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=denied' "$FULL_URL/?lang=fr")
 grep -q 'Set-Cookie: nw_consent=v1.a0.m0;' <<< "$response" && pass "ancien « denied » recopié en v1.a0.m0" || fail "ancien « denied » : $(grep -i '^Set-Cookie' <<< "$response")"
-response=$(curl -s -D - -o /dev/null -H 'Host: noorwan.com' -H 'Cookie: nw_consent=granted' "$BASE_URL/?lang=fr")
+response=$(curl -s -D - -o /dev/null -H 'Host: noorwan.com' -H 'Cookie: nw_consent=granted' "$FULL_URL/?lang=fr")
 expect "noorwan.com : ancien cookie de l'hôte effacé et recopié sur .noorwan.com" "1|1" \
     "$(grep -vi 'domain=' <<< "$response" | grep -ci '^Set-Cookie: nw_consent=deleted')|$(grep -ciE '^Set-Cookie: nw_consent=v1\.a1\.m0;.*domain=\.noorwan\.com' <<< "$response")"
-expect "valeur commune déjà là : rien n'est recopié" 0 "$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=v1.a0.m0' "$BASE_URL/?lang=fr" | grep -ci '^Set-Cookie: nw_consent')"
-expect "sans cookie : aucun cookie posé" 0 "$(curl -s -D - -o /dev/null "$BASE_URL/?lang=fr" | grep -ci '^Set-Cookie: nw_consent')"
+expect "valeur commune déjà là : rien n'est recopié" 0 "$(curl -s -D - -o /dev/null -H 'Cookie: nw_consent=v1.a0.m0' "$FULL_URL/?lang=fr" | grep -ci '^Set-Cookie: nw_consent')"
+expect "sans cookie : aucun cookie posé" 0 "$(curl -s -D - -o /dev/null "$FULL_URL/?lang=fr" | grep -ci '^Set-Cookie: nw_consent')"
 
 echo "2 quindecies. Lanceur des sites (M-121)"
 # launch [VARIABLE=valeur ...] : accueil en français rendu hors serveur, lanceur et anciennes adresses vides (adresses par défaut).
@@ -510,7 +534,7 @@ expect "plus aucune ligne « Écosystème Noorwan » (pied de page, volet du men
     "$(grep -cE 'class="(ecosystem|panel-ecosystem)"|Écosystème Noorwan|Noorwan ecosystem|منظومة Noorwan' <<< "$html")|$(grep -c 'ecosystem' app/layout/header.php app/layout/footer.php public/assets/css/site.css | awk -F: '{ n += $2 } END { print n }')|$(grep -c '^ECOSYSTEM_' .env.example)|$(grep -c "'ecosystem' =>" lang/fr.php lang/en.php lang/ar.php | awk -F: '{ n += $2 } END { print n }')"
 [[ ! -e app/layout/ecosystem.php ]] && pass "gabarit ecosystem.php retiré" || fail "gabarit ecosystem.php encore présent"
 for lang in fr en ar; do
-    html=$(curl -s "$BASE_URL/?lang=$lang")
+    html=$(curl -s "$FULL_URL/?lang=$lang")
     expect "lanceur traduit : bouton, titre, nom du site courant ($lang)" "1|1|1" \
         "$(grep -c "<a class=\"launcher-toggle\" href=\"#launcher-panel\" aria-controls=\"launcher-panel\" aria-expanded=\"false\" aria-label=\"$(by_lang "$lang" "Sites Noorwan" "Noorwan sites" "مواقع Noorwan")\"" <<< "$html")|$(grep -c "class=\"panel-title\">$(by_lang "$lang" "Sites Noorwan" "Noorwan sites" "مواقع Noorwan")</h2>" <<< "$html")|$(grep -c "href=\"./?lang=$lang\" data-launcher-site=\"noorwan\" aria-current=\"page\"" <<< "$html")"
 done
@@ -700,7 +724,7 @@ for base in reserva inteek noor hero universe-consulting universe-solutions univ
   done
 done
 for lang in fr en ar; do
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(curl -s "$FULL_URL/?lang=$lang")
     expect "accueil : sept illustrations décoratives ($lang)" 7 "$(grep -cE '<img class="illus" src="assets/img/(hero|universe-(consulting|solutions)|connect-hero|step-(field|build|improve))\.svg" alt=""' <<< "$home")"
     expect "méthode : trois étapes ($lang)" 3 "$(sed -n '/id="methode"/,/<\/section>/p' <<< "$home" | grep -c '<span class="method-num"')"
     # Photo de contact (v7) : bandeau de l'accueil (chargée à la demande), texte alternatif traduit.
@@ -816,7 +840,7 @@ for lang in fr en ar; do
             grep 'aria-current="page"' <<< "$nav" | grep -qE "href=\"(\./)?$tab(\.php)?\?" && pass "onglet actif : $tab ($lang)" || fail "onglet actif attendu : $tab ($lang)"
         done
     done
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(curl -s "$FULL_URL/?lang=$lang")
     expect "accueil : aucun onglet actif dans la barre, « Accueil » actif dans le volet ($lang)" "0|1" \
         "$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home" | grep -c 'aria-current="page"')|$(sed -n '/<nav id="nav-mobile"/,/<\/nav>/p' <<< "$home" | grep -c "href=\"./?lang=$lang\" aria-current=\"page\"")"
     expect "titre « Une même exigence, quel que soit le projet » ($lang)" 1 "$(grep -c "id=\"why-title\" class=\"h2\">$(by_lang "$lang" "Une même exigence, quel que soit le projet" "One standard, whatever the project" "معيار واحد، أيًّا كان المشروع")<" <<< "$home")"
@@ -846,7 +870,7 @@ for lang in fr en ar; do
         "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : deux personnes assemblent des écrans d\\'application et des modules reliés entre eux." "Illustration: two people assemble app screens and connected modules." "رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.")'," "lang/$lang.php")"
 done
 for lang in fr en ar; do
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(curl -s "$FULL_URL/?lang=$lang")
     why=$(sed -n '/aria-labelledby="why-title"/,/<\/section>/p' <<< "$home")
     expect "point 2 de « Pourquoi Noorwan » : « Nos savoir-faire » ($lang)" 1 \
         "$(grep -c "<li><strong>$(by_lang "$lang" "Nos savoir-faire" "What we do best" "خبراتنا")</strong>" <<< "$why")"
@@ -968,7 +992,7 @@ full() {
 }
 for page in index.php consulting.php solutions.php edition.php connect.php contact.php mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        html=$(curl -s "$BASE_URL/${page/consulting.php/consulting}?lang=$lang")
+        html=$(curl -s "$FULL_URL/${page/consulting.php/consulting}?lang=$lang")
         header=$(sed -n '/<header class="site-header">/,/<\/header>/p' <<< "$html")
         # En-tête fixe : Menu, logo, liens, langue, thème, lanceur des sites, Connexion, dans cet ordre.
         expect "en-tête : Menu, logo, liens, langue, thème, lanceur, Connexion (${page%.php}, $lang)" "menu-toggle|logo|nav-desktop|lang-menu|theme-toggle|launcher-toggle|account-toggle" \
@@ -1109,7 +1133,7 @@ expect "captures du manifeste (téléphone et ordinateur) à leur taille" 2 "$sh
 for lang in fr en ar; do
     expect "manifeste déclaré avec les identifiants ($lang)" 1 "$(curl -s "$BASE_URL/contact.php?lang=$lang" | grep -c '<link rel="manifest" href="manifest.json" crossorigin="use-credentials">')"
 done
-csp=$(curl -sI "$BASE_URL/?lang=fr" | grep -i '^Content-Security-Policy:')
+csp=$(curl -sI "$FULL_URL/?lang=fr" | grep -i '^Content-Security-Policy:')
 expect "CSP : worker-src et manifest-src du site seulement" "1|1" "$(grep -c "worker-src 'self';" <<< "$csp")|$(grep -c "manifest-src 'self';" <<< "$csp")"
 # Service worker : à la racine du site, page hors ligne seulement, jamais une page ni une réponse gardée.
 expect "service worker et page hors ligne servis" "200|200|200" \
@@ -1131,18 +1155,18 @@ done
 # par un QR code ou la grille des sites, à chaque visite (« Plus tard » sans cookie), absente de l'application Android.
 bar_auto() { curl -s "$@" | grep -oE '<section id="install-bar" class="install-bar" aria-labelledby="install-bar-title" data-auto="[01]" hidden>' | grep -oE 'data-auto="[01]"' | grep -oE '[01]'; }
 expect "barre : accueil 1, autre page 0, ?via=qr 1, ?via=launcher 1, ?via inconnu 0" "1|0|1|1|0" \
-    "$(bar_auto "$BASE_URL/?lang=fr")|$(bar_auto "$BASE_URL/contact.php?lang=fr")|$(bar_auto "$BASE_URL/contact.php?lang=fr&via=qr")|$(bar_auto "$BASE_URL/edition.php?lang=en&via=launcher")|$(bar_auto "$BASE_URL/contact.php?lang=fr&via=autre")"
+    "$(bar_auto "$FULL_URL/?lang=fr")|$(bar_auto "$BASE_URL/contact.php?lang=fr")|$(bar_auto "$BASE_URL/contact.php?lang=fr&via=qr")|$(bar_auto "$BASE_URL/edition.php?lang=en&via=launcher")|$(bar_auto "$BASE_URL/contact.php?lang=fr&via=autre")"
 expect "barre : revient à chaque visite, même avec l'ancien cookie « Plus tard » (accueil, ?via=qr, ?via=launcher)" "1|1|1" \
-    "$(bar_auto -H 'Cookie: nw_install_later=1' "$BASE_URL/?lang=fr")|$(bar_auto -H 'Cookie: nw_install_later=1' "$BASE_URL/contact.php?lang=fr&via=qr")|$(bar_auto -H 'Cookie: nw_install_later=1' "$BASE_URL/edition.php?lang=fr&via=launcher")"
+    "$(bar_auto -H 'Cookie: nw_install_later=1' "$FULL_URL/?lang=fr")|$(bar_auto -H 'Cookie: nw_install_later=1' "$BASE_URL/contact.php?lang=fr&via=qr")|$(bar_auto -H 'Cookie: nw_install_later=1' "$BASE_URL/edition.php?lang=fr&via=launcher")"
 expect "ancien cookie « Plus tard » effacé une fois (hôte seul, Path=/), rien posé sans lui" "1|0" \
-    "$(curl -s -o /dev/null -D - -H 'Cookie: nw_install_later=1' "$BASE_URL/?lang=fr" | grep -ciE '^set-cookie: nw_install_later=deleted; expires=[^;]+; Max-Age=0; path=/; samesite=lax')|$(curl -s -o /dev/null -D - "$BASE_URL/?lang=fr" | grep -ci '^set-cookie: nw_install_later')"
+    "$(curl -s -o /dev/null -D - -H 'Cookie: nw_install_later=1' "$FULL_URL/?lang=fr" | grep -ciE '^set-cookie: nw_install_later=deleted; expires=[^;]+; Max-Age=0; path=/; samesite=lax')|$(curl -s -o /dev/null -D - "$FULL_URL/?lang=fr" | grep -ci '^set-cookie: nw_install_later')"
 app_ua='Mozilla/5.0 (Linux; Android 14; Pixel 8; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 NoorwanApp/Noorwan'
 for path in "/?lang=fr" "/contact.php?lang=ar&via=qr"; do
     html=$(curl -s -A "$app_ua" "$BASE_URL$path")
     expect "application Android (agent NoorwanApp) : ni barre ni entrée du menu ($path)" "0|0" "$(grep -c 'id="install-bar"' <<< "$html")|$(grep -c 'data-install-open' <<< "$html")"
 done
 for lang in fr en ar; do
-    html=$(curl -s "$BASE_URL/?lang=$lang")
+    html=$(curl -s "$FULL_URL/?lang=$lang")
     bar=$(sed -n '/<section id="install-bar"/,/<\/section>/p' <<< "$html")
     expect "barre traduite : titre, phrase, deux étapes de l'iPhone, Installer, Plus tard ($lang)" "1|1|1|1|1|1" \
         "$(grep -c "<p id=\"install-bar-title\" class=\"install-title\">$(by_lang "$lang" "Installer l&apos;application Noorwan" "Install the Noorwan app" "ثبّت تطبيق Noorwan")</p>" <<< "$bar")|$(grep -c 'class="install-text" data-install-for="android"' <<< "$bar")|$(grep -c "<span>$(by_lang "$lang" "Touchez le bouton Partager" "Tap the Share button" "المس زر المشاركة")</span>" <<< "$bar")|$(grep -c '<rect x="4" y="4" width="16" height="16" rx="4"/>' <<< "$bar")|$(grep -c "data-install-for=\"android\" data-install-now>$(by_lang "$lang" "Installer" "Install" "تثبيت")</button>" <<< "$bar")|$(grep -c "data-install-later>$(by_lang "$lang" "Plus tard" "Later" "لاحقًا")</button>" <<< "$bar")"
@@ -1182,8 +1206,22 @@ done
 expect "application Android : agent NoorwanApp/Noorwan (le site n'y propose pas l'installation)" "NoorwanApp/Noorwan" "$(cap_value "['appendUserAgent']")"
 
 echo "8. Arbre des applications (accueil, 27/11/2026)"
+# Le titre et la phrase de la section sont encore à fournir : la section n'est pas rendue (contrôlé en 2 sexies). Ses
+# contrôles portent sur une copie du site dont ces deux textes sont remplis, rendue en ligne de commande.
+TREE_ROOT=$(mktemp -d)
+cp -a app lang public "$TREE_ROOT"/
+[[ -f .env ]] && cp .env "$TREE_ROOT"/
+for file in "$TREE_ROOT"/lang/*.php; do
+    sed -i.bak -e "s/'\[À FOURNIR : titre de la section arbre\]'/'Titre essai arbre'/" -e "s/'\[À FOURNIR : phrase de la section arbre\]'/'Phrase essai arbre'/" "$file"
+done
+tree_home() { # tree_home LANGUE [VARIABLE=VALEUR...] : accueil complet de la copie
+    local lang="$1"; shift
+    (cd "$TREE_ROOT" && env COMING_SOON=false "$@" "$PHP" -r '$_GET["lang"] = "'"$lang"'"; require "public/index.php";' 2>&1)
+}
 for lang in fr en ar; do
-    home=$(curl -s "$BASE_URL/?lang=$lang")
+    home=$(tree_home "$lang")
+    expect "arbre : titre et phrase fournis, sans surlignage ($lang)" "1|1|0" \
+        "$(grep -c '<h2 id="tree-title" class="h2">Titre essai arbre</h2>' <<< "$home")|$(grep -c '<p class="lead">Phrase essai arbre</p>' <<< "$home")|$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home" | grep -c '<mark class="todo">')"
     tree=$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home")
     expect "arbre : après les univers, avant la méthode ($lang)" "univers|arbre|methode" \
         "$(grep -oE '<(div|section) id="(univers|arbre|methode)"' <<< "$home" | sed -E 's/.*id="([a-z]+)"/\1/' | paste -sd '|' -)"
@@ -1199,7 +1237,7 @@ for lang in fr en ar; do
         "$(grep -c '<svg class="tree-art tree-art-[a-z]*" viewBox="[0-9 ]*" width="[0-9]*" height="[0-9]*" aria-hidden="true" focusable="false">' <<< "$tree")|$(grep -c '<ul class="tree-map" aria-labelledby="tree-title">' <<< "$tree")|$(grep -ciE ' style=|<script' <<< "$tree")|$(grep -ciE '<image|xlink:href|https?://[^"]*\.(png|jpe?g|webp)' <<< "$tree")"
 done
 # Tout réglage d'adresse : l'arbre ne prend que les trois applications publiques, jamais la cinquième tuile du lanceur.
-tree_all=$(env LAUNCHER_ONEPAY_URL=https://pay.example.invalid LAUNCHER_RESERVA_URL=https://reserva.example.invalid "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1 | sed -n '/<section id="arbre"/,/<\/section>/p')
+tree_all=$(tree_home fr LAUNCHER_ONEPAY_URL=https://pay.example.invalid LAUNCHER_RESERVA_URL=https://reserva.example.invalid | sed -n '/<section id="arbre"/,/<\/section>/p')
 expect "arbre : adresses du lanceur (.env), liste fermée Reserva, Inteek, Connect" "reserva|inteek|connect|1|0" \
     "$(grep -oE 'data-tree-app="[a-z]+"' <<< "$tree_all" | sed -E 's/.*="([a-z]+)"/\1/' | paste -sd '|' -)|$(grep -c 'href="https://reserva.example.invalid?lang=fr&amp;via=launcher"' <<< "$tree_all")|$(grep -ciE 'onepay|pay\.example' <<< "$tree_all")"
 expect "with_lang : ajout, & après une requête, avant l'ancre, sans doublon" "https://a.invalid?lang=fr|https://a.invalid/?x=1&lang=fr|https://a.invalid/p?lang=fr#s|https://a.invalid?lang=en" \
@@ -1209,6 +1247,64 @@ if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|b
 expect "arbre : miroir en arabe, aucune animation ni transition, couleurs par variables" "1|1|0|0" \
     "$(grep -c '^\[dir="rtl"\] \.tree-art {$' <<< "$tree_css")|$(grep -c '^\[dir="rtl"\] \.tree-node {$' <<< "$tree_css")|$(grep -cE '^\s+(animation|transition)' <<< "$tree_css")|$(grep -E '^\s+(fill|stroke|background|color):' <<< "$tree_css" | grep -v 'var(--' | grep -vc ': none;')"
 expect "arbre : écorce et houppier dans le thème sombre (deux blocs)" "2|2" "$(grep -c -- '--tree-bark: #6B6253;' public/assets/css/site.css)|$(grep -c -- '--tree-canopy: #232325;' public/assets/css/site.css)"
+rm -rf "$TREE_ROOT"
+
+echo "9. Page d'attente « Bientôt » (COMING_SOON, 01/12/2026)"
+expect "COMING_SOON : vrai si absent ou vide, faux seulement avec false" "true|true|false|false|true" \
+    "$(for value in "" true false FALSE 0; do env COMING_SOON="$value" "$PHP" -r 'require "app/bootstrap.php"; echo COMING_SOON ? "true" : "false";'; echo; done | paste -sd '|' -)"
+expect ".env.example : COMING_SOON=true" 1 "$(grep -c '^COMING_SOON=true$' .env.example)"
+for lang in fr en ar; do
+    soon=$(curl -s "$SOON_URL/?lang=$lang")
+    expect "page d'attente servie ($lang)" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/?lang=$lang")"
+    expect "page d'attente : titre, balise robots noindex, classe du corps ($lang)" "1|1|1" \
+        "$(grep -c "<title>$(by_lang "$lang" "Bientôt | Noorwan" "Coming soon | Noorwan" "قريبًا | Noorwan")</title>" <<< "$soon")|$(grep -c '<meta name="robots" content="noindex">' <<< "$soon")|$(grep -c '<body class="page-soon">' <<< "$soon")"
+    expect "page d'attente : logo de la charte au centre, point animé ($lang)" 1 \
+        "$(grep -c '<h1 id="soon-title" class="soon-logo" dir="ltr" translate="no">noorwan<span class="soon-dot">.</span></h1>' <<< "$soon")"
+    words=$(sed -n '/<p class="soon-line" data-soon-words>/,/<\/p>/p' <<< "$soon")
+    expect "page d'attente : mot de la langue de la page d'abord, les autres cachés ($lang)" \
+        "$(by_lang "$lang" "fr:ltr:shown|en:ltr:hidden|ar:rtl:hidden" "en:ltr:shown|fr:ltr:hidden|ar:rtl:hidden" "ar:rtl:shown|fr:ltr:hidden|en:ltr:hidden")" \
+        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+"( hidden)?>' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)"( hidden)?>/\1:\2:\3/; s/: hidden$/:hidden/; s/:$/:shown/' | paste -sd '|' -)"
+    expect "page d'attente : Bientôt, Coming soon, قريبًا, rien d'autre ($lang)" "1|1|1|3" \
+        "$(grep -c 'lang="fr" dir="ltr"[^>]*>Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr"[^>]*>Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl"[^>]*>قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")"
+    expect "page d'attente : en-tête réduit à la langue, au thème et au lanceur ($lang)" "1|1|1|1|0|0|0|0|0|0" \
+        "$(grep -c '<header class="site-header site-header-bare">' <<< "$soon")|$(grep -c '<details class="lang-menu">' <<< "$soon")|$(grep -c 'class="theme-toggle theme-toggle-bar"' <<< "$soon")|$(grep -c '<div id="launcher-panel"' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="nav-desktop"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'id="menu-panel"' <<< "$soon")|$(grep -c 'id="connect-panel"' <<< "$soon")|$(grep -c 'class="footer-cols"' <<< "$soon")"
+    expect "page d'attente : pied discret, ligne légale ($lang)" "1|1|mentions-legales.php?lang=$lang|confidentialite.php?lang=$lang|cookies.php?lang=$lang" \
+        "$(grep -c '<footer class="site-footer site-footer-bare">' <<< "$soon")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(date -u +%Y) Noorwan SARL</p>" <<< "$soon")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon" | grep -oE 'href="[^"#]+"' | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
+    expect "page d'attente : aucun lien vers les autres pages du site, sauf les légales ($lang)" 0 \
+        "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect|contact\.php)[?#"]')"
+    expect "page d'attente : ni texte à fournir, ni style ni script en ligne, barre d'installation ouverte d'elle-même ($lang)" "0|0|0|1" \
+        "$(grep -cE 'FOURNIR|<mark class="todo">' <<< "$soon")|$(grep -c ' style=' <<< "$soon")|$(grep '<script' <<< "$soon" | grep -vc ' src=')|$(grep -c '<section id="install-bar" class="install-bar" aria-labelledby="install-bar-title" data-auto="1" hidden>' <<< "$soon")"
+    if grep -qiE '#5B34C7|onepay|noor([^w]|$)|cerebro' <<< "$(without_launcher <<< "$soon")"; then fail "page d'attente : OnePay, Noor ou Cerebro hors du lanceur ($lang)"; else pass "page d'attente : ni OnePay, ni Noor, ni Cerebro hors du lanceur ($lang)"; fi
+    full=$(curl -s "$FULL_URL/?lang=$lang")
+    expect "COMING_SOON=false : accueil complet, sans page d'attente ($lang)" "1|0|1" \
+        "$(grep -c '<section id="top" class="screen hero"' <<< "$full")|$(grep -c 'class="soon' <<< "$full")|$(grep -c 'class="menu-toggle"' <<< "$full")"
+    for page in contact.php connect edition.php mentions-legales.php; do
+        html=$(curl -s "$SOON_URL/$page?lang=$lang")
+        expect "page d'attente : /$page joignable, en-tête complet ($lang)" "200|1|0" \
+            "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/$page?lang=$lang")|$(grep -c 'class="menu-toggle"' <<< "$html")|$(grep -c 'class="soon' <<< "$html")"
+    done
+done
+# Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
+soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
+expect "page d'attente avec Tag Manager : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
+    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon_gtm" | grep -c 'href="#consent-panel"')"
+# Production : X-Robots-Tag noindex sur la page d'attente seulement (les autres pages restent indexables).
+start_site PROD_SOON_URL true APP_ENV=production
+robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
+expect "production : X-Robots-Tag noindex sur la page d'attente, aucun sur Contact" "X-Robots-Tag: noindex|" \
+    "$(robots_header "$PROD_SOON_URL/?lang=fr")|$(robots_header "$PROD_SOON_URL/contact.php?lang=fr")"
+soon_css=$(sed -n '/Page d.attente « Bientôt » (COMING_SOON, 01\/12\/2026)/,$p' public/assets/css/site.css)
+if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$soon_css"; then fail "page d'attente : propriété physique (left, right)"; else pass "page d'attente : propriétés logiques seulement"; fi
+expect "page d'attente : point aux couleurs de Noorwan, Connect, Reserva, Inteek, jamais OnePay" "noorwan|connect|reserva|inteek|noorwan|0" \
+    "$(sed -n '/@keyframes soon-dot/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | paste -sd '|' -)|$(grep -ciE '5B34C7|onepay' <<< "$soon_css")"
+expect "page d'attente : animation et fondu seulement sans mouvement réduit" "1|1|0" \
+    "$(grep -c '^@media (prefers-reduced-motion: no-preference) {$' <<< "$soon_css")|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-dot ')|$(sed '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/d' <<< "$soon_css" | grep -cE '^\s+(animation|transition):')"
+expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|1|2|2|2|2" \
+    "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #0F6F66;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #A85A00;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #4FC2B2;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #F2A65A;' public/assets/css/site.css)"
+expect "page d'attente : mot arabe dans la police arabe du site" 1 "$(grep -c "^.soon-word:lang(ar) {$" <<< "$soon_css")"
+soon_js=$(sed -n '/Page d.attente (COMING_SOON)/,$p' public/assets/js/site.js)
+expect "site.js : rotation des mots, arrêtée par prefers-reduced-motion" "1|1" \
+    "$(grep -c "querySelector('\[data-soon-words\]')" <<< "$soon_js")|$(grep -c "matchMedia('(prefers-reduced-motion: reduce)')" <<< "$soon_js")"
 
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures test(s) en échec."; fi
