@@ -7,8 +7,9 @@ declare(strict_types=1);
 // l'en-tête la remplace (M-121).
 // La colonne Édition garde la page Édition, sortie du menu en v6. Connect (page /connect) est dans la colonne Noorwan.
 // Pas de « Powered by Noorwan » : noorwan.com est le site du groupe, pas un produit.
-// $bare = true (page d'attente, COMING_SOON) : seulement la ligne légale, discrète (« © année Noorwan SARL », pages
-// légales, « Gérer les cookies »), sans colonnes ni logo ; aucun autre lien du site.
+// $bare = true (page d'attente, COMING_SOON, demande de Marwan du 01/12/2026) : ni ligne légale ni « © » (la société
+// n'est pas encore créée), aucun lien du site ; seulement « Gérer les cookies », petit, tout en bas, quand Tag Manager
+// est réglé (pour rouvrir le choix une fois le bandeau fermé).
 $bare ??= false;
 $footerColumns = [
     'nav.consulting' => [
@@ -30,9 +31,15 @@ $footerColumns = [
 ];
 ?>
 </main>
-<footer class="site-footer<?= $bare ? ' site-footer-bare' : '' ?>">
+<?php if ($bare): ?>
+<?php if (GTM_ID !== ''): ?>
+<footer class="soon-foot">
+    <a class="soon-foot-link" href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open><?= t('consent.manage') ?></a>
+</footer>
+<?php endif; ?>
+<?php else: ?>
+<footer class="site-footer">
     <div class="wrap">
-<?php if (!$bare): ?>
         <div class="footer-brand">
             <a class="logo" href="<?= e(url('index')) ?>" aria-label="<?= t('nav.home_label') ?>" dir="ltr">noorwan<span class="logo-dot">.</span></a>
             <p class="footer-tagline"><?= t('common.foot_line') ?></p>
@@ -49,7 +56,6 @@ $footerColumns = [
             </div>
 <?php endforeach; ?>
         </nav>
-<?php endif; ?>
         <div class="footer-bottom">
             <p class="footer-copy" dir="ltr"><?= t('common.copy', [':year' => date('Y')]) ?></p>
             <div class="footer-legal">
@@ -63,6 +69,7 @@ $footerColumns = [
         </div>
     </div>
 </footer>
+<?php endif; ?>
 <?php require ROOT_DIR . '/app/layout/consent.php'; ?>
 <?php require ROOT_DIR . '/app/layout/install.php'; ?>
 </body>

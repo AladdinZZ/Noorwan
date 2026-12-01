@@ -909,7 +909,9 @@ echo "Thème sombre (v9)"
 # Bouton du thème sur toutes les pages : rond dans la barre, sur toutes les largeurs (charte commune), libellés traduits.
 for page in "" consulting solutions.php edition.php connect contact.php mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        html=$(curl -s "$BASE_URL/$page?lang=$lang")
+        # Accueil : l'accueil complet (la page d'attente n'a pas de bouton du thème).
+        base="$BASE_URL"; [[ -z "$page" ]] && base="$FULL_URL"
+        html=$(curl -s "$base/$page?lang=$lang")
         to_dark=$(by_lang "$lang" "Passer en sombre" "Switch to dark" "التبديل إلى الوضع الداكن")
         to_light=$(by_lang "$lang" "Passer en clair" "Switch to light" "التبديل إلى الوضع الفاتح")
         expect "bouton du thème dans la barre, un seul, libellés traduits (/${page:-index}, $lang)" "1|1" \
@@ -1260,16 +1262,16 @@ for lang in fr en ar; do
         "$(grep -c "<title>$(by_lang "$lang" "Bientôt | Noorwan" "Coming soon | Noorwan" "قريبًا | Noorwan")</title>" <<< "$soon")|$(grep -c '<meta name="robots" content="noindex">' <<< "$soon")|$(grep -c '<body class="page-soon">' <<< "$soon")"
     expect "page d'attente : logo de la charte au centre, point animé ($lang)" 1 \
         "$(grep -c '<h1 id="soon-title" class="soon-logo" dir="ltr" translate="no">noorwan<span class="soon-dot">.</span></h1>' <<< "$soon")"
-    words=$(sed -n '/<p class="soon-line" data-soon-words>/,/<\/p>/p' <<< "$soon")
-    expect "page d'attente : mot de la langue de la page d'abord, les autres cachés ($lang)" \
-        "$(by_lang "$lang" "fr:ltr:shown|en:ltr:hidden|ar:rtl:hidden" "en:ltr:shown|fr:ltr:hidden|ar:rtl:hidden" "ar:rtl:shown|fr:ltr:hidden|en:ltr:hidden")" \
-        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+"( hidden)?>' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)"( hidden)?>/\1:\2:\3/; s/: hidden$/:hidden/; s/:$/:shown/' | paste -sd '|' -)"
-    expect "page d'attente : Bientôt, Coming soon, قريبًا, rien d'autre ($lang)" "1|1|1|3" \
-        "$(grep -c 'lang="fr" dir="ltr"[^>]*>Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr"[^>]*>Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl"[^>]*>قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")"
-    expect "page d'attente : en-tête réduit à la langue, au thème et au lanceur ($lang)" "1|1|1|1|0|0|0|0|0|0" \
-        "$(grep -c '<header class="site-header site-header-bare">' <<< "$soon")|$(grep -c '<details class="lang-menu">' <<< "$soon")|$(grep -c 'class="theme-toggle theme-toggle-bar"' <<< "$soon")|$(grep -c '<div id="launcher-panel"' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="nav-desktop"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'id="menu-panel"' <<< "$soon")|$(grep -c 'id="connect-panel"' <<< "$soon")|$(grep -c 'class="footer-cols"' <<< "$soon")"
-    expect "page d'attente : pied discret, ligne légale ($lang)" "1|1|mentions-legales.php?lang=$lang|confidentialite.php?lang=$lang|cookies.php?lang=$lang" \
-        "$(grep -c '<footer class="site-footer site-footer-bare">' <<< "$soon")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(date -u +%Y) Noorwan SARL</p>" <<< "$soon")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon" | grep -oE 'href="[^"#]+"' | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
+    words=$(sed -n '/<p class="soon-line">/,/<\/p>/p' <<< "$soon")
+    expect "page d'attente : les trois mots ensemble, langue de la page d'abord, aucun caché ($lang)" \
+        "$(by_lang "$lang" "fr:ltr|en:ltr|ar:rtl" "en:ltr|fr:ltr|ar:rtl" "ar:rtl|fr:ltr|en:ltr")|0" \
+        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+">' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)">/\1:\2/' | paste -sd '|' -)|$(grep -cE ' hidden[ >=]' <<< "$words")"
+    expect "page d'attente : Bientôt, Coming soon, قريبًا, deux traits décoratifs, aucun signe entre eux ($lang)" "1|1|1|3|2|0" \
+        "$(grep -c 'lang="fr" dir="ltr">Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr">Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl">قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")|$(grep -c '<span class="soon-sep" aria-hidden="true"></span>' <<< "$words")|$(grep -cE '·|—|–| - ' <<< "$words")"
+    expect "page d'attente : ni en-tête, ni lanceur, ni volets, ni lien d'évitement ($lang)" "0|0|0|0|0|0|0|0" \
+        "$(grep -c '<header' <<< "$soon")|$(grep -c 'lang-menu' <<< "$soon")|$(grep -c 'theme-toggle' <<< "$soon")|$(grep -c 'launcher' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'data-panel' <<< "$soon")|$(grep -c 'skip-link' <<< "$soon")"
+    expect "page d'attente : ni « © », ni Noorwan SARL, ni liens légaux, ni pied sans Tag Manager ($lang)" "0|0|0|0" \
+        "$(grep -c '©' <<< "$soon")|$(grep -c 'SARL' <<< "$soon")|$(grep -cE 'mentions-legales|confidentialite|cookies\.php' <<< "$soon")|$(grep -c '<footer' <<< "$soon")"
     expect "page d'attente : aucun lien vers les autres pages du site, sauf les légales ($lang)" 0 \
         "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect|contact\.php)[?#"]')"
     expect "page d'attente : ni texte à fournir, ni style ni script en ligne, barre d'installation ouverte d'elle-même ($lang)" "0|0|0|1" \
@@ -1286,8 +1288,8 @@ for lang in fr en ar; do
 done
 # Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
 soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
-expect "page d'attente avec Tag Manager : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
-    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon_gtm" | grep -c 'href="#consent-panel"')"
+expect "page d'attente avec Tag Manager : bandeau, volet, petit « Gérer les cookies » seul dans le pied, sans texte légal" "1|1|1|0|0" \
+    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<footer class="soon-foot">/,/<\/footer>/p' <<< "$soon_gtm" | grep -c '<a class="soon-foot-link" href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')|$(grep -c '©' <<< "$soon_gtm")|$(grep -c 'SARL' <<< "$soon_gtm")"
 # Production : X-Robots-Tag noindex sur la page d'attente seulement (les autres pages restent indexables).
 start_site PROD_SOON_URL true APP_ENV=production
 robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
@@ -1297,14 +1299,14 @@ soon_css=$(sed -n '/Page d.attente « Bientôt » (COMING_SOON, 01\/12\/2026)/,$
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$soon_css"; then fail "page d'attente : propriété physique (left, right)"; else pass "page d'attente : propriétés logiques seulement"; fi
 expect "page d'attente : point aux couleurs de Noorwan, Connect, Reserva, Inteek, jamais OnePay" "noorwan|connect|reserva|inteek|noorwan|0" \
     "$(sed -n '/@keyframes soon-dot/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | paste -sd '|' -)|$(grep -ciE '5B34C7|onepay' <<< "$soon_css")"
-expect "page d'attente : animation et fondu seulement sans mouvement réduit" "1|1|0" \
+expect "page d'attente : animation du point seulement sans mouvement réduit" "1|1|0" \
     "$(grep -c '^@media (prefers-reduced-motion: no-preference) {$' <<< "$soon_css")|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-dot ')|$(sed '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/d' <<< "$soon_css" | grep -cE '^\s+(animation|transition):')"
 expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|1|2|2|2|2" \
     "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #0F6F66;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #A85A00;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #4FC2B2;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #F2A65A;' public/assets/css/site.css)"
 expect "page d'attente : mot arabe dans la police arabe du site" 1 "$(grep -c "^.soon-word:lang(ar) {$" <<< "$soon_css")"
-soon_js=$(sed -n '/Page d.attente (COMING_SOON)/,$p' public/assets/js/site.js)
-expect "site.js : rotation des mots, arrêtée par prefers-reduced-motion" "1|1" \
-    "$(grep -c "querySelector('\[data-soon-words\]')" <<< "$soon_js")|$(grep -c "matchMedia('(prefers-reduced-motion: reduce)')" <<< "$soon_js")"
+expect "page d'attente : mots sur une ligne, un par ligne sous 360 px, traits cachés alors" "1|1|1" \
+    "$(sed -n '/^.soon-line {$/,/^}/p' <<< "$soon_css" | grep -c 'flex-wrap: nowrap;')|$(grep -c '^@media (max-width: 359px) {$' <<< "$soon_css")|$(sed -n '/^@media (max-width: 359px) {$/,/^}/p' <<< "$soon_css" | grep -c 'display: none;')"
+expect "site.js : plus de rotation des mots" 0 "$(grep -c 'soon-word' public/assets/js/site.js)"
 
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures test(s) en échec."; fi
