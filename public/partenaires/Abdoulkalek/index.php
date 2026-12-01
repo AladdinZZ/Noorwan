@@ -406,7 +406,7 @@ $version = static fn (string $file): string => $file . '?v=' . (string) @filemti
   </section>
 </main>
 <footer class="site-footer">
-  <div class="powered">Powered by <strong>Noorwan</strong></div>
+  <div class="powered">Powered by <a class="nw-logo" href="/" dir="ltr" lang="en" aria-label="Noorwan">noorwan<span class="nw-logo-dot">.</span></a></div>
 </footer>
 <?php partner_foot($prefix, 'partenaires/Abdoulkalek/'); ?>
 <script src="<?= e($version('page.js')) ?>"></script>
