@@ -43,8 +43,9 @@ if (str_contains((string) ($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) 
     exit;
 }
 
-// Retour seulement vers une page du site (jamais une adresse externe).
+// Retour seulement vers une page du site ou d'un partenaire (jamais une adresse externe).
 $back = (string) ($_POST['back'] ?? '');
 $path = (string) parse_url($back, PHP_URL_PATH);
-$valid = !str_contains($back, '//') && !str_contains($back, '\\') && ($path === './' || in_array($path, PAGES, true));
+$valid = !str_contains($back, '//') && !str_contains($back, '\\')
+    && ($path === './' || in_array($path, PAGES, true) || in_array($path, partner_paths(), true));
 header('Location: ' . ($valid ? $back : url('index')), true, 303);

@@ -909,7 +909,9 @@ echo "Thème sombre (v9)"
 # Bouton du thème sur toutes les pages : rond dans la barre, sur toutes les largeurs (charte commune), libellés traduits.
 for page in "" consulting solutions.php edition.php connect contact.php mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        html=$(curl -s "$BASE_URL/$page?lang=$lang")
+        # Accueil : l'accueil complet (la page d'attente n'a pas de bouton du thème).
+        base="$BASE_URL"; [[ -z "$page" ]] && base="$FULL_URL"
+        html=$(curl -s "$base/$page?lang=$lang")
         to_dark=$(by_lang "$lang" "Passer en sombre" "Switch to dark" "التبديل إلى الوضع الداكن")
         to_light=$(by_lang "$lang" "Passer en clair" "Switch to light" "التبديل إلى الوضع الفاتح")
         expect "bouton du thème dans la barre, un seul, libellés traduits (/${page:-index}, $lang)" "1|1" \
@@ -966,8 +968,8 @@ expect "contraste AA du thème sombre" AA "$contrast_dark"
 
 echo "4. Textes interdits"
 files=(app bin lang public database CLAUDE.md)
-if grep -rn $'—' "${files[@]}" >/dev/null 2>&1; then
-    fail "tiret cadratin présent :"; grep -rn $'—' "${files[@]}"
+if grep -rnI $'—' "${files[@]}" >/dev/null 2>&1; then
+    fail "tiret cadratin présent :"; grep -rnI $'—' "${files[@]}"
 else
     pass "aucun tiret cadratin"
 fi
@@ -1260,16 +1262,16 @@ for lang in fr en ar; do
         "$(grep -c "<title>$(by_lang "$lang" "Bientôt | Noorwan" "Coming soon | Noorwan" "قريبًا | Noorwan")</title>" <<< "$soon")|$(grep -c '<meta name="robots" content="noindex">' <<< "$soon")|$(grep -c '<body class="page-soon">' <<< "$soon")"
     expect "page d'attente : logo de la charte au centre, point animé ($lang)" 1 \
         "$(grep -c '<h1 id="soon-title" class="soon-logo" dir="ltr" translate="no">noorwan<span class="soon-dot">.</span></h1>' <<< "$soon")"
-    words=$(sed -n '/<p class="soon-line" data-soon-words>/,/<\/p>/p' <<< "$soon")
-    expect "page d'attente : mot de la langue de la page d'abord, les autres cachés ($lang)" \
-        "$(by_lang "$lang" "fr:ltr:shown|en:ltr:hidden|ar:rtl:hidden" "en:ltr:shown|fr:ltr:hidden|ar:rtl:hidden" "ar:rtl:shown|fr:ltr:hidden|en:ltr:hidden")" \
-        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+"( hidden)?>' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)"( hidden)?>/\1:\2:\3/; s/: hidden$/:hidden/; s/:$/:shown/' | paste -sd '|' -)"
-    expect "page d'attente : Bientôt, Coming soon, قريبًا, rien d'autre ($lang)" "1|1|1|3" \
-        "$(grep -c 'lang="fr" dir="ltr"[^>]*>Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr"[^>]*>Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl"[^>]*>قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")"
-    expect "page d'attente : en-tête réduit à la langue, au thème et au lanceur ($lang)" "1|1|1|1|0|0|0|0|0|0" \
-        "$(grep -c '<header class="site-header site-header-bare">' <<< "$soon")|$(grep -c '<details class="lang-menu">' <<< "$soon")|$(grep -c 'class="theme-toggle theme-toggle-bar"' <<< "$soon")|$(grep -c '<div id="launcher-panel"' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="nav-desktop"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'id="menu-panel"' <<< "$soon")|$(grep -c 'id="connect-panel"' <<< "$soon")|$(grep -c 'class="footer-cols"' <<< "$soon")"
-    expect "page d'attente : pied discret, ligne légale ($lang)" "1|1|mentions-legales.php?lang=$lang|confidentialite.php?lang=$lang|cookies.php?lang=$lang" \
-        "$(grep -c '<footer class="site-footer site-footer-bare">' <<< "$soon")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(date -u +%Y) Noorwan SARL</p>" <<< "$soon")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon" | grep -oE 'href="[^"#]+"' | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
+    words=$(sed -n '/<p class="soon-line">/,/<\/p>/p' <<< "$soon")
+    expect "page d'attente : les trois mots ensemble, langue de la page d'abord, aucun caché ($lang)" \
+        "$(by_lang "$lang" "fr:ltr|en:ltr|ar:rtl" "en:ltr|fr:ltr|ar:rtl" "ar:rtl|fr:ltr|en:ltr")|0" \
+        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+">' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)">/\1:\2/' | paste -sd '|' -)|$(grep -cE ' hidden[ >=]' <<< "$words")"
+    expect "page d'attente : Bientôt, Coming soon, قريبًا, deux traits décoratifs, aucun signe entre eux ($lang)" "1|1|1|3|2|0" \
+        "$(grep -c 'lang="fr" dir="ltr">Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr">Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl">قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")|$(grep -c '<span class="soon-sep" aria-hidden="true"></span>' <<< "$words")|$(grep -cE '·|—|–| - ' <<< "$words")"
+    expect "page d'attente : ni en-tête, ni lanceur, ni volets, ni lien d'évitement ($lang)" "0|0|0|0|0|0|0|0" \
+        "$(grep -c '<header' <<< "$soon")|$(grep -c 'lang-menu' <<< "$soon")|$(grep -c 'theme-toggle' <<< "$soon")|$(grep -c 'launcher' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'data-panel' <<< "$soon")|$(grep -c 'skip-link' <<< "$soon")"
+    expect "page d'attente : ni « © », ni Noorwan SARL, ni liens légaux, ni pied sans Tag Manager ($lang)" "0|0|0|0" \
+        "$(grep -c '©' <<< "$soon")|$(grep -c 'SARL' <<< "$soon")|$(grep -cE 'mentions-legales|confidentialite|cookies\.php' <<< "$soon")|$(grep -c '<footer' <<< "$soon")"
     expect "page d'attente : aucun lien vers les autres pages du site, sauf les légales ($lang)" 0 \
         "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect|contact\.php)[?#"]')"
     expect "page d'attente : ni texte à fournir, ni style ni script en ligne, barre d'installation ouverte d'elle-même ($lang)" "0|0|0|1" \
@@ -1286,8 +1288,8 @@ for lang in fr en ar; do
 done
 # Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
 soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
-expect "page d'attente avec Tag Manager : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
-    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$soon_gtm" | grep -c 'href="#consent-panel"')"
+expect "page d'attente avec Tag Manager : bandeau, volet, petit « Gérer les cookies » seul dans le pied, sans texte légal" "1|1|1|0|0" \
+    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<footer class="soon-foot">/,/<\/footer>/p' <<< "$soon_gtm" | grep -c '<a class="soon-foot-link" href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')|$(grep -c '©' <<< "$soon_gtm")|$(grep -c 'SARL' <<< "$soon_gtm")"
 # Production : X-Robots-Tag noindex sur la page d'attente seulement (les autres pages restent indexables).
 start_site PROD_SOON_URL true APP_ENV=production
 robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
@@ -1297,14 +1299,95 @@ soon_css=$(sed -n '/Page d.attente « Bientôt » (COMING_SOON, 01\/12\/2026)/,$
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$soon_css"; then fail "page d'attente : propriété physique (left, right)"; else pass "page d'attente : propriétés logiques seulement"; fi
 expect "page d'attente : point aux couleurs de Noorwan, Connect, Reserva, Inteek, jamais OnePay" "noorwan|connect|reserva|inteek|noorwan|0" \
     "$(sed -n '/@keyframes soon-dot/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | paste -sd '|' -)|$(grep -ciE '5B34C7|onepay' <<< "$soon_css")"
-expect "page d'attente : animation et fondu seulement sans mouvement réduit" "1|1|0" \
+expect "page d'attente : animation du point seulement sans mouvement réduit" "1|1|0" \
     "$(grep -c '^@media (prefers-reduced-motion: no-preference) {$' <<< "$soon_css")|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-dot ')|$(sed '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/d' <<< "$soon_css" | grep -cE '^\s+(animation|transition):')"
 expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|1|2|2|2|2" \
     "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #0F6F66;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #A85A00;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #4FC2B2;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #F2A65A;' public/assets/css/site.css)"
 expect "page d'attente : mot arabe dans la police arabe du site" 1 "$(grep -c "^.soon-word:lang(ar) {$" <<< "$soon_css")"
-soon_js=$(sed -n '/Page d.attente (COMING_SOON)/,$p' public/assets/js/site.js)
-expect "site.js : rotation des mots, arrêtée par prefers-reduced-motion" "1|1" \
-    "$(grep -c "querySelector('\[data-soon-words\]')" <<< "$soon_js")|$(grep -c "matchMedia('(prefers-reduced-motion: reduce)')" <<< "$soon_js")"
+expect "page d'attente : mots sur une ligne, un par ligne sous 360 px, traits cachés alors" "1|1|1" \
+    "$(sed -n '/^.soon-line {$/,/^}/p' <<< "$soon_css" | grep -c 'flex-wrap: nowrap;')|$(grep -c '^@media (max-width: 359px) {$' <<< "$soon_css")|$(sed -n '/^@media (max-width: 359px) {$/,/^}/p' <<< "$soon_css" | grep -c 'display: none;')"
+expect "site.js : plus de rotation des mots" 0 "$(grep -c 'soon-word' public/assets/js/site.js)"
+
+
+echo "10. Aperçu du site pendant la page d'attente (PREVIEW_TOKEN, 01/12/2026)"
+expect ".env.example : PREVIEW_TOKEN vide" 1 "$(grep -c '^PREVIEW_TOKEN=$' .env.example)"
+PREVIEW_TEST_TOKEN=$(openssl rand -hex 24)
+start_site PREVIEW_URL true PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN"
+start_site PREVIEW_OTHER_URL true PREVIEW_TOKEN="$(openssl rand -hex 24)"
+start_site PREVIEW_SHORT_URL true PREVIEW_TOKEN=court
+start_site PREVIEW_HTTPS_URL true PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" APP_URL=https://noorwan.example.invalid
+set_cookie() { grep -i '^Set-Cookie: nw_preview=' | tr -d '\r'; }
+opened=$(curl -si "$PREVIEW_URL/?apercu=$PREVIEW_TEST_TOKEN&lang=en")
+cookie=$(set_cookie <<< "$opened" | sed -E 's/^Set-Cookie: (nw_preview=[^;]*).*/\1/')
+expect "bon jeton : 303 vers l'accueil sans le paramètre, cookie signé HttpOnly SameSite=Lax 30 jours, sans Secure en http" "303|Location: ./?lang=en|1|1|1|1|0" \
+    "$(head -n 1 <<< "$opened" | grep -oE '[0-9]{3}')|$(grep -i '^Location:' <<< "$opened" | tr -d '\r')|$(set_cookie <<< "$opened" | grep -cE '^Set-Cookie: nw_preview=v1\.[0-9]{10}\.[a-f0-9]{64}; ')|$(set_cookie <<< "$opened" | grep -c 'Max-Age=2592000')|$(set_cookie <<< "$opened" | grep -c '; HttpOnly')|$(set_cookie <<< "$opened" | grep -c 'SameSite=Lax')|$(set_cookie <<< "$opened" | grep -ci 'secure')"
+expect "jeton jamais dans la réponse ni dans l'adresse de redirection" 0 "$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$opened")"
+expect "https : cookie d'aperçu Secure" 1 "$(curl -si "$PREVIEW_HTTPS_URL/?apercu=$PREVIEW_TEST_TOKEN" | set_cookie | grep -c '; secure')"
+for wrong in faux "${PREVIEW_TEST_TOKEN}x" "${PREVIEW_TEST_TOKEN:0:47}" ""; do
+    expect "mauvais jeton « ${wrong:0:6}… » : rien n'est posé, retour à l'accueil" "303|0" \
+        "$(curl -s -o /dev/null -w '%{http_code}' "$PREVIEW_URL/?apercu=$wrong")|$(curl -si "$PREVIEW_URL/?apercu=$wrong" | set_cookie | grep -vc 'deleted')"
+done
+expect "PREVIEW_TOKEN trop court ou vide : aperçu fermé" "0|0" \
+    "$(curl -si "$PREVIEW_SHORT_URL/?apercu=court" | set_cookie | grep -c .)|$(curl -si "$SOON_URL/?apercu=x" | set_cookie | grep -c .)"
+shown=$(curl -s -b "$cookie" "$PREVIEW_URL/?lang=fr")
+expect "avec le cookie : accueil complet, bandeau « Aperçu » et « Quitter l'aperçu » sans le jeton" "1|0|1|1|0" \
+    "$(grep -c '<section id="top" class="screen hero"' <<< "$shown")|$(grep -c 'class="soon' <<< "$shown")|$(grep -c '<p class="preview-bar" role="status"><span class="preview-label">Aperçu</span> <a class="preview-leave" href="./?lang=fr&amp;apercu=fin">Quitter l&apos;aperçu</a></p>' <<< "$shown")|$(grep -c '<meta name="robots"' <<< "$shown")|$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$shown")"
+expect "avec le cookie : hors des moteurs, jamais en cache" "X-Robots-Tag: noindex|Cache-Control: private, no-store" \
+    "$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^X-Robots-Tag:' | tr -d '\r')|$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^Cache-Control:' | tr -d '\r')"
+expect "avec le cookie : bandeau aussi sur les autres pages" 1 "$(curl -s -b "$cookie" "$PREVIEW_URL/contact.php?lang=fr" | grep -c 'class="preview-bar"')"
+# Cookie retouché : dernier caractère de la signature changé (0 devient 1, tout autre devient 0).
+tampered="${cookie%?}$([[ "${cookie: -1}" == 0 ]] && echo 1 || echo 0)"
+expect "cookie d'un autre jeton, cookie retouché, cookie expiré : page d'attente" "1|1|1" \
+    "$(curl -s -b "$cookie" "$PREVIEW_OTHER_URL/?lang=fr" | grep -c '<section class="soon"')|$(curl -s -b "$tampered" "$PREVIEW_URL/?lang=fr" | grep -c '<section class="soon"')|$(curl -s -b "nw_preview=$(env PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r 'require "app/bootstrap.php"; $e = time() - 10; echo "v1.$e." . preview_signature($e);')" "$PREVIEW_URL/?lang=fr" | grep -c '<section class="soon"')"
+expect "?apercu=fin : cookie retiré, retour à l'accueil" "303|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -b "$cookie" "$PREVIEW_URL/?apercu=fin")|$(curl -si -b "$cookie" "$PREVIEW_URL/?apercu=fin" | set_cookie | grep -c 'nw_preview=deleted')"
+expect "COMING_SOON=false : jamais de bandeau d'aperçu" 0 \
+    "$(env COMING_SOON=false PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r '$_GET["lang"] = "fr"; $_COOKIE["nw_preview"] = substr(getenv("C"), 11); require "public/index.php";' C="$cookie" 2>&1 | grep -c 'preview-bar')"
+expect "comparaison du jeton par hash_equals, jeton jamais journalisé" "2|0" \
+    "$(grep -c 'hash_equals' <<< "$(sed -n '/^function preview_active/,/^function coming_soon_words/p' app/bootstrap.php)")|$(grep -cE 'error_log|file_put_contents' <<< "$(sed -n '/^function preview_token/,/^function coming_soon_words/p' app/bootstrap.php)")"
+
+echo "11. Espace « Partenaires » (01/12/2026)"
+PARTNER_DIR=public/partenaires/Abdoulkalek
+list=$(curl -s "$SOON_URL/partenaires/?lang=fr")
+expect "/partenaires/ : servie même avec la page d'attente, hors des moteurs, lien vers Abdoulkalek" "200|X-Robots-Tag: noindex|1|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/")|$(curl -sI "$SOON_URL/partenaires/" | grep -i '^X-Robots-Tag:' | tr -d '\r')|$(grep -c '<meta name="robots" content="noindex">' <<< "$list")|$(grep -c '<a href="Abdoulkalek/"><span class="partners-name" dir="ltr">Abdoulkalek</span><span class="partners-activity">Stores &amp; Rideaux</span></a>' <<< "$list")"
+expect "partenaires jamais liés depuis la page d'attente ni le plan du site" "0|0" \
+    "$(curl -s "$SOON_URL/?lang=fr" | grep -ci 'partenaires/')|$(curl -s "$SOON_URL/sitemap.xml" | grep -ci 'partenaires/')"
+page=$(curl -s "$SOON_URL/partenaires/Abdoulkalek/")
+expect "page partenaire servie avec la page d'attente, sans en-tête ni bandeau du site, CSP du site" "200|0|0|0|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/")|$(grep -c 'site-header' <<< "$page")|$(grep -c 'preview-bar\|install-bar' <<< "$page")|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -i '^Content-Security-Policy:' | grep -c 'unsafe-inline')|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -ci "^Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'")"
+expect "page partenaire : aucun style ni script en ligne, ni gestionnaire on…, script et feuille de son dossier" "0|0|0|1|1" \
+    "$(grep -cE ' style=' <<< "$page")|$(grep '<script' <<< "$page" | grep -vc ' src=')|$(grep -cE ' on[a-z]+="' <<< "$page")|$(grep -cE '<script src="page\.js\?v=[0-9]+"></script>' <<< "$page")|$(grep -cE '<link rel="stylesheet" href="page\.css\?v=[0-9]+">' <<< "$page")"
+expect "page partenaire sans Tag Manager : ni bandeau, ni script de Google" "0|0" "$(grep -c 'consent' <<< "$page")|$(grep -c 'googletagmanager' <<< "$page")"
+partner_gtm=$(cd "$PARTNER_DIR" && env GTM_ID=GTM-TEST123 "$PHP" index.php 2>&1)
+expect "page partenaire avec Tag Manager : amorçage avec nonce, bandeau, volet, « Gérer les cookies », feuille et script du site" "1|1|1|1|1|1|0" \
+    "$(grep -c '<script nonce="[^"]*" id="gtm-bootstrap" data-gtm-id="GTM-TEST123">' <<< "$partner_gtm")|$(grep -c '<section id="consent" class="consent"' <<< "$partner_gtm")|$(grep -c '<div id="consent-panel"' <<< "$partner_gtm")|$(grep -c '<p class="nw-consent-manage"><a href="#consent-panel"' <<< "$partner_gtm")|$(grep -cE 'href="\.\./\.\./partenaires/consent\.css\?v=[0-9]+"' <<< "$partner_gtm")|$(grep -cE '<script src="\.\./\.\./assets/js/site\.js\?v=[0-9]+" defer>' <<< "$partner_gtm")|$(grep '<script' <<< "$partner_gtm" | grep -v ' src=' | grep -vc 'nonce=')"
+expect "page partenaire avec Tag Manager : formulaires vers consent.php du site, retour vers la page" "2|2" \
+    "$(grep -c 'action="\.\./\.\./consent\.php?lang=fr"' <<< "$partner_gtm")|$(grep -c '<input type="hidden" name="back" value="partenaires/Abdoulkalek/">' <<< "$partner_gtm")"
+consent_token=$(grep -o 'name="token" value="[^"]*"' <<< "$partner_gtm" | head -n 1 | sed -e 's/.*value="//' -e 's/"$//')
+expect "consent.php : retour accepté vers la page partenaire, refusé ailleurs" "Location: partenaires/Abdoulkalek/|Location: ./?lang=fr" \
+    "$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Abdoulkalek/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')|$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Inconnu/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')"
+expect "adresse en minuscules : 301 vers la casse du nom (chemin et paramètres gardés), dossier complété d'une barre" "301 /partenaires/Abdoulkalek/|301 /partenaires/Abdoulkalek/carte-contact.html?x=1|301 /partenaires/Abdoulkalek/" \
+    "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/abdoulkalek/" | sed "s#$SOON_URL##")|$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/abdoulkalek/carte-contact.html?x=1" | sed "s#$SOON_URL##")|$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/Abdoulkalek" | sed "s#$SOON_URL##")"
+expect ".htaccess : renvoi des minuscules, type text/vcard, téléchargement, CSP de la carte sans script" "1|1|1|1" \
+    "$(grep -cF 'RewriteRule ^abdoulkalek(?:/|$) %1Abdoulkalek/%2 [R=301,L,NE]' public/partenaires/.htaccess)|$(grep -c '^AddType "text/vcard; charset=utf-8" .vcf$' "$PARTNER_DIR/.htaccess")|$(grep -c 'Header set Content-Disposition "attachment; filename=\\"carte-contact.vcf\\""' "$PARTNER_DIR/.htaccess")|$(grep -c "Content-Security-Policy \"default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none';" "$PARTNER_DIR/.htaccess")"
+vcard_headers=$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/carte-contact.vcf" | tr -d '\r')
+expect "fiche de contact : text/vcard, téléchargée, lignes CRLF, numéro du partenaire" "1|1|1|1|1" \
+    "$(grep -ci '^Content-Type: text/vcard' <<< "$vcard_headers")|$(grep -c '^Content-Disposition: attachment; filename="carte-contact.vcf"' <<< "$vcard_headers")|$(head -n 1 "$PARTNER_DIR/carte-contact.vcf" | grep -c $'^BEGIN:VCARD\r$')|$(grep -c $'\r$' "$PARTNER_DIR/carte-contact.vcf" | grep -cx "$(wc -l < "$PARTNER_DIR/carte-contact.vcf" | tr -d ' ')")|$(grep -c '^TEL;TYPE=CELL,VOICE:+25377044385' "$PARTNER_DIR/carte-contact.vcf")"
+expect "« Ajouter à mes contacts » : page et carte vers la fiche du dossier" "2|1" \
+    "$(grep -c 'href="carte-contact.vcf" download="carte-contact.vcf"' <<< "$page")|$(grep -c 'href="carte-contact.vcf" download="carte-contact.vcf"' "$PARTNER_DIR/carte-contact.html")"
+card=$(curl -s "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")
+expect "carte de visite : servie, ni style, ni script, ni image en ligne" "200|0|0|0" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")|$(grep -c ' style=\|<style' <<< "$card")|$(grep -c '<script' <<< "$card")|$(grep -c 'data:' <<< "$card")"
+# Fichiers appelés par les pages : tous présents, sauf hero-bureau-recul.jpg, absent du kit fourni (question à Marwan).
+missing=$(cat "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" | grep -oE "assets/[A-Za-z0-9._-]+" | sort -u | while read -r f; do [[ -e "$PARTNER_DIR/$f" ]] || echo "$f"; done | paste -sd '|' -)
+expect "fichiers appelés présents (seul manque connu : le visuel 2 du diaporama)" "assets/hero-bureau-recul.jpg" "$missing"
+expect "aucune image de plus de 500 Ko, aucun .DS_Store ni fichier de macOS, aucun fichier inutilisé" "0|0|0" \
+    "$(find "$PARTNER_DIR" -type f \( -name '*.jpg' -o -name '*.png' \) -size +500k | wc -l | tr -d ' ')|$(find public/partenaires -name '.DS_Store' -o -name '__MACOSX' -o -name '._*' | wc -l | tr -d ' ')|$(for f in "$PARTNER_DIR"/assets/*; do grep -q "assets/$(basename "$f")" "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" || echo "$f"; done | wc -l | tr -d ' ')"
+expect "aucun service tiers chargé (seulement des liens de partage et WhatsApp)" "" \
+    "$(cat "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" | grep -oE 'https?://[a-z0-9.-]+' | sort -u | grep -vxE 'https://(wa\.me|www\.facebook\.com|t\.me)' | paste -sd '|' -)"
+expect "site.js : service worker seulement sur les pages du site (manifeste)" 1 \
+    "$(grep -c "if ('serviceWorker' in navigator && document.querySelector('link\[rel=\"manifest\"\]'))" public/assets/js/site.js)"
 
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures test(s) en échec."; fi

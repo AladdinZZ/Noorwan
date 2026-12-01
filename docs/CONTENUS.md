@@ -17,10 +17,12 @@
 
 ## Page d'attente (01/12/2026, demande de Marwan, branche `feat/coming-soon`)
 
-Réglage `COMING_SOON` dans `.env` (vrai par défaut ; `false` rend l'accueil complet). Les autres pages restent joignables par leur adresse ; la page d'attente ne lie que les pages légales.
+Réglage `COMING_SOON` dans `.env` (vrai par défaut ; `false` rend l'accueil complet). Les autres pages restent joignables par leur adresse ; la page d'attente ne lie aucune page.
+
+Mise à jour du 01/12/2026 (demande de Marwan, branche `feat/attente-apercu-partenaire`) : page nue, sans en-tête ni lanceur ni mention légale (la société n'est pas encore créée) ; les trois mots ensemble au lieu d'une rotation ; seulement « Gérer les cookies » tout en bas, petit, quand la mesure est réglée.
 
 - Au centre, le logo « noorwan. » ; son point passe par les couleurs des sites publics du groupe (Noorwan, Connect, Reserva, Inteek).
-- Dessous, sur une ligne, le mot qui tourne entre les langues du site, la langue de la page d'abord (textes de Marwan) :
+- Dessous, les trois mots ensemble, la langue de la page d'abord, sur une ligne quand la largeur le permet (390 px compris), sinon un par ligne ; séparés par un trait fin, sans signe (textes de Marwan) :
 
 | Langue | Mot |
 |---|---|
@@ -30,7 +32,16 @@ Réglage `COMING_SOON` dans `.env` (vrai par défaut ; `false` rend l'accueil co
 
 - **Somali et afar : à fournir par Marwan** (traduction sûre à confirmer, piste somali « Dhowaan », à vérifier ; afar inconnu). Ils s'ajoutent comme langues du mot seulement, sans traduire le site.
 - Titre de l'onglet : « Bientôt | Noorwan », « Coming soon | Noorwan », « قريبًا | Noorwan » ; description : celle de l'accueil.
-- En-tête réduit à la langue, au thème et au lanceur des sites ; pied : « © année Noorwan SARL », Mentions légales, Confidentialité, Cookies, Gérer les cookies (si la mesure est réglée). Bandeau des cookies et barre d'installation inchangés. Page hors des moteurs (noindex).
+- Ni en-tête (ni langue, ni thème, ni lanceur, ni « Connexion »), ni « © », ni Noorwan SARL, ni liens légaux. Le thème suit le choix déjà fait sur un autre site Noorwan, sinon l'appareil. Seul texte en bas : « Gérer les cookies » (si la mesure est réglée). Bandeau des cookies et barre d'installation inchangés. Page hors des moteurs (noindex).
+
+### Aperçu du site (PREVIEW_TOKEN)
+
+- Bandeau discret en haut du contenu, quand l'aperçu est ouvert et la page d'attente active, sur toutes les pages : « Aperçu » et le lien « Quitter l'aperçu » (textes de Marwan ; « Preview », « Leave preview » ; arabe « معاينة », « الخروج من المعاينة », à relire).
+
+### Partenaires (/partenaires/)
+
+- Liste simple, hors des moteurs : titre « Partenaires » (« Partners », « الشركاء », à relire), une ligne par partenaire : nom et activité reprise de ses propres textes (Abdoulkalek : « Stores & Rideaux », « Blinds & Curtains », « الستائر والستائر الدوّارة »).
+- Page d'un partenaire : textes et mise en page fournis par le partenaire, publiés tels quels, sauf les tirets cadratins remplacés (titres « Nom | Activité », virgule ailleurs). Voir le journal Conv-029.
 
 L'état de la v2 est décrit dans « État du site au 6/11/2026 (v2) », en fin de document ; l'état en ligne avant sa fusion, dans « État du site au 27/10/2026 » (complété le 30/10/2026 par le lien « Connexion »), en fin de document. Les sections intermédiaires sont l'historique des décisions.
 

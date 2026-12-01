@@ -99,6 +99,16 @@ return [
         'title' => 'قريبًا | Noorwan',
         'word' => 'قريبًا',
     ],
+    // Bandeau de l'aperçu du site (PREVIEW_TOKEN) : à relire par un arabophone.
+    // Liste des partenaires (/partenaires/) : à relire par un arabophone.
+    'partners' => [
+        'title' => 'الشركاء | Noorwan',
+        'h1' => 'الشركاء',
+    ],
+    'preview' => [
+        'label' => 'معاينة',
+        'leave' => 'الخروج من المعاينة',
+    ],
     'home' => [
         'lead' => 'ننطلق من حاجة حقيقية، ونُنجز بسرعة، ثم نحسّن.',
         'btn_explore' => 'اكتشف خبراتنا',

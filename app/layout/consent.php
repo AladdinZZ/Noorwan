@@ -12,16 +12,19 @@ declare(strict_types=1);
 if (GTM_ID === '') {
     return;
 }
-$consentBack = url(current_page());
+// Pages des partenaires (app/partners.php), servies depuis un sous-dossier : $consentPrefix mène à la racine du site
+// (« ../../ »), $consentBack est leur adresse depuis la racine (acceptée par consent.php, PARTNER_PAGES).
+$consentPrefix ??= '';
+$consentBack ??= url(current_page());
 $consentChoice = consent_choice();
-$consentAction = 'consent.php?' . http_build_query(['lang' => lang()]);
+$consentAction = $consentPrefix . 'consent.php?' . http_build_query(['lang' => lang()]);
 ?>
 <?php if ($consentChoice === null): ?>
 <section id="consent" class="consent" aria-label="<?= t('consent.title') ?>">
     <form class="consent-inner" method="post" action="<?= e($consentAction) ?>" data-consent-form>
         <input type="hidden" name="token" value="<?= e(Csrf::token('consent')) ?>">
         <input type="hidden" name="back" value="<?= e($consentBack) ?>">
-        <p class="consent-text"><?= t('consent.text') ?> <a href="<?= e(url('confidentialite')) ?>"><?= t('consent.more') ?></a></p>
+        <p class="consent-text"><?= t('consent.text') ?> <a href="<?= e($consentPrefix . url('confidentialite')) ?>"><?= t('consent.more') ?></a></p>
         <div class="consent-actions">
             <button class="btn btn-outline btn-consent" type="submit" name="choice" value="all"><?= t('consent.accept_all') ?></button>
             <button class="btn btn-outline btn-consent" type="submit" name="choice" value="none"><?= t('consent.refuse_all') ?></button>
@@ -51,7 +54,7 @@ $consentAction = 'consent.php?' . http_build_query(['lang' => lang()]);
                 <input class="switch" type="checkbox" role="switch" name="<?= $consentKind ?>" value="1"<?= ($consentChoice[$consentKind] ?? false) ? ' checked' : '' ?>>
             </label>
 <?php endforeach; ?>
-            <p><a class="more" href="<?= e(url('confidentialite')) ?>"><?= t('consent.more') ?></a></p>
+            <p><a class="more" href="<?= e($consentPrefix . url('confidentialite')) ?>"><?= t('consent.more') ?></a></p>
         </form>
         <div class="panel-foot">
             <button class="btn btn-dark btn-block" type="submit" form="consent-choice"><?= t('consent.save') ?></button>

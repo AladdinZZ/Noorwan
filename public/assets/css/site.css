@@ -3106,9 +3106,10 @@ main:focus {
 }
 
 /* ---------- Page d'attente « Bientôt » (COMING_SOON, 01/12/2026) ----------
-   Un seul écran : le logo de la charte au centre, son point passe doucement par les couleurs des sites publics du
-   groupe ; dessous, une ligne où « Bientôt » tourne entre les langues (site.js). En-tête réduit sans fond ni trait,
-   pied réduit à la ligne légale. prefers-reduced-motion : ni changement de couleur ni fondu (site.js ne tourne pas). */
+   Un seul écran, nu : le logo de la charte au centre, son point passe doucement par les couleurs des sites publics du
+   groupe ; dessous, les trois mots « Bientôt » ensemble, séparés par un trait fin, sur une ligne quand la largeur le
+   permet, sinon un mot par ligne. Ni en-tête ni pied, sauf « Gérer les cookies » tout en bas quand Tag Manager est réglé.
+   prefers-reduced-motion : le point garde la couleur du logo. */
 
 .page-soon {
     display: flex;
@@ -3120,17 +3121,6 @@ main:focus {
 .page-soon main {
     display: flex;
     flex: 1 0 auto;
-}
-
-.site-header-bare {
-    border-block-end: 0;
-    background: transparent;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-}
-
-.site-header-bare .header-tools {
-    margin-inline-start: auto;
 }
 
 .soon {
@@ -3159,21 +3149,29 @@ main:focus {
     color: var(--logo-dot);
 }
 
+/* Les trois mots sur une ligne ; sous 360 px, un mot par ligne, centré. Trait fin entre deux mots, jamais de signe. */
 .soon-line {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.7em;
     margin: 0;
-    min-height: 1.5em;
     color: var(--text);
-    font-size: clamp(20px, 5.4vw, 26px);
+    font-size: clamp(18px, 5vw, 26px);
     line-height: 1.5;
-    white-space: nowrap;
 }
 
 .soon-word {
-    display: inline-block;
+    white-space: nowrap;
 }
 
-.soon-word[hidden] {
-    display: none;
+/* Trait fin entre deux mots : un élément à part, juste quel que soit le sens d'écriture du mot voisin. */
+.soon-sep {
+    flex: none;
+    width: 1px;
+    height: 1em;
+    background: var(--line-2);
 }
 
 /* Le mot arabe garde la police arabe du site, quelle que soit la langue de la page. */
@@ -3182,35 +3180,31 @@ main:focus {
     letter-spacing: 0;
 }
 
-.site-footer-bare {
-    padding-block: 16px 24px;
-    border-block-start: 0;
-    background: transparent;
+@media (max-width: 359px) {
+    .soon-line {
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .soon-sep {
+        display: none;
+    }
 }
 
-.site-footer-bare .footer-bottom {
-    justify-content: center;
-    padding-block-start: 0;
-    border-block-start: 0;
-    font-size: 13px;
+/* « Gérer les cookies » : petit lien tout en bas, sans texte légal. */
+.soon-foot {
+    padding: 0 var(--gutter) 20px;
     text-align: center;
 }
 
-.site-footer-bare .footer-legal {
-    justify-content: center;
+.soon-foot-link {
+    color: var(--text);
+    font-size: 12px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
     .soon-dot {
         animation: soon-dot 16s ease-in-out infinite;
-    }
-
-    .soon-word {
-        transition: opacity 0.5s ease;
-    }
-
-    .soon-word.is-fading {
-        opacity: 0;
     }
 }
 
@@ -3239,4 +3233,76 @@ main:focus {
     100% {
         color: var(--site-noorwan);
     }
+}
+
+/* ---------- Aperçu du site pendant la page d'attente (PREVIEW_TOKEN, 01/12/2026) ----------
+   Une ligne discrète en haut du contenu, sous l'en-tête : « Aperçu » et « Quitter l'aperçu ». */
+
+.preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 6px var(--gutter);
+    border-block-end: 1px solid var(--line);
+    background: var(--page);
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+}
+
+.preview-label {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* ---------- Liste des partenaires (/partenaires/, 01/12/2026) ----------
+   Page simple hors des moteurs : le logo, un titre, une ligne par partenaire (nom, activité). */
+
+.partners {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding: 48px var(--gutter) 64px;
+}
+
+.partners-logo {
+    margin-block-end: 32px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+}
+
+.partners-title {
+    margin-block-end: 16px;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.partners-list {
+    padding: 0;
+    border-block-start: 1px solid var(--line);
+    list-style: none;
+}
+
+.partners-list a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    min-height: 56px;
+    padding-block: 14px;
+    border-block-end: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.partners-name {
+    font-weight: 600;
+}
+
+.partners-activity {
+    color: var(--text);
+    font-size: 15px;
 }

@@ -1,0 +1,8 @@
+# Espace « Partenaires » : la page d'un partenaire garde la casse de son nom (/partenaires/Abdoulkalek/) ; l'adresse
+# en minuscules y renvoie en 301 (chemin et paramètres gardés). Le chemin vient de REQUEST_URI : juste aussi sous un
+# sous-dossier (MAMP). Reproduit par tests/router.php pour le serveur intégré de PHP.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} ^(.*/partenaires/)abdoulkalek(?:/(.*))?$
+    RewriteRule ^abdoulkalek(?:/|$) %1Abdoulkalek/%2 [R=301,L,NE]
+</IfModule>
