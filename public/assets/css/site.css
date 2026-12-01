@@ -69,6 +69,12 @@
     /* Arbre des applications (accueil) : écorce et houppier du dessin. */
     --tree-bark: #A89C86;
     --tree-canopy: #F3F2ED;
+    /* Page d'attente : couleurs des sites publics du groupe, reprises par le point du logo (pastilles du lanceur ;
+       en sombre, teintes sombres des chartes : bleu des liens, vert de l'icône de Connect, Oasis et ambre sombres). */
+    --site-noorwan: #0071E3;
+    --site-connect: #248A3D;
+    --site-reserva: #0F6F66;
+    --site-inteek: #A85A00;
 
     /* Code couleur des univers : trait, texte, fond teinté. */
     --cons: #A8915F;
@@ -166,6 +172,10 @@
     --motto-card: #000000;
     --tree-bark: #6B6253;
     --tree-canopy: #232325;
+    --site-noorwan: #2997FF;
+    --site-connect: #30D158;
+    --site-reserva: #4FC2B2;
+    --site-inteek: #F2A65A;
     --control-line: #7C7C80;
     --scrim: rgba(0, 0, 0, 0.6);
     --focus: #2997FF;
@@ -205,6 +215,14 @@
         --motto-card: #000000;
         --tree-bark: #6B6253;
         --tree-canopy: #232325;
+    --site-noorwan: #2997FF;
+    --site-connect: #30D158;
+    --site-reserva: #4FC2B2;
+    --site-inteek: #F2A65A;
+        --site-noorwan: #2997FF;
+        --site-connect: #30D158;
+        --site-reserva: #4FC2B2;
+        --site-inteek: #F2A65A;
         --control-line: #7C7C80;
         --scrim: rgba(0, 0, 0, 0.6);
         --focus: #2997FF;
@@ -3088,5 +3106,141 @@ main:focus {
 
     .site-footer {
         padding-block: 56px 28px;
+    }
+}
+
+/* ---------- Page d'attente « Bientôt » (COMING_SOON, 01/12/2026) ----------
+   Un seul écran : le logo de la charte au centre, son point passe doucement par les couleurs des sites publics du
+   groupe ; dessous, une ligne où « Bientôt » tourne entre les langues (site.js). En-tête réduit sans fond ni trait,
+   pied réduit à la ligne légale. prefers-reduced-motion : ni changement de couleur ni fondu (site.js ne tourne pas). */
+
+.page-soon {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.page-soon main {
+    display: flex;
+    flex: 1 0 auto;
+}
+
+.site-header-bare {
+    border-block-end: 0;
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.site-header-bare .header-tools {
+    margin-inline-start: auto;
+}
+
+.soon {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 48px var(--gutter) 64px;
+    text-align: center;
+}
+
+/* Mot-symbole de la charte commune, agrandi : graisse 600, interlettrage -4,5 %, latin et de gauche à droite. */
+.soon-logo {
+    margin: 0;
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
+    font-size: clamp(64px, 20vw, 144px);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+}
+
+.soon-dot {
+    color: var(--logo-dot);
+}
+
+.soon-line {
+    margin: 0;
+    min-height: 1.5em;
+    color: var(--text);
+    font-size: clamp(20px, 5.4vw, 26px);
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
+.soon-word {
+    display: inline-block;
+}
+
+.soon-word[hidden] {
+    display: none;
+}
+
+/* Le mot arabe garde la police arabe du site, quelle que soit la langue de la page. */
+.soon-word:lang(ar) {
+    font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Geeza Pro', sans-serif;
+    letter-spacing: 0;
+}
+
+.site-footer-bare {
+    padding-block: 16px 24px;
+    border-block-start: 0;
+    background: transparent;
+}
+
+.site-footer-bare .footer-bottom {
+    justify-content: center;
+    padding-block-start: 0;
+    border-block-start: 0;
+    font-size: 13px;
+    text-align: center;
+}
+
+.site-footer-bare .footer-legal {
+    justify-content: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .soon-dot {
+        animation: soon-dot 16s ease-in-out infinite;
+    }
+
+    .soon-word {
+        transition: opacity 0.5s ease;
+    }
+
+    .soon-word.is-fading {
+        opacity: 0;
+    }
+}
+
+/* Chaque couleur tient un moment, puis glisse vers la suivante : Noorwan, Connect, Reserva, Inteek. */
+@keyframes soon-dot {
+    0%,
+    17% {
+        color: var(--site-noorwan);
+    }
+
+    25%,
+    42% {
+        color: var(--site-connect);
+    }
+
+    50%,
+    67% {
+        color: var(--site-reserva);
+    }
+
+    75%,
+    92% {
+        color: var(--site-inteek);
+    }
+
+    100% {
+        color: var(--site-noorwan);
     }
 }

@@ -523,3 +523,73 @@
 
     refreshEntries();
 })();
+
+// Page d'attente (COMING_SOON) : « Bientôt » tourne entre les langues du site, un mot à la fois, avec un fondu.
+// Sans JavaScript, ou avec prefers-reduced-motion, le mot de la langue de la page reste seul. Les mots cachés portent
+// l'attribut hidden : un lecteur d'écran ne lit que le mot affiché, sans annonce à chaque changement.
+(function () {
+    'use strict';
+
+    var line = document.querySelector('[data-soon-words]');
+    if (!line) {
+        return;
+    }
+    var words = line.querySelectorAll('.soon-word');
+    var still = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    if (words.length < 2) {
+        return;
+    }
+    var index = 0;
+    var SHOW_MS = 2600;
+    var FADE_MS = 500;
+    var timer = null;
+
+    function next() {
+        var current = words[index];
+        current.classList.add('is-fading');
+        window.setTimeout(function () {
+            current.hidden = true;
+            current.classList.remove('is-fading');
+            index = (index + 1) % words.length;
+            var shown = words[index];
+            shown.classList.add('is-fading');
+            shown.hidden = false;
+            // Laisse le navigateur poser le mot transparent avant le fondu d'entrée.
+            window.requestAnimationFrame(function () {
+                window.requestAnimationFrame(function () {
+                    shown.classList.remove('is-fading');
+                });
+            });
+        }, FADE_MS);
+    }
+
+    function start() {
+        if (timer === null && !(still && still.matches)) {
+            timer = window.setInterval(next, SHOW_MS + FADE_MS);
+        }
+    }
+
+    // Mouvement réduit demandé en cours de visite : la rotation s'arrête sur le mot de la langue de la page.
+    function stop() {
+        if (timer !== null) {
+            window.clearInterval(timer);
+            timer = null;
+        }
+        for (var i = 0; i < words.length; i++) {
+            words[i].hidden = i !== 0;
+            words[i].classList.remove('is-fading');
+        }
+        index = 0;
+    }
+
+    if (still && still.addEventListener) {
+        still.addEventListener('change', function () {
+            if (still.matches) {
+                stop();
+            } else {
+                start();
+            }
+        });
+    }
+    start();
+})();

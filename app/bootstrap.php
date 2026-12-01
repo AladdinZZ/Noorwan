@@ -138,6 +138,32 @@ if (!defined('COMPTE_LINK_ENABLED')) {
     define('COMPTE_LINK_ENABLED', env('COMPTE_LINK_ENABLED', 'false') === 'true');
 }
 
+// Page d'attente « Bientôt » à la place de l'accueil (demande de Marwan du 01/12/2026) : vraie par défaut, seul
+// COMING_SOON=false dans .env rend l'accueil complet. Les autres pages restent joignables par leur adresse.
+// Un script peut définir la constante avant l'amorçage ; une variable d'environnement l'emporte sur .env (tests/run.sh).
+if (!defined('COMING_SOON')) {
+    define('COMING_SOON', strtolower(trim((string) env('COMING_SOON', 'true'))) !== 'false');
+}
+
+/**
+ * Mot « Bientôt » de chaque langue du site (lang/*.php, soon.word), la langue de la page d'abord.
+ *
+ * @return list<array{lang: string, dir: string, word: string}>
+ */
+function coming_soon_words(): array
+{
+    $codes = array_unique(array_merge([lang()], array_keys(LANGS)));
+    $words = [];
+    foreach ($codes as $code) {
+        $word = strings($code)['soon']['word'] ?? null;
+        if (is_string($word) && $word !== '') {
+            $words[] = ['lang' => $code, 'dir' => LANGS[$code]['dir'], 'word' => $word];
+        }
+    }
+
+    return $words;
+}
+
 /**
  * Lanceur des sites (bouton « grille » de l'en-tête, M-121, M-124) : liste publique des sites du groupe, toujours
  * complète, dans l'ordre noorwan.com, Connect, Reserva, Inteek et le site de paiement (M-123). noorwan.com n'a pas de

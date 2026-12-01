@@ -7,7 +7,12 @@ declare(strict_types=1);
 // (M-121 : volet plein écran au téléphone, panneau sous l'en-tête dès 640 px) et la connexion en fin de ligne.
 // Sans JavaScript, chaque volet s'ouvre par son ancre (:target) et se ferme par « # » ; site.js y ajoute Échap,
 // le voile, le retour arrière et le focus. Jamais de fenêtre surgissante.
-// Attend $meta = ['title' => ..., 'description' => ...] (chaînes brutes, échappées ici).
+// Attend $meta = ['title' => ..., 'description' => ...] (chaînes brutes, échappées ici), et 'noindex' => true pour une
+// page à tenir hors des moteurs (balise robots, en plus de X-Robots-Tag hors production).
+// $bare = true (page d'attente, COMING_SOON) : en-tête réduit à la langue, au thème et au lanceur des sites, sans
+// Menu, logo, liens ni « Connexion » ; seul le volet du lanceur est posé. $bodyClass : classe facultative de <body>.
+$bare ??= false;
+$bodyClass ??= '';
 
 $navItems = [
     ['page' => 'consulting', 'label' => 'nav.consulting', 'href' => url('consulting')],
@@ -69,6 +74,9 @@ $themeToggle = static function (): string {
 <script src="<?= e($asset('assets/js/theme-init.js')) ?>"></script>
 <title><?= e($meta['title']) ?></title>
 <meta name="description" content="<?= e($meta['description']) ?>">
+<?php if (!empty($meta['noindex'])): ?>
+<meta name="robots" content="noindex">
+<?php endif; ?>
 <link rel="canonical" href="<?= e(absolute_url(current_page(), lang())) ?>">
 <?php foreach (array_keys(LANGS) as $code): ?>
 <link rel="alternate" hreflang="<?= e($code) ?>" href="<?= e(absolute_url(current_page(), $code)) ?>">
@@ -106,10 +114,11 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
 <?php endif; ?>
 <script src="<?= e($asset('assets/js/site.js')) ?>" defer></script>
 </head>
-<body>
+<body<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>>
 <a class="skip-link" href="#main"><?= t('nav.skip') ?></a>
-<header class="site-header">
+<header class="site-header<?= $bare ? ' site-header-bare' : '' ?>">
     <div class="header-bar">
+<?php if (!$bare): ?>
         <a class="menu-toggle" href="#menu-panel" aria-controls="menu-panel" aria-expanded="false" data-panel-open>
             <span class="visually-hidden"><?= t('nav.menu') ?></span>
             <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 5.5h14M3 10h14M3 14.5h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -120,6 +129,7 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
             <a href="<?= e($item['href']) ?>"<?= $navCurrent($item) ?>><?= t($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
+<?php endif; ?>
         <div class="header-tools">
             <details class="lang-menu">
                 <summary><span class="visually-hidden"><?= t('nav.lang_label') ?>, <?= e(LANGS[lang()]['name']) ?></span><span aria-hidden="true"><?= e(LANGS[lang()]['label']) ?></span><svg class="lang-chevron" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true" focusable="false"><path d="M2 3.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
@@ -133,10 +143,13 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
             <a class="launcher-toggle" href="#launcher-panel" aria-controls="launcher-panel" aria-expanded="false" aria-label="<?= t('launcher.title') ?>" title="<?= t('launcher.title') ?>" data-panel-open>
                 <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="4" cy="4" r="1.6"/><circle cx="10" cy="4" r="1.6"/><circle cx="16" cy="4" r="1.6"/><circle cx="4" cy="10" r="1.6"/><circle cx="10" cy="10" r="1.6"/><circle cx="16" cy="10" r="1.6"/><circle cx="4" cy="16" r="1.6"/><circle cx="10" cy="16" r="1.6"/><circle cx="16" cy="16" r="1.6"/></g></svg>
             </a>
+<?php if (!$bare): ?>
             <a class="account-toggle" href="#connect-panel" aria-controls="connect-panel" aria-expanded="false" data-panel-open><?= t('nav.sign_in') ?></a>
+<?php endif; ?>
         </div>
     </div>
 </header>
+<?php if (!$bare): ?>
 <div id="menu-panel" class="panel-layer panel-start" data-panel>
     <a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>
     <section class="panel" role="dialog" aria-modal="true" aria-labelledby="menu-panel-title">
@@ -167,6 +180,7 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
 <?php endif; ?>
     </section>
 </div>
+<?php endif; ?>
 <div id="launcher-panel" class="panel-layer panel-end panel-launcher" data-panel>
     <a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>
     <section class="panel" role="dialog" aria-modal="true" aria-labelledby="launcher-panel-title">
@@ -188,6 +202,7 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
 <?php endif; ?>
     </section>
 </div>
+<?php if (!$bare): ?>
 <div id="connect-panel" class="panel-layer panel-end" data-panel>
     <a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>
     <section class="panel" role="dialog" aria-modal="true" aria-labelledby="connect-panel-title">
@@ -206,4 +221,5 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
         </div>
     </section>
 </div>
+<?php endif; ?>
 <main id="main" tabindex="-1">
