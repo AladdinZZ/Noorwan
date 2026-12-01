@@ -1,0 +1,19 @@
+# Fichiers fixes de la page du partenaire Abdoulkalek (reproduit par tests/router.php pour le serveur intégré de PHP).
+# Fiche de contact : type text/vcard, toujours téléchargée (« Ajouter à mes contacts »).
+AddType "text/vcard; charset=utf-8" .vcf
+
+<IfModule mod_headers.c>
+    <Files "carte-contact.vcf">
+        Header set Content-Disposition "attachment; filename=\"carte-contact.vcf\""
+        Header set X-Content-Type-Options "nosniff"
+    </Files>
+    # Carte de visite : page fixe, sans script. Mêmes en-têtes de sécurité que le site, politique de sécurité du contenu
+    # fermée (styles et images du site seulement, aucun script, aucun style en ligne).
+    <Files "carte-contact.html">
+        Header always set Content-Security-Policy "default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none'; font-src 'self'; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        Header always set X-Content-Type-Options "nosniff"
+        Header always set X-Frame-Options "DENY"
+        Header always set Referrer-Policy "strict-origin-when-cross-origin"
+        Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+    </Files>
+</IfModule>

@@ -3257,3 +3257,52 @@ main:focus {
     color: var(--ink);
     font-weight: 600;
 }
+
+/* ---------- Liste des partenaires (/partenaires/, 01/12/2026) ----------
+   Page simple hors des moteurs : le logo, un titre, une ligne par partenaire (nom, activité). */
+
+.partners {
+    width: min(100%, 640px);
+    margin-inline: auto;
+    padding: 48px var(--gutter) 64px;
+}
+
+.partners-logo {
+    margin-block-end: 32px;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+}
+
+.partners-title {
+    margin-block-end: 16px;
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.partners-list {
+    padding: 0;
+    border-block-start: 1px solid var(--line);
+    list-style: none;
+}
+
+.partners-list a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    min-height: 56px;
+    padding-block: 14px;
+    border-block-end: 1px solid var(--line);
+    color: var(--ink);
+}
+
+.partners-name {
+    font-weight: 600;
+}
+
+.partners-activity {
+    color: var(--text);
+    font-size: 15px;
+}

@@ -1,0 +1,2 @@
+# Fiches de contact (vCard) : lignes terminées par CRLF (RFC 2426), gardées telles quelles.
+*.vcf -text

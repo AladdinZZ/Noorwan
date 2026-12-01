@@ -968,8 +968,8 @@ expect "contraste AA du thème sombre" AA "$contrast_dark"
 
 echo "4. Textes interdits"
 files=(app bin lang public database CLAUDE.md)
-if grep -rn $'—' "${files[@]}" >/dev/null 2>&1; then
-    fail "tiret cadratin présent :"; grep -rn $'—' "${files[@]}"
+if grep -rnI $'—' "${files[@]}" >/dev/null 2>&1; then
+    fail "tiret cadratin présent :"; grep -rnI $'—' "${files[@]}"
 else
     pass "aucun tiret cadratin"
 fi
@@ -1345,6 +1345,49 @@ expect "COMING_SOON=false : jamais de bandeau d'aperçu" 0 \
     "$(env COMING_SOON=false PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r '$_GET["lang"] = "fr"; $_COOKIE["nw_preview"] = substr(getenv("C"), 11); require "public/index.php";' C="$cookie" 2>&1 | grep -c 'preview-bar')"
 expect "comparaison du jeton par hash_equals, jeton jamais journalisé" "2|0" \
     "$(grep -c 'hash_equals' <<< "$(sed -n '/^function preview_active/,/^function coming_soon_words/p' app/bootstrap.php)")|$(grep -cE 'error_log|file_put_contents' <<< "$(sed -n '/^function preview_token/,/^function coming_soon_words/p' app/bootstrap.php)")"
+
+echo "11. Espace « Partenaires » (01/12/2026)"
+PARTNER_DIR=public/partenaires/Abdoulkalek
+list=$(curl -s "$SOON_URL/partenaires/?lang=fr")
+expect "/partenaires/ : servie même avec la page d'attente, hors des moteurs, lien vers Abdoulkalek" "200|X-Robots-Tag: noindex|1|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/")|$(curl -sI "$SOON_URL/partenaires/" | grep -i '^X-Robots-Tag:' | tr -d '\r')|$(grep -c '<meta name="robots" content="noindex">' <<< "$list")|$(grep -c '<a href="Abdoulkalek/"><span class="partners-name" dir="ltr">Abdoulkalek</span><span class="partners-activity">Stores &amp; Rideaux</span></a>' <<< "$list")"
+expect "partenaires jamais liés depuis la page d'attente ni le plan du site" "0|0" \
+    "$(curl -s "$SOON_URL/?lang=fr" | grep -ci 'partenaires/')|$(curl -s "$SOON_URL/sitemap.xml" | grep -ci 'partenaires/')"
+page=$(curl -s "$SOON_URL/partenaires/Abdoulkalek/")
+expect "page partenaire servie avec la page d'attente, sans en-tête ni bandeau du site, CSP du site" "200|0|0|0|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/")|$(grep -c 'site-header' <<< "$page")|$(grep -c 'preview-bar\|install-bar' <<< "$page")|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -i '^Content-Security-Policy:' | grep -c 'unsafe-inline')|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -ci "^Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'")"
+expect "page partenaire : aucun style ni script en ligne, ni gestionnaire on…, script et feuille de son dossier" "0|0|0|1|1" \
+    "$(grep -cE ' style=' <<< "$page")|$(grep '<script' <<< "$page" | grep -vc ' src=')|$(grep -cE ' on[a-z]+="' <<< "$page")|$(grep -cE '<script src="page\.js\?v=[0-9]+"></script>' <<< "$page")|$(grep -cE '<link rel="stylesheet" href="page\.css\?v=[0-9]+">' <<< "$page")"
+expect "page partenaire sans Tag Manager : ni bandeau, ni script de Google" "0|0" "$(grep -c 'consent' <<< "$page")|$(grep -c 'googletagmanager' <<< "$page")"
+partner_gtm=$(cd "$PARTNER_DIR" && env GTM_ID=GTM-TEST123 "$PHP" index.php 2>&1)
+expect "page partenaire avec Tag Manager : amorçage avec nonce, bandeau, volet, « Gérer les cookies », feuille et script du site" "1|1|1|1|1|1|0" \
+    "$(grep -c '<script nonce="[^"]*" id="gtm-bootstrap" data-gtm-id="GTM-TEST123">' <<< "$partner_gtm")|$(grep -c '<section id="consent" class="consent"' <<< "$partner_gtm")|$(grep -c '<div id="consent-panel"' <<< "$partner_gtm")|$(grep -c '<p class="nw-consent-manage"><a href="#consent-panel"' <<< "$partner_gtm")|$(grep -cE 'href="\.\./\.\./partenaires/consent\.css\?v=[0-9]+"' <<< "$partner_gtm")|$(grep -cE '<script src="\.\./\.\./assets/js/site\.js\?v=[0-9]+" defer>' <<< "$partner_gtm")|$(grep '<script' <<< "$partner_gtm" | grep -v ' src=' | grep -vc 'nonce=')"
+expect "page partenaire avec Tag Manager : formulaires vers consent.php du site, retour vers la page" "2|2" \
+    "$(grep -c 'action="\.\./\.\./consent\.php?lang=fr"' <<< "$partner_gtm")|$(grep -c '<input type="hidden" name="back" value="partenaires/Abdoulkalek/">' <<< "$partner_gtm")"
+consent_token=$(grep -o 'name="token" value="[^"]*"' <<< "$partner_gtm" | head -n 1 | sed -e 's/.*value="//' -e 's/"$//')
+expect "consent.php : retour accepté vers la page partenaire, refusé ailleurs" "Location: partenaires/Abdoulkalek/|Location: ./?lang=fr" \
+    "$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Abdoulkalek/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')|$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Inconnu/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')"
+expect "adresse en minuscules : 301 vers la casse du nom (chemin et paramètres gardés), dossier complété d'une barre" "301 /partenaires/Abdoulkalek/|301 /partenaires/Abdoulkalek/carte-contact.html?x=1|301 /partenaires/Abdoulkalek/" \
+    "$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/abdoulkalek/" | sed "s#$SOON_URL##")|$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/abdoulkalek/carte-contact.html?x=1" | sed "s#$SOON_URL##")|$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$SOON_URL/partenaires/Abdoulkalek" | sed "s#$SOON_URL##")"
+expect ".htaccess : renvoi des minuscules, type text/vcard, téléchargement, CSP de la carte sans script" "1|1|1|1" \
+    "$(grep -cF 'RewriteRule ^abdoulkalek(?:/|$) %1Abdoulkalek/%2 [R=301,L,NE]' public/partenaires/.htaccess)|$(grep -c '^AddType "text/vcard; charset=utf-8" .vcf$' "$PARTNER_DIR/.htaccess")|$(grep -c 'Header set Content-Disposition "attachment; filename=\\"carte-contact.vcf\\""' "$PARTNER_DIR/.htaccess")|$(grep -c "Content-Security-Policy \"default-src 'self'; img-src 'self'; style-src 'self'; script-src 'none';" "$PARTNER_DIR/.htaccess")"
+vcard_headers=$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/carte-contact.vcf" | tr -d '\r')
+expect "fiche de contact : text/vcard, téléchargée, lignes CRLF, numéro du partenaire" "1|1|1|1|1" \
+    "$(grep -ci '^Content-Type: text/vcard' <<< "$vcard_headers")|$(grep -c '^Content-Disposition: attachment; filename="carte-contact.vcf"' <<< "$vcard_headers")|$(head -n 1 "$PARTNER_DIR/carte-contact.vcf" | grep -c $'^BEGIN:VCARD\r$')|$(grep -c $'\r$' "$PARTNER_DIR/carte-contact.vcf" | grep -cx "$(wc -l < "$PARTNER_DIR/carte-contact.vcf" | tr -d ' ')")|$(grep -c '^TEL;TYPE=CELL,VOICE:+25377044385' "$PARTNER_DIR/carte-contact.vcf")"
+expect "« Ajouter à mes contacts » : page et carte vers la fiche du dossier" "2|1" \
+    "$(grep -c 'href="carte-contact.vcf" download="carte-contact.vcf"' <<< "$page")|$(grep -c 'href="carte-contact.vcf" download="carte-contact.vcf"' "$PARTNER_DIR/carte-contact.html")"
+card=$(curl -s "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")
+expect "carte de visite : servie, ni style, ni script, ni image en ligne" "200|0|0|0" \
+    "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/carte-contact.html")|$(grep -c ' style=\|<style' <<< "$card")|$(grep -c '<script' <<< "$card")|$(grep -c 'data:' <<< "$card")"
+# Fichiers appelés par les pages : tous présents, sauf hero-bureau-recul.jpg, absent du kit fourni (question à Marwan).
+missing=$(cat "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" | grep -oE "assets/[A-Za-z0-9._-]+" | sort -u | while read -r f; do [[ -e "$PARTNER_DIR/$f" ]] || echo "$f"; done | paste -sd '|' -)
+expect "fichiers appelés présents (seul manque connu : le visuel 2 du diaporama)" "assets/hero-bureau-recul.jpg" "$missing"
+expect "aucune image de plus de 500 Ko, aucun .DS_Store ni fichier de macOS, aucun fichier inutilisé" "0|0|0" \
+    "$(find "$PARTNER_DIR" -type f \( -name '*.jpg' -o -name '*.png' \) -size +500k | wc -l | tr -d ' ')|$(find public/partenaires -name '.DS_Store' -o -name '__MACOSX' -o -name '._*' | wc -l | tr -d ' ')|$(for f in "$PARTNER_DIR"/assets/*; do grep -q "assets/$(basename "$f")" "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" || echo "$f"; done | wc -l | tr -d ' ')"
+expect "aucun service tiers chargé (seulement des liens de partage et WhatsApp)" "" \
+    "$(cat "$PARTNER_DIR/index.php" "$PARTNER_DIR/page.css" "$PARTNER_DIR/page.js" "$PARTNER_DIR/carte-contact.html" "$PARTNER_DIR/carte-contact.css" | grep -oE 'https?://[a-z0-9.-]+' | sort -u | grep -vxE 'https://(wa\.me|www\.facebook\.com|t\.me)' | paste -sd '|' -)"
+expect "site.js : service worker seulement sur les pages du site (manifeste)" 1 \
+    "$(grep -c "if ('serviceWorker' in navigator && document.querySelector('link\[rel=\"manifest\"\]'))" public/assets/js/site.js)"
 
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures test(s) en échec."; fi

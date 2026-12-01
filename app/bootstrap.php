@@ -617,6 +617,7 @@ if (!headers_sent()) {
 }
 
 require __DIR__ . '/i18n.php';
+require __DIR__ . '/partners.php';
 
 // Les classes de app/ (Db, Csrf, RateLimit, ContactForm) se chargent à la demande.
 spl_autoload_register(static function (string $class): void {

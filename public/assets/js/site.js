@@ -381,7 +381,8 @@
         return;
     }
 
-    if ('serviceWorker' in navigator) {
+    // Seulement sur les pages du site (manifeste déclaré) : jamais depuis une page de partenaire, servie en sous-dossier.
+    if ('serviceWorker' in navigator && document.querySelector('link[rel="manifest"]')) {
         window.addEventListener('load', function () {
             navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {
                 // Pas de service worker (navigation privée, http) : le site marche sans.
