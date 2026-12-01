@@ -6,7 +6,7 @@
 
 | Page | État |
 |---|---|
-| Accueil | **Arbre des applications (27/11/2026, branche `feat/arbre-des-applications`) : titre et phrase à fournir.** **v2 en ligne. v3 (textes fournis, Reserva confidentiel, illustrations) sur la branche `feat/v3-textes-visuels` ; v4 (textes resserrés, méthode en trois étapes, illustrations dessinées) sur `feat/v4-textes-visuels`, à relire par Marwan avant fusion.** Voir « État du site au 11/11/2026 (v4) ». |
+| Accueil | **Page d'attente « Bientôt » à la place de l'accueil depuis le 01/12/2026 (branche `feat/coming-soon`, `COMING_SOON=true` par défaut ; `false` rend l'accueil complet). Voir « Page d'attente (01/12/2026) ».** **Arbre des applications (27/11/2026) : titre et phrase à fournir ; section non affichée tant qu'ils manquent (01/12/2026).** **v2 en ligne. v3 (textes fournis, Reserva confidentiel, illustrations) sur la branche `feat/v3-textes-visuels` ; v4 (textes resserrés, méthode en trois étapes, illustrations dessinées) sur `feat/v4-textes-visuels`, à relire par Marwan avant fusion.** Voir « État du site au 11/11/2026 (v4) ». |
 | Consulting | **Page propre depuis la v6 (branche `feat/v6-navigation`)** à l'adresse `/consulting` : expertises, puis « Accompagnement et édition ». Voir « État du site au 17/11/2026 (v6) ». |
 | Solutions | **En ligne, textes à valider** (lot v1.1, 27/10/2026) : `solutions.php`. Reserva, Immobilier, Shopping et page Développeurs hors site. |
 | Édition | **En ligne, hors du menu depuis la v6** (pied de page et plan du site seulement ; présentée dans la page Consulting). Prestation (4 étapes **à valider**) et catalogue ; annonce Ikra.M **à valider** (27/10/2026). |
@@ -14,6 +14,23 @@
 | Connect (ex-Noorwan Connect) | Renommé « Connect » dans les textes affichés le 24/11/2026 (M-116, branche `feat/charte-commune`). Produit de l'univers Solutions depuis le 20/11/2026 : hors de la barre, ligne dans Solutions, page `/connect` (pied de page, plan du site), présenté aussi dans le volet de connexion. Textes **proposés par Maestro, à valider** par Marwan. Voir « État du site au 24/11/2026 (charte commune) ». |
 | Contact | En ligne. Photo de réunion depuis la v7 (branche `feat/v7-finitions`). Voir « État du site au 17/11/2026 (v7) ». |
 | Mentions légales, Confidentialité, Cookies | En ligne, **à faire relire par un juriste**. Mentions légales en cours de mise à jour (encadré). Confidentialité et Cookies réécrites en v2 pour la mesure d'audience avec accord (M-59), **à valider**. |
+
+## Page d'attente (01/12/2026, demande de Marwan, branche `feat/coming-soon`)
+
+Réglage `COMING_SOON` dans `.env` (vrai par défaut ; `false` rend l'accueil complet). Les autres pages restent joignables par leur adresse ; la page d'attente ne lie que les pages légales.
+
+- Au centre, le logo « noorwan. » ; son point passe par les couleurs des sites publics du groupe (Noorwan, Connect, Reserva, Inteek).
+- Dessous, sur une ligne, le mot qui tourne entre les langues du site, la langue de la page d'abord (textes de Marwan) :
+
+| Langue | Mot |
+|---|---|
+| Français | Bientôt |
+| Anglais | Coming soon |
+| Arabe | قريبًا |
+
+- **Somali et afar : à fournir par Marwan** (traduction sûre à confirmer, piste somali « Dhowaan », à vérifier ; afar inconnu). Ils s'ajoutent comme langues du mot seulement, sans traduire le site.
+- Titre de l'onglet : « Bientôt | Noorwan », « Coming soon | Noorwan », « قريبًا | Noorwan » ; description : celle de l'accueil.
+- En-tête réduit à la langue, au thème et au lanceur des sites ; pied : « © année Noorwan SARL », Mentions légales, Confidentialité, Cookies, Gérer les cookies (si la mesure est réglée). Bandeau des cookies et barre d'installation inchangés. Page hors des moteurs (noindex).
 
 L'état de la v2 est décrit dans « État du site au 6/11/2026 (v2) », en fin de document ; l'état en ligne avant sa fusion, dans « État du site au 27/10/2026 » (complété le 30/10/2026 par le lien « Connexion »), en fin de document. Les sections intermédiaires sont l'historique des décisions.
 

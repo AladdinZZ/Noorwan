@@ -11,6 +11,17 @@ require __DIR__ . '/../app/bootstrap.php';
 // Les anciennes ancres (#consulting, #edition-univers, #edition) mènent à la page Consulting (data-hash-redirect, site.js) ;
 // sans JavaScript, elles tombent sur le résumé du Consulting, qui y mène aussi.
 current_page('index');
+
+// Page d'attente (COMING_SOON vrai par défaut, demande de Marwan du 01/12/2026) : rien d'autre de l'accueil n'est rendu.
+if (COMING_SOON) {
+    if (is_indexable() && !headers_sent()) {
+        header('X-Robots-Tag: noindex');
+    }
+    require ROOT_DIR . '/app/layout/coming-soon.php';
+
+    return;
+}
+
 $meta = ['title' => raw('meta.home_title'), 'description' => raw('meta.home_description')];
 
 $universes = tl('home.univers');

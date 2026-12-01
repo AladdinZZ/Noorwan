@@ -86,6 +86,12 @@ return [
         'privacy' => 'Confidentialité',
         'cookies' => 'Cookies',
     ],
+    // Page d'attente à la place de l'accueil (COMING_SOON, demande de Marwan du 01/12/2026). Le mot de chaque langue
+    // tourne sous le logo, quelle que soit la langue de la page (coming_soon_words()).
+    'soon' => [
+        'title' => 'Bientôt | Noorwan',
+        'word' => 'Bientôt',
+    ],
     'home' => [
         'lead' => 'Partir d\'un besoin réel, livrer vite, améliorer ensuite.',
         'btn_explore' => 'Découvrir nos expertises',

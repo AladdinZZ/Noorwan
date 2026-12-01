@@ -8,7 +8,11 @@ declare(strict_types=1);
 // Dessin original en SVG dans la page (aucune image tierce), décoratif (aria-hidden) : les noms et les liens sont en HTML
 // par-dessus, posés en pourcentage du dessin (site.css, .tree-at-*). Deux dessins : vertical au téléphone, large dès 768 px.
 // Couleurs par variables de site.css (thème sombre compris), miroir en arabe, aucune animation.
-// Titre et phrase de la section : à fournir par Marwan (docs/CONTENUS.md).
+// Titre et phrase de la section : à fournir par Marwan (docs/CONTENUS.md). Tant que l'un des deux manque, la section
+// n'est pas rendue (demande de Marwan du 01/12/2026 : jamais de « [À FOURNIR » en ligne) ; le code et les clés restent.
+if (!provided('home.tree_h') || !provided('home.tree_text')) {
+    return;
+}
 // $asset et $launcherDot viennent de app/layout/header.php (icône versionnée, pastille de secours de site.js).
 $universes = tl('home.univers');
 $treeBranches = [
@@ -20,8 +24,8 @@ $treeApps = tree_apps();
 ?>
 <section id="arbre" class="screen tree-screen" aria-labelledby="tree-title">
     <div class="wrap">
-        <h2 id="tree-title" class="h2"><?= todo('home.tree_h') ?></h2>
-        <p class="lead"><?= todo('home.tree_text') ?></p>
+        <h2 id="tree-title" class="h2"><?= t('home.tree_h') ?></h2>
+        <p class="lead"><?= t('home.tree_text') ?></p>
     </div>
     <div class="tree">
         <svg class="tree-art tree-art-narrow" viewBox="0 0 360 520" width="360" height="520" aria-hidden="true" focusable="false">

@@ -7,6 +7,9 @@ declare(strict_types=1);
 // l'en-tête la remplace (M-121).
 // La colonne Édition garde la page Édition, sortie du menu en v6. Connect (page /connect) est dans la colonne Noorwan.
 // Pas de « Powered by Noorwan » : noorwan.com est le site du groupe, pas un produit.
+// $bare = true (page d'attente, COMING_SOON) : seulement la ligne légale, discrète (« © année Noorwan SARL », pages
+// légales, « Gérer les cookies »), sans colonnes ni logo ; aucun autre lien du site.
+$bare ??= false;
 $footerColumns = [
     'nav.consulting' => [
         ['label' => 'home.btn_explore', 'href' => url('consulting', 'expertises')],
@@ -27,8 +30,9 @@ $footerColumns = [
 ];
 ?>
 </main>
-<footer class="site-footer">
+<footer class="site-footer<?= $bare ? ' site-footer-bare' : '' ?>">
     <div class="wrap">
+<?php if (!$bare): ?>
         <div class="footer-brand">
             <a class="logo" href="<?= e(url('index')) ?>" aria-label="<?= t('nav.home_label') ?>" dir="ltr">noorwan<span class="logo-dot">.</span></a>
             <p class="footer-tagline"><?= t('common.foot_line') ?></p>
@@ -45,6 +49,7 @@ $footerColumns = [
             </div>
 <?php endforeach; ?>
         </nav>
+<?php endif; ?>
         <div class="footer-bottom">
             <p class="footer-copy" dir="ltr"><?= t('common.copy', [':year' => date('Y')]) ?></p>
             <div class="footer-legal">
