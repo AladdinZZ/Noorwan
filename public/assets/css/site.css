@@ -3234,3 +3234,26 @@ main:focus {
         color: var(--site-noorwan);
     }
 }
+
+/* ---------- Aperçu du site pendant la page d'attente (PREVIEW_TOKEN, 01/12/2026) ----------
+   Une ligne discrète en haut du contenu, sous l'en-tête : « Aperçu » et « Quitter l'aperçu ». */
+
+.preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 6px var(--gutter);
+    border-block-end: 1px solid var(--line);
+    background: var(--page);
+    color: var(--text);
+    font-size: 13px;
+    text-align: center;
+}
+
+.preview-label {
+    color: var(--ink);
+    font-weight: 600;
+}

@@ -217,3 +217,7 @@ gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: '<?= $adsS
 </div>
 <?php endif; ?>
 <main id="main" tabindex="-1">
+<?php if (COMING_SOON && preview_active()): ?>
+<?php // Aperçu du site pendant la page d'attente (PREVIEW_TOKEN) : discret, en haut du contenu ; le lien ne porte jamais le jeton. ?>
+<p class="preview-bar" role="status"><span class="preview-label"><?= t('preview.label') ?></span> <a class="preview-leave" href="<?= e(url('index', '', ['apercu' => 'fin'])) ?>"><?= t('preview.leave') ?></a></p>
+<?php endif; ?>

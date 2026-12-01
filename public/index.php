@@ -12,8 +12,18 @@ require __DIR__ . '/../app/bootstrap.php';
 // sans JavaScript, elles tombent sur le résumé du Consulting, qui y mène aussi.
 current_page('index');
 
-// Page d'attente (COMING_SOON vrai par défaut, demande de Marwan du 01/12/2026) : rien d'autre de l'accueil n'est rendu.
-if (COMING_SOON) {
+// Aperçu (PREVIEW_TOKEN) : ?apercu= pose ou retire le cookie d'aperçu, puis revient ici sans le paramètre.
+preview_handle();
+
+// Page d'attente (COMING_SOON vrai par défaut, demande de Marwan du 01/12/2026) : rien d'autre de l'accueil n'est rendu,
+// sauf pour un aperçu (accueil complet, hors des moteurs). Jamais gardée en cache : l'aperçu change la réponse.
+if (COMING_SOON && !headers_sent()) {
+    header('Cache-Control: private, no-store');
+    if (preview_active()) {
+        header('X-Robots-Tag: noindex');
+    }
+}
+if (COMING_SOON && !preview_active()) {
     if (is_indexable() && !headers_sent()) {
         header('X-Robots-Tag: noindex');
     }
@@ -22,7 +32,8 @@ if (COMING_SOON) {
     return;
 }
 
-$meta = ['title' => raw('meta.home_title'), 'description' => raw('meta.home_description')];
+// Aperçu pendant la page d'attente : l'accueil complet reste hors des moteurs.
+$meta = ['title' => raw('meta.home_title'), 'description' => raw('meta.home_description'), 'noindex' => COMING_SOON];
 
 $universes = tl('home.univers');
 // « Une vision claire. Des étapes concrètes. » : la seconde phrase passe en gris sur sa propre ligne.

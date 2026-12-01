@@ -99,6 +99,11 @@ return [
         'title' => 'قريبًا | Noorwan',
         'word' => 'قريبًا',
     ],
+    // Bandeau de l'aperçu du site (PREVIEW_TOKEN) : à relire par un arabophone.
+    'preview' => [
+        'label' => 'معاينة',
+        'leave' => 'الخروج من المعاينة',
+    ],
     'home' => [
         'lead' => 'ننطلق من حاجة حقيقية، ونُنجز بسرعة، ثم نحسّن.',
         'btn_explore' => 'اكتشف خبراتنا',

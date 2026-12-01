@@ -92,6 +92,11 @@ return [
         'title' => 'Bientôt | Noorwan',
         'word' => 'Bientôt',
     ],
+    // Bandeau de l'aperçu du site (PREVIEW_TOKEN, demande de Marwan du 01/12/2026).
+    'preview' => [
+        'label' => 'Aperçu',
+        'leave' => 'Quitter l\'aperçu',
+    ],
     'home' => [
         'lead' => 'Partir d\'un besoin réel, livrer vite, améliorer ensuite.',
         'btn_explore' => 'Découvrir nos expertises',

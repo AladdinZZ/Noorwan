@@ -1308,6 +1308,44 @@ expect "page d'attente : mots sur une ligne, un par ligne sous 360 px, traits ca
     "$(sed -n '/^.soon-line {$/,/^}/p' <<< "$soon_css" | grep -c 'flex-wrap: nowrap;')|$(grep -c '^@media (max-width: 359px) {$' <<< "$soon_css")|$(sed -n '/^@media (max-width: 359px) {$/,/^}/p' <<< "$soon_css" | grep -c 'display: none;')"
 expect "site.js : plus de rotation des mots" 0 "$(grep -c 'soon-word' public/assets/js/site.js)"
 
+
+echo "10. Aperçu du site pendant la page d'attente (PREVIEW_TOKEN, 01/12/2026)"
+expect ".env.example : PREVIEW_TOKEN vide" 1 "$(grep -c '^PREVIEW_TOKEN=$' .env.example)"
+PREVIEW_TEST_TOKEN=$(openssl rand -hex 24)
+start_site PREVIEW_URL true PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN"
+start_site PREVIEW_OTHER_URL true PREVIEW_TOKEN="$(openssl rand -hex 24)"
+start_site PREVIEW_SHORT_URL true PREVIEW_TOKEN=court
+start_site PREVIEW_HTTPS_URL true PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" APP_URL=https://noorwan.example.invalid
+set_cookie() { grep -i '^Set-Cookie: nw_preview=' | tr -d '\r'; }
+opened=$(curl -si "$PREVIEW_URL/?apercu=$PREVIEW_TEST_TOKEN&lang=en")
+cookie=$(set_cookie <<< "$opened" | sed -E 's/^Set-Cookie: (nw_preview=[^;]*).*/\1/')
+expect "bon jeton : 303 vers l'accueil sans le paramètre, cookie signé HttpOnly SameSite=Lax 30 jours, sans Secure en http" "303|Location: ./?lang=en|1|1|1|1|0" \
+    "$(head -n 1 <<< "$opened" | grep -oE '[0-9]{3}')|$(grep -i '^Location:' <<< "$opened" | tr -d '\r')|$(set_cookie <<< "$opened" | grep -cE '^Set-Cookie: nw_preview=v1\.[0-9]{10}\.[a-f0-9]{64}; ')|$(set_cookie <<< "$opened" | grep -c 'Max-Age=2592000')|$(set_cookie <<< "$opened" | grep -c '; HttpOnly')|$(set_cookie <<< "$opened" | grep -c 'SameSite=Lax')|$(set_cookie <<< "$opened" | grep -ci 'secure')"
+expect "jeton jamais dans la réponse ni dans l'adresse de redirection" 0 "$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$opened")"
+expect "https : cookie d'aperçu Secure" 1 "$(curl -si "$PREVIEW_HTTPS_URL/?apercu=$PREVIEW_TEST_TOKEN" | set_cookie | grep -c '; secure')"
+for wrong in faux "${PREVIEW_TEST_TOKEN}x" "${PREVIEW_TEST_TOKEN:0:47}" ""; do
+    expect "mauvais jeton « ${wrong:0:6}… » : rien n'est posé, retour à l'accueil" "303|0" \
+        "$(curl -s -o /dev/null -w '%{http_code}' "$PREVIEW_URL/?apercu=$wrong")|$(curl -si "$PREVIEW_URL/?apercu=$wrong" | set_cookie | grep -vc 'deleted')"
+done
+expect "PREVIEW_TOKEN trop court ou vide : aperçu fermé" "0|0" \
+    "$(curl -si "$PREVIEW_SHORT_URL/?apercu=court" | set_cookie | grep -c .)|$(curl -si "$SOON_URL/?apercu=x" | set_cookie | grep -c .)"
+shown=$(curl -s -b "$cookie" "$PREVIEW_URL/?lang=fr")
+expect "avec le cookie : accueil complet, bandeau « Aperçu » et « Quitter l'aperçu » sans le jeton" "1|0|1|1|0" \
+    "$(grep -c '<section id="top" class="screen hero"' <<< "$shown")|$(grep -c 'class="soon' <<< "$shown")|$(grep -c '<p class="preview-bar" role="status"><span class="preview-label">Aperçu</span> <a class="preview-leave" href="./?lang=fr&amp;apercu=fin">Quitter l&apos;aperçu</a></p>' <<< "$shown")|$(grep -c '<meta name="robots"' <<< "$shown")|$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$shown")"
+expect "avec le cookie : hors des moteurs, jamais en cache" "X-Robots-Tag: noindex|Cache-Control: private, no-store" \
+    "$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^X-Robots-Tag:' | tr -d '\r')|$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^Cache-Control:' | tr -d '\r')"
+expect "avec le cookie : bandeau aussi sur les autres pages" 1 "$(curl -s -b "$cookie" "$PREVIEW_URL/contact.php?lang=fr" | grep -c 'class="preview-bar"')"
+# Cookie retouché : dernier caractère de la signature changé (0 devient 1, tout autre devient 0).
+tampered="${cookie%?}$([[ "${cookie: -1}" == 0 ]] && echo 1 || echo 0)"
+expect "cookie d'un autre jeton, cookie retouché, cookie expiré : page d'attente" "1|1|1" \
+    "$(curl -s -b "$cookie" "$PREVIEW_OTHER_URL/?lang=fr" | grep -c '<section class="soon"')|$(curl -s -b "$tampered" "$PREVIEW_URL/?lang=fr" | grep -c '<section class="soon"')|$(curl -s -b "nw_preview=$(env PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r 'require "app/bootstrap.php"; $e = time() - 10; echo "v1.$e." . preview_signature($e);')" "$PREVIEW_URL/?lang=fr" | grep -c '<section class="soon"')"
+expect "?apercu=fin : cookie retiré, retour à l'accueil" "303|1" \
+    "$(curl -s -o /dev/null -w '%{http_code}' -b "$cookie" "$PREVIEW_URL/?apercu=fin")|$(curl -si -b "$cookie" "$PREVIEW_URL/?apercu=fin" | set_cookie | grep -c 'nw_preview=deleted')"
+expect "COMING_SOON=false : jamais de bandeau d'aperçu" 0 \
+    "$(env COMING_SOON=false PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r '$_GET["lang"] = "fr"; $_COOKIE["nw_preview"] = substr(getenv("C"), 11); require "public/index.php";' C="$cookie" 2>&1 | grep -c 'preview-bar')"
+expect "comparaison du jeton par hash_equals, jeton jamais journalisé" "2|0" \
+    "$(grep -c 'hash_equals' <<< "$(sed -n '/^function preview_active/,/^function coming_soon_words/p' app/bootstrap.php)")|$(grep -cE 'error_log|file_put_contents' <<< "$(sed -n '/^function preview_token/,/^function coming_soon_words/p' app/bootstrap.php)")"
+
 echo
 if [[ $failures -eq 0 ]]; then echo "Tous les tests passent."; else echo "$failures test(s) en échec."; fi
 exit $(( failures > 0 ))

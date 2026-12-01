@@ -145,6 +145,69 @@ if (!defined('COMING_SOON')) {
     define('COMING_SOON', strtolower(trim((string) env('COMING_SOON', 'true'))) !== 'false');
 }
 
+// Aperçu du vrai site pendant la page d'attente (demande de Marwan du 01/12/2026). /?apercu=<PREVIEW_TOKEN> pose un
+// cookie d'aperçu signé (HttpOnly, Secure en https, SameSite=Lax, 30 jours) : l'accueil complet remplace alors la page
+// d'attente. /?apercu=fin le retire. PREVIEW_TOKEN vide (ou de moins de 24 caractères) : aperçu fermé, cookie ignoré.
+// Le jeton n'est jamais écrit dans une page, un journal ni une adresse de redirection ; changer PREVIEW_TOKEN
+// invalide tous les cookies d'aperçu déjà posés (empreinte du jeton dans la signature).
+const PREVIEW_COOKIE = 'nw_preview';
+const PREVIEW_MAX_AGE = 2592000;
+const PREVIEW_TOKEN_MIN = 24;
+
+function preview_token(): string
+{
+    $token = trim((string) env('PREVIEW_TOKEN', ''));
+
+    return strlen($token) >= PREVIEW_TOKEN_MIN ? $token : '';
+}
+
+function preview_signature(int $expires): string
+{
+    return hash_hmac('sha256', 'preview|' . $expires . '|' . hash('sha256', preview_token()), app_secret());
+}
+
+/**
+ * Cookie d'aperçu valable : signé, non expiré, jeton toujours réglé.
+ */
+function preview_active(): bool
+{
+    $value = $_COOKIE[PREVIEW_COOKIE] ?? null;
+    if (preview_token() === '' || !is_string($value) || preg_match('/^v1\.(\d{10})\.([a-f0-9]{64})$/', $value, $m) !== 1) {
+        return false;
+    }
+    $expires = (int) $m[1];
+    try {
+        return $expires >= time() && hash_equals(preview_signature($expires), $m[2]);
+    } catch (RuntimeException) {
+        return false;
+    }
+}
+
+/**
+ * Traite ?apercu= sur l'accueil : pose ou retire le cookie, puis renvoie vers l'accueil sans le paramètre.
+ * Un jeton faux ne pose rien, sans autre réponse (rien ne dit s'il était proche).
+ */
+function preview_handle(): void
+{
+    if (!isset($_GET['apercu'])) {
+        return;
+    }
+    $given = $_GET['apercu'];
+    $secure = ($_SERVER['HTTPS'] ?? '') === 'on' || str_starts_with((string) env('APP_URL', ''), 'https://');
+    $options = ['path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'];
+    $token = preview_token();
+    if ($given === 'fin') {
+        setcookie(PREVIEW_COOKIE, '', ['expires' => 1] + $options);
+    } elseif ($token !== '' && is_string($given) && hash_equals($token, $given)) {
+        $expires = time() + PREVIEW_MAX_AGE;
+        setcookie(PREVIEW_COOKIE, 'v1.' . $expires . '.' . preview_signature($expires), ['expires' => $expires] + $options);
+    }
+    header('Cache-Control: no-store');
+    header('Referrer-Policy: no-referrer');
+    header('Location: ' . url('index'), true, 303);
+    exit;
+}
+
 /**
  * Mot « Bientôt » de chaque langue du site (lang/*.php, soon.word), la langue de la page d'abord.
  *
