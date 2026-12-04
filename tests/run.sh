@@ -334,7 +334,7 @@ for lang in fr en ar; do
     for page in index.php solutions.php edition.php contact.php cookies.php; do
         html=$(render "$page" "$lang" true)
         expect "activé : Compte lié seulement dans les deux volets, $page ($lang)" "2|2|0" \
-            "$(grep -c 'compte\.noorwan\.com' <<< "$html")|$(grep -c "<a class=\"btn btn-connect btn-block connect-continue\" href=\"$COMPTE_DEFAULT/?lang=$lang\">" <<< "$html")|$(sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -cE 'compte\.noorwan\.com|nav-account|btn-account')"
+            "$(grep -c 'compte\.noorwan\.com' <<< "$html")|$(grep -c "<a class=\"btn btn-connect btn-block connect-continue\" href=\"$COMPTE_DEFAULT/enter?lang=$lang\">" <<< "$html")|$(sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -cE 'compte\.noorwan\.com|nav-account|btn-account')"
     done
     if grep -qE "'account' =>" <<< "$(sed -n "/'nav' => \[/,/\],/p" "lang/$lang.php")"; then fail "clé nav.account encore présente ($lang)"; else pass "clé nav.account retirée ($lang)"; fi
 
@@ -355,8 +355,19 @@ for lang in fr en ar; do
     done
     if grep -q $'—' <<< "$html"; then fail "activé : tiret cadratin dans la page ($lang)"; else pass "activé : aucun tiret cadratin ($lang)"; fi
 done
-expect "adresse du Compte modifiable sans toucher aux vues (trois liens de /connect, deux des volets)" 5 \
-    "$(render connect.php en true https://compte.example.invalid | grep -c 'href="https://compte.example.invalid/?lang=en"')"
+# Depuis le 04/12/2026, la racine de Connect présente Connect à un visiteur : les liens visent l'écran « Entrer » (/enter),
+# « Créer mon compte » l'ouvre sur la création (create=1), toujours dans la langue de la page.
+expect "adresse du Compte modifiable sans toucher aux vues (« J'ai déjà un compte » et les deux volets vers /enter)" 3 \
+    "$(render connect.php en true https://compte.example.invalid | grep -c 'href="https://compte.example.invalid/enter?lang=en"')"
+expect "« Créer mon compte » : deux liens vers /enter?create=1 dans la langue de la page" 2 \
+    "$(render connect.php en true https://compte.example.invalid | grep -c 'href="https://compte.example.invalid/enter?create=1&amp;lang=en"')"
+for lang in fr en ar; do
+    html=$(render connect.php "$lang" true)
+    expect "aucun lien vers la racine de Connect, que ce soit /? ou / seul ($lang)" 0 \
+        "$(sed '/<div id="launcher-panel"/,/^<\/div>/d' <<< "$html" | grep -cE 'href="https://compte\.noorwan\.com/?(\?[^"]*)?"')"
+    expect "« J'ai déjà un compte » vers /enter dans la langue de la page ($lang)" 1 \
+        "$(grep -c "<p class=\"connect-already\"><a href=\"$COMPTE_DEFAULT/enter?lang=$lang\">" <<< "$html")"
+done
 # Site servi : quel que soit COMPTE_LINK_ENABLED, aucun lien vers le Compte hors de /connect.
 expect "site servi : aucun lien vers le Compte sur la page Solutions (hors lanceur)" 0 \
     "$(curl -s "$BASE_URL/solutions.php?lang=fr" | sed '/<div id="launcher-panel"/,/^<\/div>/d' | grep -cE 'compte\.noorwan\.com|nav-account|btn-account')"
@@ -585,9 +596,9 @@ for lang in fr en ar; do
     if sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -qiE 'reserva|onepay|\+253|[0-9]{2} [0-9]{2} [0-9]{2}'; then fail "aucun produit confidentiel ni numéro réel ($lang)"; else pass "aucun produit confidentiel ni numéro réel ($lang)"; fi
 
     create=$(by_lang "$lang" "Créer mon compte" "Create my account" "إنشاء حسابي")
-    href="$COMPTE_DEFAULT/?lang=$lang"
+    href="$COMPTE_DEFAULT/enter?lang=$lang"
     html=$(render connect.php "$lang" true)
-    expect "activé : « $create » en haut et en bas, vers le Compte ($lang)" 2 "$(grep -c "<a class=\"btn btn-blue connect-create\" href=\"$href\">$create " <<< "$html")"
+    expect "activé : « $create » en haut et en bas, vers la création de Connect ($lang)" 2 "$(grep -c "<a class=\"btn btn-blue connect-create\" href=\"$COMPTE_DEFAULT/enter?create=1&amp;lang=$lang\">$create " <<< "$html")"
     already=$(by_lang "$lang" "J&apos;ai déjà un compte" "I already have an account" "لديّ حساب بالفعل")
     grep -qF "<p class=\"connect-already\"><a href=\"$href\">$already</a></p>" <<< "$html" && pass "activé : « $already » vers le Compte ($lang)" || fail "activé : lien « $already » ($lang)"
     nbsp=$'\xc2\xa0'
