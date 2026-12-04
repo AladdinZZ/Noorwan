@@ -8,12 +8,14 @@ require __DIR__ . '/../app/bootstrap.php';
 // d'après la maquette « parcours » de Maestro (14/11/2026), en version site. Servie à l'adresse /connect.
 // Illustrations dessinées (assets/img/connect-*.svg), aucune capture réelle de compte.
 // Seule page du site qui mène au Compte Noorwan : « Créer mon compte » et « J'ai déjà un compte » y conduisent
-// et disparaissent tant qu'il n'est pas en service (account_url()).
+// et disparaissent tant qu'il n'est pas en service (account_url()) ; « Créer mon compte » ouvre la création
+// (account_signup_url()), « J'ai déjà un compte » l'écran « Entrer » (/enter de Connect).
 // Partenaires : « bientôt », sans date.
 current_page('connect');
 $meta = ['title' => raw('meta.connect_title'), 'description' => raw('meta.connect_description')];
 
 $accountUrl = account_url();
+$signupUrl = account_signup_url();
 
 /**
  * Section d'explication : petit titre, titre, texte, illustration, puis trois points.
@@ -52,7 +54,7 @@ require ROOT_DIR . '/app/layout/header.php';
         <h1 id="page-title" class="h1 h1-page"><?= t('connect.title') ?></h1>
         <p class="lead"><?= t('connect.lead') ?></p>
 <?php if ($accountUrl !== null): ?>
-        <p class="links"><a class="btn btn-blue connect-create" href="<?= e($accountUrl) ?>"><?= t('connect.btn_create') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
+        <p class="links"><a class="btn btn-blue connect-create" href="<?= e($signupUrl) ?>"><?= t('connect.btn_create') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
         <p class="connect-already"><a href="<?= e($accountUrl) ?>"><?= t('connect.already') ?></a></p>
 <?php endif; ?>
     </div>
@@ -81,7 +83,7 @@ $block('donnees', 'connect-section', 'data', 'connect-data', 'data_points');
     <div class="wrap">
         <h2 id="creer-title" class="h2 h2-section"><?= t('connect.final_h') ?></h2>
         <p class="lead"><?= t('connect.final_text') ?></p>
-        <p class="links"><a class="btn btn-blue connect-create" href="<?= e($accountUrl) ?>"><?= t('connect.btn_create') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
+        <p class="links"><a class="btn btn-blue connect-create" href="<?= e($signupUrl) ?>"><?= t('connect.btn_create') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
     </div>
 </section>
 <?php endif; ?>

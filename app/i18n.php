@@ -163,10 +163,20 @@ function absolute_url(string $page, string $lang): string
 }
 
 /**
- * Lien vers l'accueil du Compte Noorwan dans la langue courante (« Créer mon compte », « J'ai déjà un compte », page Noorwan Connect seulement),
- * ou null tant que le lien est désactivé ou que l'adresse est vide.
+ * Lien vers l'écran « Entrer » de Connect (/enter) dans la langue courante (« Continuer avec Noorwan » des volets,
+ * « J'ai déjà un compte » de la page Noorwan Connect), ou null tant que le lien est désactivé ou que l'adresse est vide.
+ * Depuis le 04/12/2026, la racine de Connect présente Connect à un visiteur : le site vise directement /enter.
  */
 function account_url(): ?string
 {
-    return COMPTE_LINK_ENABLED && COMPTE_URL !== '' ? COMPTE_URL . '/?' . http_build_query(['lang' => lang()]) : null;
+    return COMPTE_LINK_ENABLED && COMPTE_URL !== '' ? COMPTE_URL . '/enter?' . http_build_query(['lang' => lang()]) : null;
+}
+
+/**
+ * Lien « Créer mon compte » : l'écran « Entrer » de Connect ouvert sur la création d'un compte (/enter?create=1),
+ * comme le bouton « Créer un compte » de la présentation de Connect, ou null comme account_url().
+ */
+function account_signup_url(): ?string
+{
+    return COMPTE_LINK_ENABLED && COMPTE_URL !== '' ? COMPTE_URL . '/enter?' . http_build_query(['create' => 1, 'lang' => lang()]) : null;
 }

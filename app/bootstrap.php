@@ -128,7 +128,8 @@ function hero_photo(string $name, string $altKey, array $widths = HERO_PHOTO_WID
         . ' sizes="100vw" alt="' . t($altKey) . '" width="' . $size[0] . '" height="' . $size[1] . '" fetchpriority="high" decoding="async"></div>';
 }
 
-// Compte Noorwan (compte.noorwan.com) : adresse et affichage des liens « Créer mon compte » et « J'ai déjà un compte » de la page Noorwan Connect.
+// Compte Noorwan (compte.noorwan.com) : adresse et affichage des liens vers son écran « Entrer » (/enter) : « Continuer avec
+// Noorwan » des volets, « Créer mon compte » et « J'ai déjà un compte » de la page Noorwan Connect.
 // Le lien reste masqué tant que COMPTE_LINK_ENABLED ne vaut pas « true » dans .env.
 // Un script peut définir ces constantes avant l'amorçage (tests/run.sh, pour les deux états).
 if (!defined('COMPTE_URL')) {
