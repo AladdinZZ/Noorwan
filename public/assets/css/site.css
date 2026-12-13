@@ -3109,7 +3109,9 @@ main:focus {
    Un seul écran, nu : le logo de la charte au centre, son point passe doucement par les couleurs des sites publics du
    groupe ; dessous, les trois mots « Bientôt » ensemble, séparés par un trait fin, sur une ligne quand la largeur le
    permet, sinon un mot par ligne. Ni en-tête ni pied, sauf « Gérer les cookies » tout en bas quand Tag Manager est réglé.
-   prefers-reduced-motion : le point garde la couleur du logo. */
+   Battement (demande de Marwan du 13/12/2026) : à chaque nouvelle couleur, le point bat deux fois comme un cœur et un
+   anneau fin de la nouvelle couleur part de lui, s'élargit et s'efface. Décoratif, sans clic ni lecture.
+   prefers-reduced-motion : le point garde la couleur du logo, sans battement ni anneau. */
 
 .page-soon {
     display: flex;
@@ -3146,7 +3148,29 @@ main:focus {
 }
 
 .soon-dot {
+    position: relative;
+    display: inline-block;
     color: var(--logo-dot);
+    /* Centre du point « . » : milieu de son avance (l'interlettrage négatif retiré) et un peu au-dessus de la ligne de
+       base (la boîte a l'interligne 1 du logo). Sert d'origine au battement et de centre à l'anneau. */
+    --dot-x: calc(50% + 0.0225em);
+    --dot-y: 0.79em;
+    transform-origin: var(--dot-x) var(--dot-y);
+}
+
+/* Anneau de l'onde : caché au repos, jamais une cible ni un texte lu. */
+.soon-dot::after {
+    position: absolute;
+    inset-block-start: calc(var(--dot-y) - 0.45em);
+    inset-inline-start: calc(var(--dot-x) - 0.45em);
+    box-sizing: border-box;
+    width: 0.9em;
+    height: 0.9em;
+    border: max(1.5px, 0.02em) solid currentColor;
+    border-radius: 50%;
+    content: '';
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* Les trois mots sur une ligne ; sous 360 px, un mot par ligne, centré. Trait fin entre deux mots, jamais de signe. */
@@ -3204,34 +3228,169 @@ main:focus {
 
 @media (prefers-reduced-motion: no-preference) {
     .soon-dot {
-        animation: soon-dot 16s ease-in-out infinite;
+        animation: soon-dot 16s ease-in-out infinite, soon-beat 16s linear infinite;
+    }
+
+    .soon-dot::after {
+        animation: soon-ring 16s linear infinite;
     }
 }
 
-/* Chaque couleur tient un moment, puis glisse vers la suivante : Noorwan, Connect, Reserva, Inteek. */
+/* Chaque couleur tient un moment, puis glisse vers la suivante : Noorwan, Connect, Reserva, Inteek. Les glissements
+   finissent à 15 %, 40 %, 65 % et 90 % : c'est là que battent le point (soon-beat) et que part l'anneau (soon-ring),
+   sur le même cycle de 16 s, donc toujours ensemble. */
 @keyframes soon-dot {
     0%,
-    17% {
+    7% {
         color: var(--site-noorwan);
     }
 
-    25%,
-    42% {
+    15%,
+    32% {
         color: var(--site-connect);
     }
 
-    50%,
-    67% {
+    40%,
+    57% {
         color: var(--site-reserva);
     }
 
-    75%,
-    92% {
+    65%,
+    82% {
         color: var(--site-inteek);
     }
 
+    90%,
     100% {
         color: var(--site-noorwan);
+    }
+}
+
+/* Battement en deux temps, comme un cœur : un coup net, un second plus doux, puis le repos (0,7 s sur 16 s). */
+@keyframes soon-beat {
+    0%,
+    15%,
+    16.6%,
+    19.4%,
+    40%,
+    41.6%,
+    44.4%,
+    65%,
+    66.6%,
+    69.4%,
+    90%,
+    91.6%,
+    94.4%,
+    100% {
+        transform: scale(1);
+        animation-timing-function: ease-out;
+    }
+
+    15.8%,
+    40.8%,
+    65.8%,
+    90.8% {
+        transform: scale(1.28);
+        animation-timing-function: ease-in;
+    }
+
+    17.8%,
+    42.8%,
+    67.8%,
+    92.8% {
+        transform: scale(1.16);
+        animation-timing-function: ease-in;
+    }
+}
+
+/* Onde : à chaque battement, un anneau de la nouvelle couleur part du point, s'élargit et s'efface (1,4 s). Entre deux
+   ondes, l'anneau reste invisible et reprend sa petite taille. */
+@keyframes soon-ring {
+    0%,
+    15% {
+        border-color: var(--site-connect);
+        opacity: 0;
+        transform: scale(0.12);
+    }
+
+    15.6% {
+        border-color: var(--site-connect);
+        opacity: 0.75;
+        transform: scale(0.22);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+    }
+
+    24% {
+        border-color: var(--site-connect);
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    24.1%,
+    40% {
+        border-color: var(--site-reserva);
+        opacity: 0;
+        transform: scale(0.12);
+    }
+
+    40.6% {
+        border-color: var(--site-reserva);
+        opacity: 0.75;
+        transform: scale(0.22);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+    }
+
+    49% {
+        border-color: var(--site-reserva);
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    49.1%,
+    65% {
+        border-color: var(--site-inteek);
+        opacity: 0;
+        transform: scale(0.12);
+    }
+
+    65.6% {
+        border-color: var(--site-inteek);
+        opacity: 0.75;
+        transform: scale(0.22);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+    }
+
+    74% {
+        border-color: var(--site-inteek);
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    74.1%,
+    90% {
+        border-color: var(--site-noorwan);
+        opacity: 0;
+        transform: scale(0.12);
+    }
+
+    90.6% {
+        border-color: var(--site-noorwan);
+        opacity: 0.75;
+        transform: scale(0.22);
+        animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+    }
+
+    99% {
+        border-color: var(--site-noorwan);
+        opacity: 0;
+        transform: scale(1);
+    }
+
+    99.1%,
+    100% {
+        border-color: var(--site-connect);
+        opacity: 0;
+        transform: scale(0.12);
     }
 }
 
