@@ -141,17 +141,15 @@ return [
         ],
         'cons_app_h' => 'Clarifier avant d\'accélérer.',
         'cons_app' => 'Une étape utile livrée vaut mieux qu\'un grand plan sur le papier.',
-        'sol_h' => 'Des logiciels pour le travail de chaque jour',
-        // A VALIDER PAR MARWAN : introduction de la section Solutions (reprise en tête de la page Solutions).
-        'sol_text' => 'Des logiciels pensés pour le téléphone d\'abord, en français, en anglais et en arabe. Certains sont en service, d\'autres en préparation.',
+        'sol_h' => 'Des logiciels pour tous',
         'sol_btn' => 'Découvrir nos solutions',
         'products_label' => 'Nos solutions',
-        // Grille des produits (maquette A, M-56). Liste fermée : aucun autre produit confidentiel n'y entre.
+        // Grille des produits (maquette A, M-56 ; 15/12/2026 : Connect, Reserva, Inteek, Zayn). Liste fermée : jamais le site de paiement (lanceur seulement) ni l'IA du groupe.
         'products' => [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Numérique', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Ressources humaines', 'name' => 'Inteek', 'text' => 'Du recrutement à la gestion des équipes, les RH simplifiées.', 'confidential' => false],
-            'noor' => ['cat' => 'Intelligence artificielle', 'name' => 'Noor', 'text' => '', 'confidential' => true],
+            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne du collège, de la 6e à la 9e année, pour les élèves de Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Bientôt',
         'soon' => ['Immobilier', 'Shopping'],
@@ -297,7 +295,7 @@ return [
         // Accompagnement à l'écriture : texte validé par Marwan (v8, 18/11/2026), traduit dans le même ton.
         'writing' => 'Vous avez un livre en tête, ou un manuscrit en cours. Nous vous aidons à le mener au bout : clarifier l\'idée et le plan, relire chapitre après chapitre, corriger, puis préparer la mise en page et la publication. Vous restez l\'auteur ; nous tenons le cap et le calendrier avec vous.',
     ],
-    // Page Solutions : TEXTES A VALIDER PAR MARWAN. Le titre et l'introduction sont ceux de l'accueil (home.sol_h, home.sol_text).
+    // Page Solutions : TEXTES A VALIDER PAR MARWAN. Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
         'hero_alt' => 'Illustration : deux personnes assemblent des écrans d\'application et des modules reliés entre eux.',

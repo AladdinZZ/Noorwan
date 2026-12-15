@@ -149,9 +149,7 @@ return [
         ],
         'cons_app_h' => 'التوضيح قبل التسريع.',
         'cons_app' => 'خطوة مفيدة منجزة خير من خطة كبيرة على الورق.',
-        'sol_h' => 'برمجيات للعمل اليومي',
-        // A VALIDER PAR MARWAN, à relire par un arabophone : introduction de la section Solutions.
-        'sol_text' => 'برمجيات مصممة للهاتف أولًا، بالفرنسية والإنجليزية والعربية. بعضها في الخدمة، وبعضها الآخر قيد الإعداد.',
+        'sol_h' => 'برمجيات للجميع',
         'sol_btn' => 'اكتشف حلولنا',
         'products_label' => 'حلولنا',
         // À relire par un arabophone : Reserva, « Bientôt », Immobilier, Shopping.
@@ -159,7 +157,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'رقمي', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'الموارد البشرية', 'name' => 'Inteek', 'text' => 'من التوظيف إلى إدارة الفرق، موارد بشرية مبسطة.', 'confidential' => false],
-            'noor' => ['cat' => 'الذكاء الاصطناعي', 'name' => 'Noor', 'text' => '', 'confidential' => true],
+            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية للتعليم المتوسط، من السنة السادسة إلى السنة التاسعة، لتلاميذ جيبوتي.', 'confidential' => false],
         ],
         'soon_label' => 'قريبًا',
         'soon' => ['العقارات', 'التسوق'],
@@ -311,7 +309,7 @@ return [
         'writing' => 'في ذهنك كتاب، أو بين يديك مخطوط قيد الكتابة. نعينك على المضيّ به حتى غايته: نوضّح الفكرة ونرسم الخطة، ونراجع النص فصلًا بعد فصل، ونصحّح، ثم نُعِدّ الإخراج والنشر. تبقى أنت المؤلِّف؛ ونحن نُمسك معك بالدفّة ونرعى المواعيد.',
     ],
     // Page Solutions : TEXTES A VALIDER PAR MARWAN, traduction à relire par un arabophone.
-    // Le titre et l'introduction sont ceux de l'accueil (home.sol_h, home.sol_text).
+    // Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
         'hero_alt' => 'رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.',
