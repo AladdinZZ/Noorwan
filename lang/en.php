@@ -141,9 +141,7 @@ return [
         ],
         'cons_app_h' => 'Clarify before you accelerate.',
         'cons_app' => 'One useful step delivered beats a grand plan on paper.',
-        'sol_h' => 'Software for everyday work',
-        // A VALIDER PAR MARWAN : Solutions section introduction (also used at the top of the Solutions page).
-        'sol_text' => 'Software designed for the phone first, in French, English and Arabic. Some are in service, others in preparation.',
+        'sol_h' => 'Software for everyone',
         'sol_btn' => 'Discover our solutions',
         'products_label' => 'Our solutions',
         // À relire : textes de Reserva, « Coming soon » et « Real estate » traduits du français.
@@ -151,7 +149,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Digital', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Human resources', 'name' => 'Inteek', 'text' => 'From hiring to team management, HR made simple.', 'confidential' => false],
-            'noor' => ['cat' => 'Artificial intelligence', 'name' => 'Noor', 'text' => '', 'confidential' => true],
+            'zayn' => ['cat' => 'Education', 'name' => 'Zayn', 'text' => 'The online middle school, from year 6 to year 9, for pupils in Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Coming soon',
         'soon' => ['Real estate', 'Shopping'],
@@ -297,7 +295,7 @@ return [
         // Accompagnement à l'écriture : texte validé par Marwan (v8, 18/11/2026), traduit dans le même ton.
         'writing' => 'You have a book in mind, or a manuscript under way. We help you see it through: clarifying the idea and the outline, reading it chapter after chapter, correcting, then preparing the layout and the publication. You remain the author; we keep it on course and on schedule with you.',
     ],
-    // Solutions page: TEXTES A VALIDER PAR MARWAN. Title and introduction come from the home page (home.sol_h, home.sol_text).
+    // Solutions page: TEXTES A VALIDER PAR MARWAN. Title comes from the home page (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
         'hero_alt' => 'Illustration: two people assemble app screens and connected modules.',

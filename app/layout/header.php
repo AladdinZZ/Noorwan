@@ -19,11 +19,12 @@ $navItems = [
     ['page' => 'solutions', 'label' => 'nav.solutions', 'href' => url('solutions')],
     ['page' => 'contact', 'label' => 'nav.contact', 'href' => url('contact')],
 ];
-// Volet du menu : toutes les rubriques du site, Accueil et Édition comprises (maquette « noorwan-menu », 24/11/2026).
+// Volet du menu : toutes les rubriques du site, Accueil et Édition comprises (maquette « noorwan-menu », 24/11/2026) ;
+// Édition retirée tant que la section est masquée (section_hidden('edition'), 15/12/2026).
 $panelItems = array_merge(
     [['page' => 'index', 'label' => 'nav.home', 'href' => url('index')]],
     array_slice($navItems, 0, 2),
-    [['page' => 'edition', 'label' => 'nav.edition', 'href' => url('edition')]],
+    section_hidden('edition') ? [] : [['page' => 'edition', 'label' => 'nav.edition', 'href' => url('edition')]],
     array_slice($navItems, 2),
 );
 // Onglet de la page affichée : aria-current="page", mis en avant par la feuille de style (v7).

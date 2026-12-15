@@ -5,8 +5,9 @@ declare(strict_types=1);
 require __DIR__ . '/../app/bootstrap.php';
 
 // Page Solutions, maquette A épurée (M-56) : en-tête, notre façon de faire, puis les quatre produits, une ligne chacun
-// (disposition A du 20/11/2026, app/layout/products.php) : Inteek, avec son contenu détaillé, Reserva, Noorwan Connect, Noor.
-// Le titre et l'introduction reprennent ceux de la section Solutions de l'accueil. Aucun produit confidentiel hors liste (vérifié par tests/run.sh).
+// (disposition A du 20/11/2026, app/layout/products.php) : Connect, Reserva, Inteek avec son contenu détaillé, Zayn (15/12/2026).
+// Le titre reprend celui de la section Solutions de l'accueil ; plus de phrase d'introduction (demande de Marwan du 15/12/2026).
+// Aucun produit confidentiel hors liste (vérifié par tests/run.sh).
 current_page('solutions');
 $meta = ['title' => raw('meta.solutions_title'), 'description' => raw('meta.solutions_description')];
 
@@ -22,7 +23,6 @@ require ROOT_DIR . '/app/layout/header.php';
     <div class="wrap">
         <p class="eyebrow eyebrow-sol"><?= t('solutions.tag') ?></p>
         <h1 id="page-title" class="h1 h1-page"><?= t('home.sol_h') ?></h1>
-        <p class="lead"><?= t('home.sol_text') ?></p>
         <p class="page-connect"><?= t('solutions.connect_text') ?> <a href="<?= e(url('connect')) ?>"><?= t('solutions.connect_link') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
         <p class="links"><a class="btn btn-dark" href="<?= e($contactSolutions) ?>"><?= t('solutions.btn_demo') ?> <span aria-hidden="true"><?= t('common.arrow') ?></span></a></p>
     </div>

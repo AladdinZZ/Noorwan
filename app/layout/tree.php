@@ -20,6 +20,10 @@ $treeBranches = [
     'solutions' => url('solutions'),
     'edition' => url('edition'),
 ];
+// Édition masquée (section_hidden('edition'), 15/12/2026) : sa branche n'est plus un lien.
+if (section_hidden('edition')) {
+    unset($treeBranches['edition']);
+}
 $treeApps = tree_apps();
 ?>
 <section id="arbre" class="screen tree-screen" aria-labelledby="tree-title">
