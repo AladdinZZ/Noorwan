@@ -273,8 +273,9 @@ function launcher_sites(): array
 
 // Sections masquées pour l'instant (demande de Marwan du 15/12/2026) : le code, les textes et les pages restent dans le
 // dépôt, rien n'est rendu ni lié. « edition » : la section « Accompagnement et édition » de la page Consulting n'est pas
-// rendue, l'Édition quitte le volet du menu, le pied de page et l'arbre des applications ; la page Édition reste joignable
-// par son adresse (et dans le plan du site). Retirer une clé de cette liste suffit à tout remettre.
+// rendue, l'Édition quitte le volet du menu, le pied de page, l'arbre des applications et le plan du site (décision de
+// Marwan du 15/12/2026) ; la page Édition reste joignable par son adresse. Retirer une clé de cette liste suffit à tout
+// remettre.
 const HIDDEN_SECTIONS = ['edition'];
 
 function section_hidden(string $key): bool

@@ -128,8 +128,8 @@ expect "robots.txt en texte" "text/plain; charset=utf-8" "$(curl -s -o /dev/null
 robots_prod=$("$PHP" -r 'require "app/bootstrap.php"; require "app/seo.php"; echo robots_txt(true);' 2>&1)
 if [[ "$robots_prod" == $'User-agent: *\nAllow: /\n\nSitemap: '*'/sitemap.xml' ]]; then pass "robots.txt de production"; else fail "robots.txt de production : $robots_prod"; fi
 sitemap=$(curl -s "$BASE_URL/sitemap.xml")
-expect "sitemap.xml : 9 pages x 3 langues" 27 "$(grep -c '<loc>' <<< "$sitemap")"
-expect "sitemap.xml : 4 versions par adresse (fr, en, ar, x-default)" 108 "$(grep -c 'hreflang=' <<< "$sitemap")"
+expect "sitemap.xml : 8 pages x 3 langues (Édition masquée)" 24 "$(grep -c '<loc>' <<< "$sitemap")"
+expect "sitemap.xml : 4 versions par adresse (fr, en, ar, x-default)" 96 "$(grep -c 'hreflang=' <<< "$sitemap")"
 if command -v xmllint >/dev/null; then
     xmllint --noout - <<< "$sitemap" 2>/dev/null && pass "sitemap.xml bien formé" || fail "sitemap.xml mal formé"
 fi
@@ -209,7 +209,7 @@ grep -q "data-hash-redirect" public/assets/js/site.js && pass "site.js suit data
 
 echo "2 septies. Page Consulting (/consulting)"
 grep -q '/consulting?lang=fr</loc>' <<< "$sitemap" && pass "page Consulting dans le plan du site" || fail "page Consulting absente du plan du site"
-grep -q '/edition.php?lang=fr</loc>' <<< "$sitemap" && pass "page Édition gardée dans le plan du site" || fail "page Édition absente du plan du site"
+grep -q 'edition' <<< "$sitemap" && fail "page Édition dans le plan du site alors que la section est masquée" || pass "page Édition hors du plan du site tant que la section est masquée"
 grep -q "^const HIDDEN_SECTIONS = \['edition'\];" app/bootstrap.php && pass "réglage : section Édition masquée (HIDDEN_SECTIONS)" || fail "réglage HIDDEN_SECTIONS absent"
 expect "page Édition joignable par son adresse" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/edition.php?lang=fr")"
 grep -q '^    RewriteRule ^consulting$ consulting.php \[L\]$' public/.htaccess && pass ".htaccess : /consulting réécrite vers consulting.php" || fail ".htaccess : réécriture de /consulting absente"
