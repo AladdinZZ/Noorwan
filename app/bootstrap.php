@@ -271,9 +271,21 @@ function launcher_sites(): array
     ];
 }
 
+// Sections masquées pour l'instant (demande de Marwan du 15/12/2026) : le code, les textes et les pages restent dans le
+// dépôt, rien n'est rendu ni lié. « edition » : la section « Accompagnement et édition » de la page Consulting n'est pas
+// rendue, l'Édition quitte le volet du menu, le pied de page et l'arbre des applications ; la page Édition reste joignable
+// par son adresse (et dans le plan du site). Retirer une clé de cette liste suffit à tout remettre.
+const HIDDEN_SECTIONS = ['edition'];
+
+function section_hidden(string $key): bool
+{
+    return in_array($key, HIDDEN_SECTIONS, true);
+}
+
 // Arbre des applications de l'accueil (27/11/2026) : applications publiques du groupe, toutes rattachées à l'univers
 // Solutions, dans cet ordre. Liste fermée : jamais le site de paiement (M-123, lanceur seulement), jamais l'IA du groupe
-// ni son moteur. Adresses et icônes reprises du lanceur.
+// ni son moteur. Adresses et icônes reprises du lanceur. Zayn (15/12/2026) n'y entre pas : le dessin n'a que trois fruits
+// et la section reste non rendue tant que son titre et sa phrase manquent ; à redessiner le jour où elle s'affiche.
 const TREE_APPS = ['reserva', 'inteek', 'connect'];
 
 /**

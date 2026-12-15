@@ -9,6 +9,7 @@ require ROOT_DIR . '/app/books.php';
 // (titre, introduction, cinq expertises en cartes illustrées et carte « Clarifier avant d'accélérer. », gabarit app/layout/expertises.php), puis « Accompagnement et édition » : l'Édition n'est plus un onglet,
 // elle est présentée ici comme une forme d'accompagnement, les livres en bref, avec un lien vers la page Édition.
 // Aucun texte inventé : accompagnement à l'écriture (consulting.writing) validé par Marwan en v8.
+// Section masquée pour l'instant (section_hidden('edition'), demande de Marwan du 15/12/2026) : code et textes gardés.
 current_page('consulting');
 $meta = ['title' => raw('meta.consulting_title'), 'description' => raw('home.univers.consulting.text')];
 
@@ -41,6 +42,7 @@ require ROOT_DIR . '/app/layout/header.php';
     </div>
 </section>
 
+<?php if (!section_hidden('edition')): ?>
 <section id="accompagnement" class="screen tone-edition" aria-labelledby="accompagnement-title">
     <div class="wrap">
         <p class="eyebrow"><?= t('consulting.accomp_tag') ?></p>
@@ -66,6 +68,7 @@ require ROOT_DIR . '/app/layout/header.php';
         </p>
     </div>
 </section>
+<?php endif; ?>
 
 <?php
 $ctaParams = ['universe' => 'consulting'];

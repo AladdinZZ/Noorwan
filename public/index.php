@@ -40,7 +40,8 @@ $universes = tl('home.univers');
 [$mottoFirst, $mottoSecond] = preg_split('/(?<=\.)\s+/u', raw('home.motto'), 2) + [1 => ''];
 // Illustration de chaque étape de la méthode, dans l'ordre de home.steps.
 $stepVisuals = ['field', 'build', 'improve'];
-$accompaniment = url('consulting', 'accompagnement');
+// Section « Accompagnement et édition » masquée (section_hidden('edition')) : les anciennes ancres mènent au haut de la page Consulting.
+$accompaniment = section_hidden('edition') ? url('consulting') : url('consulting', 'accompagnement');
 
 require ROOT_DIR . '/app/layout/header.php';
 ?>
