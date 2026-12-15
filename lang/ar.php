@@ -158,7 +158,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'رقمي', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'الموارد البشرية', 'name' => 'Inteek', 'text' => 'من التوظيف إلى إدارة الفرق، موارد بشرية مبسطة.', 'confidential' => false],
-            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية للتعليم المتوسط، من السنة السادسة إلى السنة التاسعة، لتلاميذ جيبوتي.', 'confidential' => false],
+            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.', 'confidential' => false],
         ],
         'soon_label' => 'قريبًا',
         'soon' => ['العقارات', 'التسوق'],
