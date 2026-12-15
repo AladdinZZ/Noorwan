@@ -150,7 +150,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Digital', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Human resources', 'name' => 'Inteek', 'text' => 'From hiring to team management, HR made simple.', 'confidential' => false],
-            'zayn' => ['cat' => 'Education', 'name' => 'Zayn', 'text' => 'The online middle school, from year 6 to year 9, for pupils in Djibouti.', 'confidential' => false],
+            'zayn' => ['cat' => 'Education', 'name' => 'Zayn', 'text' => 'The online school, from CM1 to 3e, for pupils in Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Coming soon',
         'soon' => ['Real estate', 'Shopping'],

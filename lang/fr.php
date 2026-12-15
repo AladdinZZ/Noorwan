@@ -150,7 +150,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Numérique', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Ressources humaines', 'name' => 'Inteek', 'text' => 'Du recrutement à la gestion des équipes, les RH simplifiées.', 'confidential' => false],
-            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne du collège, de la 6e à la 9e année, pour les élèves de Djibouti.', 'confidential' => false],
+            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne, du CM1 à la 3e, pour les élèves de Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Bientôt',
         'soon' => ['Immobilier', 'Shopping'],

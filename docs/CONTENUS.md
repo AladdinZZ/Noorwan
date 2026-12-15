@@ -554,6 +554,6 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
 - **Inteek** : bouton « Demander une présentation » (EN « Request a presentation », AR « اطلب عرضًا تقديميًا ») sous les modules, vers le formulaire de contact avec l'univers Solutions présélectionné (le formulaire n'a pas de champ « sujet »).
 - **Zayn** (nouvelle ligne, sans illustration : aucune image inventée) :
   - catégorie : « Éducation » (EN « Education », AR « التعليم ») ;
-  - texte : « L'école en ligne du collège, de la 6e à la 9e année, pour les élèves de Djibouti. » (EN « The online middle school, from year 6 to year 9, for pupils in Djibouti. », AR « المدرسة الإلكترونية للتعليم المتوسط، من السنة السادسة إلى السنة التاسعة، لتلاميذ جيبوتي. ») ; niveaux repris de M-162 ;
+  - texte : « L'école en ligne, du CM1 à la 3e, pour les élèves de Djibouti. » (EN « The online school, from CM1 to 3e, for pupils in Djibouti. », AR « المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي. ») ; niveaux repris de M-162 ; décision de Marwan du 15/12/2026 : « du CM1 à la 3e » au lieu de « du collège, de la 6e à la 9e année » (Zayn ouvre le CM1 et le CM2) ;
   - lien « En savoir plus » vers `https://zayn.noorwan.com` suivi de `?lang=` et `?via=launcher`.
 - Arbre des applications : Zayn n'y entre pas pour l'instant (dessin à trois fruits, section non rendue) ; à redessiner le jour où l'arbre s'affiche.
