@@ -268,13 +268,15 @@ function launcher_sites(): array
         $site('reserva', $external('RESERVA', 'https://dev.reserva.noorwan.com'), '#0F6F66', 'r'),
         $site('inteek', $external('INTEEK', 'https://dev.inteek.noorwan.com'), '#A85A00', 'i'),
         $site('onepay', $external('ONEPAY', 'https://dev.onepay.noorwan.com'), '#5B34C7', 'o'), // launcher seulement (M-123)
+        $site('zayn', $external('ZAYN', 'https://zayn.noorwan.com'), '#C2412D', 'z'), // M-161 (12/12/2026) : dernière tuile, pour tous
     ];
 }
 
 // Sections masquées pour l'instant (demande de Marwan du 15/12/2026) : le code, les textes et les pages restent dans le
 // dépôt, rien n'est rendu ni lié. « edition » : la section « Accompagnement et édition » de la page Consulting n'est pas
-// rendue, l'Édition quitte le volet du menu, le pied de page et l'arbre des applications ; la page Édition reste joignable
-// par son adresse (et dans le plan du site). Retirer une clé de cette liste suffit à tout remettre.
+// rendue, l'Édition quitte le volet du menu, le pied de page, l'arbre des applications et le plan du site (décision de
+// Marwan du 15/12/2026) ; la page Édition reste joignable par son adresse. Retirer une clé de cette liste suffit à tout
+// remettre.
 const HIDDEN_SECTIONS = ['edition'];
 
 function section_hidden(string $key): bool

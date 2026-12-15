@@ -64,6 +64,7 @@ return [
         'reserva' => 'Reserva',
         'inteek' => 'Inteek',
         'onepay' => 'OnePay',
+        'zayn' => 'Zayn',
     ],
     // Installer le site sans magasin (M-132), textes repris de Reserva.
     'install' => [

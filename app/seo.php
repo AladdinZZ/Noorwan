@@ -24,6 +24,10 @@ function sitemap_xml(): string
     $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
     foreach (array_keys(PAGES) as $page) {
+        // Page d'une section masquée (Édition, 15/12/2026) : hors du plan du site tant que la section l'est
+        if (section_hidden($page)) {
+            continue;
+        }
         $alternates = '';
         foreach (array_keys(LANGS) as $code) {
             $alternates .= '    <xhtml:link rel="alternate" hreflang="' . $xml($code) . '" href="' . $xml(absolute_url($page, $code)) . '"/>' . "\n";

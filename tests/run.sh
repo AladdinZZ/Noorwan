@@ -128,8 +128,8 @@ expect "robots.txt en texte" "text/plain; charset=utf-8" "$(curl -s -o /dev/null
 robots_prod=$("$PHP" -r 'require "app/bootstrap.php"; require "app/seo.php"; echo robots_txt(true);' 2>&1)
 if [[ "$robots_prod" == $'User-agent: *\nAllow: /\n\nSitemap: '*'/sitemap.xml' ]]; then pass "robots.txt de production"; else fail "robots.txt de production : $robots_prod"; fi
 sitemap=$(curl -s "$BASE_URL/sitemap.xml")
-expect "sitemap.xml : 9 pages x 3 langues" 27 "$(grep -c '<loc>' <<< "$sitemap")"
-expect "sitemap.xml : 4 versions par adresse (fr, en, ar, x-default)" 108 "$(grep -c 'hreflang=' <<< "$sitemap")"
+expect "sitemap.xml : 8 pages x 3 langues (Édition masquée)" 24 "$(grep -c '<loc>' <<< "$sitemap")"
+expect "sitemap.xml : 4 versions par adresse (fr, en, ar, x-default)" 96 "$(grep -c 'hreflang=' <<< "$sitemap")"
 if command -v xmllint >/dev/null; then
     xmllint --noout - <<< "$sitemap" 2>/dev/null && pass "sitemap.xml bien formé" || fail "sitemap.xml mal formé"
 fi
@@ -209,7 +209,7 @@ grep -q "data-hash-redirect" public/assets/js/site.js && pass "site.js suit data
 
 echo "2 septies. Page Consulting (/consulting)"
 grep -q '/consulting?lang=fr</loc>' <<< "$sitemap" && pass "page Consulting dans le plan du site" || fail "page Consulting absente du plan du site"
-grep -q '/edition.php?lang=fr</loc>' <<< "$sitemap" && pass "page Édition gardée dans le plan du site" || fail "page Édition absente du plan du site"
+grep -q 'edition' <<< "$sitemap" && fail "page Édition dans le plan du site alors que la section est masquée" || pass "page Édition hors du plan du site tant que la section est masquée"
 grep -q "^const HIDDEN_SECTIONS = \['edition'\];" app/bootstrap.php && pass "réglage : section Édition masquée (HIDDEN_SECTIONS)" || fail "réglage HIDDEN_SECTIONS absent"
 expect "page Édition joignable par son adresse" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/edition.php?lang=fr")"
 grep -q '^    RewriteRule ^consulting$ consulting.php \[L\]$' public/.htaccess && pass ".htaccess : /consulting réécrite vers consulting.php" || fail ".htaccess : réécriture de /consulting absente"
@@ -515,13 +515,13 @@ launch() { env LAUNCHER_CONNECT_URL= LAUNCHER_RESERVA_URL= LAUNCHER_INTEEK_URL= 
 launcher_panel() { sed -n '/<div id="launcher-panel"/,/^<\/div>/p'; }
 launcher_sites() { grep -oE 'data-launcher-site="[a-z]+"' | sed -E 's/.*="([a-z]+)"/\1/' | paste -sd '|' -; }
 html=$(launch)
-expect "aucune adresse dans .env : tous les sites (OnePay après Inteek) aux adresses par défaut, Noorwan marqué, avec « Mon compte Connect »" "noorwan|connect|reserva|inteek|onepay|1|1|1|1" \
+expect "aucune adresse dans .env : tous les sites (OnePay après Inteek, Zayn après OnePay) aux adresses par défaut, Noorwan marqué, avec « Mon compte Connect »" "noorwan|connect|reserva|inteek|onepay|zayn|1|1|1|1" \
     "$(launcher_panel <<< "$html" | launcher_sites)|$(grep -c '<a class="launcher-tile" href="./?lang=fr" data-launcher-site="noorwan" aria-current="page">' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'aria-current')|$(grep -c 'launcher-account' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'href="https://dev.reserva.noorwan.com?via=launcher" data-launcher-site')"
 html=$(launch LAUNCHER_CONNECT_URL=https://compte.example.invalid/home LAUNCHER_RESERVA_URL=https://reserva.example.invalid LAUNCHER_INTEEK_URL=https://inteek.example.invalid)
 panel=$(launcher_panel <<< "$html")
-expect "liste publique dans l'ordre : Noorwan, Connect, Reserva, Inteek, OnePay (M-123)" "noorwan|connect|reserva|inteek|onepay" "$(launcher_sites <<< "$panel")"
-expect "adresses de .env, noms, pastilles (couleur et lettre)" "https://compte.example.invalid/home?via=launcher|https://reserva.example.invalid?via=launcher|https://inteek.example.invalid?via=launcher|https://dev.onepay.noorwan.com?via=launcher|5|5" \
-    "$(grep -oE 'href="https://[^"]+" data-launcher-site' <<< "$panel" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)|$(grep -cE '<bdi>(Noorwan|Connect|Reserva|Inteek|OnePay)</bdi>' <<< "$panel")|$(grep -cE '<circle cx="24" cy="24" r="23" fill="#(0071E3|248A3D|0F6F66|A85A00|5B34C7)"/><text [^>]*>(n|c|r|i|o)</text>' <<< "$panel")"
+expect "liste publique dans l'ordre : Noorwan, Connect, Reserva, Inteek, OnePay (M-123), Zayn (M-161)" "noorwan|connect|reserva|inteek|onepay|zayn" "$(launcher_sites <<< "$panel")"
+expect "adresses de .env, noms, pastilles (couleur et lettre)" "https://compte.example.invalid/home?via=launcher|https://reserva.example.invalid?via=launcher|https://inteek.example.invalid?via=launcher|https://dev.onepay.noorwan.com?via=launcher|https://zayn.noorwan.com?via=launcher|6|6" \
+    "$(grep -oE 'href="https://[^"]+" data-launcher-site' <<< "$panel" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)|$(grep -cE '<bdi>(Noorwan|Connect|Reserva|Inteek|OnePay|Zayn)</bdi>' <<< "$panel")|$(grep -cE '<circle cx="24" cy="24" r="23" fill="#(0071E3|248A3D|0F6F66|A85A00|5B34C7|C2412D)"/><text [^>]*>(n|c|r|i|o|z)</text>' <<< "$panel")"
 expect "« Mon compte Connect » en bas, vers l'accueil du compte" 1 \
     "$(grep -c '<a class="launcher-account" href="https://compte.example.invalid/home" rel="noopener">Mon compte Connect</a>' <<< "$panel")"
 expect "volet du lanceur : fin de ligne, voile, titre, croix" "1|1|1|1" \
@@ -531,7 +531,7 @@ expect "anciennes adresses ECOSYSTEM_*_URL lues en repli" 1 \
 expect "LAUNCHER_*_URL l'emporte sur l'ancienne adresse" 1 \
     "$(launch LAUNCHER_RESERVA_URL=https://neuf.example.invalid ECOSYSTEM_RESERVA_URL=https://ancien.example.invalid | launcher_panel | grep -c 'https://neuf.example.invalid')"
 panel=$(launch 'LAUNCHER_RESERVA_URL=javascript:alert(1)' LAUNCHER_INTEEK_URL=http://inteek.example.invalid | launcher_panel)
-expect "adresse non https : adresse par défaut, aucun site masqué (M-124)" "noorwan|connect|reserva|inteek|onepay|1|1|0" \
+expect "adresse non https : adresse par défaut, aucun site masqué (M-124)" "noorwan|connect|reserva|inteek|onepay|zayn|1|1|0" \
     "$(launcher_sites <<< "$panel")|$(grep -c 'href="https://dev.reserva.noorwan.com?via=launcher" data-launcher-site' <<< "$panel")|$(grep -c 'href="https://dev.inteek.noorwan.com?via=launcher" data-launcher-site' <<< "$panel")|$(grep -cE 'javascript:|http://inteek' <<< "$panel")"
 expect "Compte en service : l'adresse du lanceur n'est jamais déduite de COMPTE_URL" 0 \
     "$(launch COMPTE_LINK_ENABLED=true COMPTE_URL=https://autre-compte.example.invalid | launcher_panel | grep -c 'autre-compte.example.invalid')"
@@ -539,11 +539,14 @@ expect "OnePay (M-123) : après Inteek, adresse par défaut, pastille violette e
     "$(launcher_panel <<< "$html" | grep -c 'href="https://dev.onepay.noorwan.com?via=launcher" data-launcher-site="onepay" rel="noopener"')|$(launcher_panel <<< "$html" | grep -c '<circle cx="24" cy="24" r="23" fill="#5B34C7"/><text [^>]*>o</text>')"
 expect "OnePay : LAUNCHER_ONEPAY_URL l'emporte, une adresse non https prend l'adresse par défaut" "1|1" \
     "$(launch LAUNCHER_ONEPAY_URL=https://onepay.example.invalid | launcher_panel | grep -c 'https://onepay.example.invalid')|$(launch LAUNCHER_ONEPAY_URL=http://onepay.example.invalid | launcher_panel | grep -c 'href="https://dev.onepay.noorwan.com?via=launcher" data-launcher-site="onepay"')"
+expect "Zayn (M-161) : après OnePay, adresse par défaut, pastille #C2412D et lettre « z », LAUNCHER_ZAYN_URL l'emporte" "1|1|1|1" \
+    "$(launcher_panel <<< "$html" | grep -c 'href="https://zayn.noorwan.com?via=launcher" data-launcher-site="zayn" rel="noopener"')|$(launcher_panel <<< "$html" | grep -c '<circle cx="24" cy="24" r="23" fill="#C2412D"/><text [^>]*>z</text>')|$(launch LAUNCHER_ZAYN_URL=https://zayn.example.invalid | launcher_panel | grep -c 'https://zayn.example.invalid')|$(launch LAUNCHER_ZAYN_URL=http://zayn.example.invalid | launcher_panel | grep -c 'href="https://zayn.noorwan.com?via=launcher" data-launcher-site="zayn"')"
+expect "icône de Zayn copiée sans retouche de la charte commune" "1be3b6cfd7cb9d8db03b7692533e18a0" "$(md5sum public/images/sites/zayn.svg | cut -d' ' -f1)"
 # Icônes des sites (M-124) : copies de la charte commune servies par le site sous images/sites/, jamais sous /icons/
 # (réservé par Apache sur Ubuntu) ; pastille couleur et lettre gardée pour le cas où l'icône ne se charge pas.
 panel=$(launch | launcher_panel)
-expect "icônes : une par site, sous images/sites/, versionnées, sans texte de remplacement, chacune avec sa pastille de secours" "5|5|5" \
-    "$(grep -cE '<span class="launcher-icon" data-launcher-icon><img class="launcher-img" src="images/sites/(noorwan|connect|reserva|inteek|onepay)\.svg\?v=[0-9]+" alt="" width="48" height="48" decoding="async"><svg class="launcher-dot"' <<< "$panel")|$(for k in noorwan connect reserva inteek onepay; do [[ -s "public/images/sites/$k.svg" ]] && echo "$k"; done | wc -l | tr -d ' ')|$(grep -c 'class="launcher-dot"' <<< "$panel")"
+expect "icônes : une par site, sous images/sites/, versionnées, sans texte de remplacement, chacune avec sa pastille de secours" "6|6|6" \
+    "$(grep -cE '<span class="launcher-icon" data-launcher-icon><img class="launcher-img" src="images/sites/(noorwan|connect|reserva|inteek|onepay|zayn)\.svg\?v=[0-9]+" alt="" width="48" height="48" decoding="async"><svg class="launcher-dot"' <<< "$panel")|$(for k in noorwan connect reserva inteek onepay zayn; do [[ -s "public/images/sites/$k.svg" ]] && echo "$k"; done | wc -l | tr -d ' ')|$(grep -c 'class="launcher-dot"' <<< "$panel")"
 [[ ! -e public/icons ]] && pass "aucun dossier public/icons (réservé par Apache)" || fail "dossier public/icons présent"
 expect "icône de Connect au point vert #30D158, pastille de Connect #248A3D" "1|1" \
     "$(grep -c '#30D158' public/images/sites/connect.svg)|$(grep -c '<circle cx="24" cy="24" r="23" fill="#248A3D"/><text [^>]*>c</text>' <<< "$panel")"
@@ -1043,7 +1046,7 @@ done
 for lang in fr en ar; do
     html=$(full solutions.php "$lang")
     # Lanceur : les quatre sites, noorwan.com marqué ; plus aucune ligne écosystème au pied de page ni dans le menu.
-    expect "lanceur : cinq sites dont OnePay, le site courant marqué, aucune ligne écosystème, OnePay seulement dans la grille ($lang)" "noorwan|connect|reserva|inteek|onepay|1|0|0" \
+    expect "lanceur : six sites dont OnePay et Zayn, le site courant marqué, aucune ligne écosystème, OnePay seulement dans la grille ($lang)" "noorwan|connect|reserva|inteek|onepay|zayn|1|0|0" \
         "$(launcher_panel <<< "$html" | launcher_sites)|$(launcher_panel <<< "$html" | grep -c 'aria-current="page"')|$(grep -cE 'class="(ecosystem|panel-ecosystem)"' <<< "$html")|$(without_launcher <<< "$html" | grep -ci 'onepay')"
     # Volet de connexion : Connect, présentation de /connect, « Continuer avec Noorwan » en bleu, « En savoir plus ».
     panel=$(sed -n '/<div id="connect-panel"/,/<\/section>/p' <<< "$html")
