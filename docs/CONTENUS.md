@@ -7,9 +7,9 @@
 | Page | État |
 |---|---|
 | Accueil | **Page d'attente « Bientôt » à la place de l'accueil depuis le 01/12/2026 (branche `feat/coming-soon`, `COMING_SOON=true` par défaut ; `false` rend l'accueil complet). Voir « Page d'attente (01/12/2026) ».** **Arbre des applications (27/11/2026) : titre et phrase à fournir ; section non affichée tant qu'ils manquent (01/12/2026).** **v2 en ligne. v3 (textes fournis, Reserva confidentiel, illustrations) sur la branche `feat/v3-textes-visuels` ; v4 (textes resserrés, méthode en trois étapes, illustrations dessinées) sur `feat/v4-textes-visuels`, à relire par Marwan avant fusion.** Voir « État du site au 11/11/2026 (v4) ». |
-| Consulting | **Page propre depuis la v6 (branche `feat/v6-navigation`)** à l'adresse `/consulting` : expertises, puis « Accompagnement et édition ». Voir « État du site au 17/11/2026 (v6) ». |
-| Solutions | **En ligne, textes à valider** (lot v1.1, 27/10/2026) : `solutions.php`. Reserva, Immobilier, Shopping et page Développeurs hors site. |
-| Édition | **En ligne, hors du menu depuis la v6** (pied de page et plan du site seulement ; présentée dans la page Consulting). Prestation (4 étapes **à valider**) et catalogue ; annonce Ikra.M **à valider** (27/10/2026). |
+| Consulting | **Page propre depuis la v6 (branche `feat/v6-navigation`)** à l'adresse `/consulting` : expertises, puis « Accompagnement et édition », **masquée depuis le 15/12/2026** (`HIDDEN_SECTIONS`). Voir « État du site au 17/11/2026 (v6) » et « État du site au 15/12/2026 ». |
+| Solutions | **En ligne, textes à valider** (lot v1.1, 27/10/2026) : `solutions.php`. 15/12/2026 : « Des logiciels pour tous », Connect, Reserva, Inteek, Zayn, plus de Noor (branche `feat/accueil-solutions`, voir « État du site au 15/12/2026 »). |
+| Édition | **En ligne, hors du menu depuis la v6** ; depuis le 15/12/2026, plus liée d'aucune page (joignable par son adresse et dans le plan du site). Prestation (4 étapes **à valider**) et catalogue ; annonce Ikra.M **à valider** (27/10/2026). |
 | À propos | À rédiger (hors menu). |
 | Connect (ex-Noorwan Connect) | Renommé « Connect » dans les textes affichés le 24/11/2026 (M-116, branche `feat/charte-commune`). Produit de l'univers Solutions depuis le 20/11/2026 : hors de la barre, ligne dans Solutions, page `/connect` (pied de page, plan du site), présenté aussi dans le volet de connexion. Textes **proposés par Maestro, à valider** par Marwan. Voir « État du site au 24/11/2026 (charte commune) ». |
 | Contact | En ligne. Photo de réunion depuis la v7 (branche `feat/v7-finitions`). Voir « État du site au 17/11/2026 (v7) ». |
@@ -532,3 +532,28 @@ Demande de Marwan, brief de Maestro (27/11/2026) : « une illustration d'un arbr
 - **Dessin** : SVG original dessiné dans la page, sans image tierce. Tronc « Noorwan » (pastille sombre, sans lien) ; trois branches aux couleurs des univers, chacune vers sa page : Consulting, Solutions, Édition (noms existants, traduits) ; au bout de la branche Solutions, trois fruits : **Reserva**, **Inteek**, **Connect**, chacun avec son icône de la famille commune et son nom, vers l'adresse de la grille des sites suivie de `?lang=` et `?via=launcher`. Jamais OnePay, ni Noor, ni son moteur.
 - Téléphone : arbre vertical ; dès 768 px : arbre large. En arabe, le dessin passe en miroir, les noms restent lisibles. Thème sombre par les variables du site. Aucune animation.
 - Captures : `docs/Audit/arbre-des-applications/`.
+
+
+## État du site au 15/12/2026 (solutions et Édition masquée, branche `feat/accueil-solutions`, à relire avant fusion)
+
+Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des textes ci-dessous). Arabe à relire par un arabophone.
+
+### Section « Accompagnement et édition » masquée
+
+- La section « Accompagnement et édition » (petit titre, « Des livres, du manuscrit à Amazon », texte de l'accompagnement, couvertures de {méta}Physique, Vibration, Chemins de l'Âme, « En savoir plus », « Publier votre livre ») n'est plus rendue. Elle se trouve sur la page Consulting (`/consulting`), où l'accueil mène par « Découvrir nos expertises » et « En savoir plus ».
+- Réglage simple : `HIDDEN_SECTIONS = ['edition']` dans `app/bootstrap.php` (`section_hidden()`). Textes, code et pages restent dans le dépôt ; retirer la clé remet tout.
+- L'Édition quitte le volet du menu et le pied de page (colonne « Édition » : « Voir le catalogue », « Publier votre livre » ; le pied de page passe à trois colonnes). La branche « Édition » de l'arbre des applications n'est plus un lien (l'arbre reste non rendu tant que son titre manque).
+- La page Édition (`edition.php`) reste joignable par son adresse et reste dans le plan du site (`sitemap.xml`), sans lien depuis les pages. Les anciennes ancres de l'accueil (`#edition`, `#edition-univers`) mènent au haut de la page Consulting.
+
+### Solutions (titre de l'accueil et page Solutions)
+
+- Titre : « Des logiciels pour tous » (EN « Software for everyone », AR « برمجيات للجميع »), à la place de « Des logiciels pour le travail de chaque jour », sur l'accueil (02 Solutions) et en tête de la page Solutions.
+- Phrase retirée de l'en-tête de la page Solutions (et des chaînes) : « Des logiciels pensés pour le téléphone d'abord, en français, en anglais et en arabe. Certains sont en service, d'autres en préparation. »
+- Ordre des lignes de la page Solutions : **Connect**, **Reserva**, **Inteek**, **Zayn**, puis « Bientôt : Immobilier, Shopping ». Noor ne paraît plus nulle part (comme OnePay, qui ne reste que dans la grille des sites).
+- Nom de chaque solution : son logo officiel en texte, le nom en minuscules suivi d'un point à la couleur du site, dessiné comme « noorwan. » : « connect. » #248A3D, « reserva. » #0F6F66, « inteek. » #A85A00, « zayn. » #C2412D (en sombre, les teintes sombres des chartes : #30D158, #4FC2B2, #F2A65A, #FF8A70). Toujours en latin, de gauche à droite ; le nom normal reste lu par les lecteurs d'écran.
+- **Inteek** : bouton « Demander une présentation » (EN « Request a presentation », AR « اطلب عرضًا تقديميًا ») sous les modules, vers le formulaire de contact avec l'univers Solutions présélectionné (le formulaire n'a pas de champ « sujet »).
+- **Zayn** (nouvelle ligne, sans illustration : aucune image inventée) :
+  - catégorie : « Éducation » (EN « Education », AR « التعليم ») ;
+  - texte : « L'école en ligne du collège, de la 6e à la 9e année, pour les élèves de Djibouti. » (EN « The online middle school, from year 6 to year 9, for pupils in Djibouti. », AR « المدرسة الإلكترونية للتعليم المتوسط، من السنة السادسة إلى السنة التاسعة، لتلاميذ جيبوتي. ») ; niveaux repris de M-162 ;
+  - lien « En savoir plus » vers `https://zayn.noorwan.com` suivi de `?lang=` et `?via=launcher`.
+- Arbre des applications : Zayn n'y entre pas pour l'instant (dessin à trois fruits, section non rendue) ; à redessiner le jour où l'arbre s'affiche.
