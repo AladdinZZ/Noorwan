@@ -268,6 +268,7 @@ function launcher_sites(): array
         $site('reserva', $external('RESERVA', 'https://dev.reserva.noorwan.com'), '#0F6F66', 'r'),
         $site('inteek', $external('INTEEK', 'https://dev.inteek.noorwan.com'), '#A85A00', 'i'),
         $site('onepay', $external('ONEPAY', 'https://dev.onepay.noorwan.com'), '#5B34C7', 'o'), // launcher seulement (M-123)
+        $site('zayn', $external('ZAYN', 'https://zayn.noorwan.com'), '#C2412D', 'z'), // M-161 (12/12/2026) : dernière tuile, pour tous
     ];
 }
 
