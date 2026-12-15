@@ -180,17 +180,22 @@ for lang in fr en ar; do
         "$(sed -n '/<div id="univers">/,/^<\/div>/p' <<< "$home" | grep -oE "href=\"[^\"]+\">$more<" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)"
     expect "ni expertises, ni produits, ni livres sur l'accueil ($lang)" "0|0|0" \
         "$(grep -c '<ul class="expertises">' <<< "$home")|$(grep -c '<article id="product-' <<< "$home")|$(grep -c 'class="shelf"' <<< "$home")"
-    expect "anciennes ancres vers la page Consulting ($lang)" "consulting|consulting#accompagnement|consulting#accompagnement" \
+    # Section « Accompagnement et édition » masquée (15/12/2026) : les anciennes ancres mènent au haut de la page Consulting.
+    expect "anciennes ancres vers la page Consulting ($lang)" "consulting|consulting|consulting" \
         "$(grep -oE 'id="(consulting|edition-univers|edition)"[^>]* data-hash-redirect="[^"]+"' <<< "$home" | sed -E "s/.*data-hash-redirect=\"([^?]+)\?lang=$lang([^\"]*)\"/\1\2/" | paste -sd '|' -)"
     nav=$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home")
     # Noorwan Connect quitte le menu (20/11/2026) : produit de Solutions, sa page reste dans le pied de page.
     expect "menu : Consulting, Solutions, Contact, chacun sa page ($lang)" "consulting?lang=$lang|solutions.php?lang=$lang|contact.php?lang=$lang" \
         "$(grep -oE 'href="[^"]+"' <<< "$nav" | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
-    # Volet du menu (charte commune, 24/11/2026) : toutes les rubriques, Accueil et Édition comprises.
-    expect "volet du menu : Accueil, Consulting, Solutions, Édition, Contact ($lang)" "./?lang=$lang|consulting?lang=$lang|solutions.php?lang=$lang|edition.php?lang=$lang|contact.php?lang=$lang" \
+    # Volet du menu (charte commune, 24/11/2026) : toutes les rubriques ; Édition retirée tant qu'elle est masquée (15/12/2026).
+    expect "volet du menu : Accueil, Consulting, Solutions, Contact, sans Édition ($lang)" "./?lang=$lang|consulting?lang=$lang|solutions.php?lang=$lang|contact.php?lang=$lang" \
         "$(sed -n '/<nav id="nav-mobile"/,/<\/nav>/p' <<< "$home" | grep -oE 'href="[^"]+"' | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
     footer=$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$home")
-    grep -q "href=\"edition.php?lang=$lang#catalogue\"" <<< "$footer" && pass "pied de page : page Édition gardée ($lang)" || fail "pied de page : lien vers la page Édition ($lang)"
+    expect "pied de page : trois colonnes, aucun lien vers l'Édition ($lang)" "1|0" \
+        "$(grep -c 'data-cols="3"' <<< "$footer")|$(grep -c 'edition.php\|universe=edition' <<< "$footer")"
+    # Le titre de la section Solutions de l'accueil (15/12/2026).
+    grep -q "<h2 id=\"solutions-title\" class=\"h2\">$(by_lang "$lang" "Des logiciels pour tous" "Software for everyone" "برمجيات للجميع")</h2>" <<< "$home" \
+        && pass "accueil : titre « Des logiciels pour tous » ($lang)" || fail "accueil : titre de la section Solutions ($lang)"
     grep -q 'id="contact" class="screen screen-mist cta"' <<< "$home" && pass "bandeau contact en bas de l'accueil ($lang)" || fail "bandeau contact ($lang)"
     # Titre et phrase de l'arbre des applications encore à fournir (01/12/2026) : la section n'est pas rendue, aucun
     # texte à fournir en ligne.
@@ -205,6 +210,8 @@ grep -q "data-hash-redirect" public/assets/js/site.js && pass "site.js suit data
 echo "2 septies. Page Consulting (/consulting)"
 grep -q '/consulting?lang=fr</loc>' <<< "$sitemap" && pass "page Consulting dans le plan du site" || fail "page Consulting absente du plan du site"
 grep -q '/edition.php?lang=fr</loc>' <<< "$sitemap" && pass "page Édition gardée dans le plan du site" || fail "page Édition absente du plan du site"
+grep -q "^const HIDDEN_SECTIONS = \['edition'\];" app/bootstrap.php && pass "réglage : section Édition masquée (HIDDEN_SECTIONS)" || fail "réglage HIDDEN_SECTIONS absent"
+expect "page Édition joignable par son adresse" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/edition.php?lang=fr")"
 grep -q '^    RewriteRule ^consulting$ consulting.php \[L\]$' public/.htaccess && pass ".htaccess : /consulting réécrite vers consulting.php" || fail ".htaccess : réécriture de /consulting absente"
 for lang in fr en ar; do
     html=$(curl -s "$BASE_URL/consulting?lang=$lang")
@@ -221,16 +228,11 @@ for lang in fr en ar; do
     expect "carte sombre : titre et ligne d'explication ($lang)" "1|1" \
         "$(grep -cF "<strong>$(by_lang "$lang" "Clarifier avant d&apos;accélérer." "Clarify before you accelerate." "التوضيح قبل التسريع.")</strong>" <<< "$motto")|$(grep -c '<span>' <<< "$motto")"
     expect "plus de note sous les expertises ($lang)" 0 "$(grep -c 'class="universe-note"' <<< "$html")"
-    section=$(sed -n '/<section id="accompagnement"/,/<\/section>/p' <<< "$html")
-    tag=$(by_lang "$lang" "Accompagnement et édition" "Support and publishing" "المرافقة والنشر")
-    grep -q "<p class=\"eyebrow\">$tag</p>" <<< "$section" && pass "« $tag » ($lang)" || fail "petit titre « $tag » ($lang)"
-    expect "trilogie : deux couvertures et un tome à paraître ($lang)" "2|1" \
-        "$(grep -c '<img class="cover"' <<< "$section")|$(grep -c 'class="cover-soon"' <<< "$section")"
-    grep -q "href=\"edition.php?lang=$lang\"" <<< "$section" && pass "lien vers la page Édition ($lang)" || fail "lien vers la page Édition ($lang)"
-    grep -q "href=\"contact.php?lang=$lang&amp;universe=edition\"" <<< "$section" && pass "« Publier votre livre » vers le formulaire ($lang)" || fail "lien Publier votre livre ($lang)"
-    # v8 : texte de l'accompagnement à l'écriture validé par Marwan, plus rien de surligné.
-    expect "accompagnement à l'écriture : texte validé, non surligné ($lang)" "1|0" \
-        "$(grep -c "<p class=\"accomp-writing\">$(by_lang "$lang" "Vous avez un livre en tête, ou un manuscrit en cours." "You have a book in mind, or a manuscript under way." "في ذهنك كتاب، أو بين يديك مخطوط قيد الكتابة.")" <<< "$section")|$(grep -c '<mark class="todo">' <<< "$html")"
+    # « Accompagnement et édition » masquée pour l'instant (demande de Marwan du 15/12/2026) : ni la section, ni ses livres,
+    # ni ses liens vers l'Édition ; les textes restent dans les chaînes du site.
+    expect "section « Accompagnement et édition » masquée, aucun lien vers l'Édition ($lang)" "0|0|0|0" \
+        "$(grep -c '<section id="accompagnement"' <<< "$html")|$(grep -c 'class="shelf"' <<< "$html")|$(sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -c 'edition.php\|universe=edition')|$(grep -c '<mark class="todo">' <<< "$html")"
+    grep -q "'accomp_tag' =>" "lang/$lang.php" && grep -q "'writing' =>" "lang/$lang.php" && pass "textes de l'accompagnement gardés ($lang)" || fail "textes de l'accompagnement retirés ($lang)"
     grep -q "href=\"contact.php?lang=$lang&amp;universe=consulting\"" <<< "$html" && pass "contact, univers Consulting ($lang)" || fail "lien de contact Consulting ($lang)"
     if sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$html" | grep -q 'edition.php'; then fail "Édition encore dans le menu ($lang)"; else pass "Édition hors du menu ($lang)"; fi
 done
@@ -255,7 +257,7 @@ for lang in fr en ar; do
 done
 expect "couverture_belles_manieres.webp servie" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/images/covers/couverture_belles_manieres.webp")"
 
-echo "2 nonies. Solutions : un produit par ligne (Inteek, Reserva, Noorwan Connect, Noor), Inteek une seule fois"
+echo "2 nonies. Solutions : un produit par ligne (Connect, Reserva, Inteek, Zayn), Inteek une seule fois"
 grep -q '/solutions.php?lang=fr</loc>' <<< "$sitemap" && pass "page Solutions dans le plan du site" || fail "page Solutions absente du plan du site"
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")
@@ -263,10 +265,17 @@ for lang in fr en ar; do
     grep -q "href=\"solutions.php?lang=$lang\">$(by_lang "$lang" "Solutions" "Solutions" "الحلول")<" <<< "$nav" && pass "menu : Solutions mène à solutions.php ($lang)" || fail "menu : lien Solutions ($lang)"
     for page in solutions.php; do
         html=$(curl -s "$BASE_URL/$page?lang=$lang")
-        expect "lignes Inteek, Reserva, Noorwan Connect et Noor, deux confidentielles (${page:-index}, $lang)" "inteek|reserva|connect|noor|2" \
-            "$(grep -oE '<article id="product-[a-z]+" class="product-row"' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")"
-        grep -q 'id="product-noor"' <<< "$html" && sed -n '/id="product-noor"/,/<\/article>/p' <<< "$html" | grep -q 'badge-confidential' \
-            && pass "Noor marqué « Confidentiel » (${page:-index}, $lang)" || fail "Noor sans mention Confidentiel (${page:-index}, $lang)"
+        # Ordre du 15/12/2026 (demande de Marwan) : Connect, Reserva, Inteek, Zayn ; Noor ne paraît plus, Reserva seule confidentielle.
+        expect "lignes Connect, Reserva, Inteek et Zayn, une confidentielle, ni Noor ni OnePay (${page:-index}, $lang)" "connect|reserva|inteek|zayn|1|0" \
+            "$(grep -oE '<article id="product-[a-z]+" class="product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")|$(sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -ciE '(^|[^a-z])noor([^a-z]|$)|onepay')"
+        # Logo officiel de chaque solution : nom en minuscules, point à la couleur du site, nom lisible par les lecteurs d'écran.
+        expect "logos officiels connect., reserva., inteek., zayn. (${page:-index}, $lang)" "connect|reserva|inteek|zayn" \
+            "$(grep -oE '<span class="product-logo product-logo-([a-z]+)" dir="ltr" aria-hidden="true">([a-z]+)<span class="product-logo-dot">\.</span></span><span class="visually-hidden">[A-Za-z]+</span>' <<< "$html" | sed -E 's/.*product-logo-([a-z]+)".*>([a-z]+)<span class="product-logo-dot.*/\1 \2/' | awk '$1 == $2 { print $1 }' | paste -sd '|' -)"
+        zayn=$(sed -n '/id="product-zayn"/,/<\/article>/p' <<< "$html")
+        expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, sans illustration (${page:-index}, $lang)" "1|1|1|0" \
+            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne du collège, de la 6e à la 9e année, pour les élèves de Djibouti." "The online middle school, from year 6 to year 9, for pupils in Djibouti." "المدرسة الإلكترونية للتعليم المتوسط، من السنة السادسة إلى السنة التاسعة، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c 'product-row-visual' <<< "$zayn")"
+        grep -q '\.product-logo-zayn \.product-logo-dot' public/assets/css/site.css && grep -q -- '--site-zayn: #C2412D;' public/assets/css/site.css \
+            && pass "point de Zayn à sa couleur #C2412D (${page:-index}, $lang)" || fail "couleur du point de Zayn (${page:-index}, $lang)"
         sed -n '/id="product-reserva"/,/<\/article>/p' <<< "$html" | grep -q 'badge-confidential' \
             && pass "Reserva marqué « Confidentiel » (${page:-index}, $lang)" || fail "Reserva sans mention Confidentiel (${page:-index}, $lang)"
         # Noorwan Connect, produit de Solutions (20/11/2026) : même gabarit de ligne, nom en lettres latines, introduction de /connect,
@@ -274,7 +283,7 @@ for lang in fr en ar; do
         card=$(sed -n '/id="product-connect"/,/<\/article>/p' <<< "$html")
         lead=$(by_lang "$lang" "Un compte par personne, avec votre numéro de téléphone." "One account per person, with your phone number." "حساب واحد لكل شخص، برقم هاتفك.")
         expect "carte Noorwan Connect : nom, introduction, catégorie, lien, pas confidentielle (${page:-index}, $lang)" "1|1|1|1|0" \
-            "$(grep -c '<h2 id="product-connect-name" class="h2 product-name">Connect</h2>' <<< "$card")|$(grep -cF "<p class=\"product-text\">$lead" <<< "$card")|$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Numérique" "Digital" "رقمي")</p>" <<< "$card")|$(grep -c "<a class=\"more\" href=\"connect?lang=$lang\">$(by_lang "$lang" "En savoir plus" "Learn more" "اعرف المزيد")</a>" <<< "$card")|$(grep -c 'badge-confidential' <<< "$card")"
+            "$(grep -c '<h2 id="product-connect-name" class="h2 product-name"><span class="product-logo product-logo-connect" dir="ltr" aria-hidden="true">connect<span class="product-logo-dot">.</span></span><span class="visually-hidden">Connect</span></h2>' <<< "$card")|$(grep -cF "<p class=\"product-text\">$lead" <<< "$card")|$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Numérique" "Digital" "رقمي")</p>" <<< "$card")|$(grep -c "<a class=\"more\" href=\"connect?lang=$lang\">$(by_lang "$lang" "En savoir plus" "Learn more" "اعرف المزيد")</a>" <<< "$card")|$(grep -c 'badge-confidential' <<< "$card")"
         grep -qF '<div class="product-row-visual"><picture><source srcset="assets/img/connect-hero-dark.svg" media="(prefers-color-scheme: dark)" data-theme-media="dark"><img src="assets/img/connect-hero.svg" alt=""' <<< "$card" \
             && pass "carte Noorwan Connect : illustration de sa page, sans miroir (${page:-index}, $lang)" || fail "carte Noorwan Connect : illustration (${page:-index}, $lang)"
         expect "Immobilier et Shopping « bientôt » (${page:-index}, $lang)" 2 "$(sed -n '/<div class="soon-row">/,/<\/ul>/p' <<< "$html" | grep -c '<li>')"
@@ -282,15 +291,21 @@ for lang in fr en ar; do
 
     page=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
     grep -q '<!-- TEXTES A VALIDER PAR MARWAN -->' <<< "$page" && pass "page Solutions : textes marqués à valider ($lang)" || fail "page Solutions : commentaire de validation absent ($lang)"
-    grep -q "<h1 id=\"page-title\" class=\"h1 h1-page\">$(by_lang "$lang" "Des logiciels pour le travail de chaque jour" "Software for everyday work" "برمجيات للعمل اليومي")</h1>" <<< "$page" \
+    grep -q "<h1 id=\"page-title\" class=\"h1 h1-page\">$(by_lang "$lang" "Des logiciels pour tous" "Software for everyone" "برمجيات للجميع")</h1>" <<< "$page" \
         && pass "page Solutions : titre ($lang)" || fail "page Solutions : titre ($lang)"
+    # Phrase d'introduction retirée (15/12/2026) : plus de paragraphe d'accroche dans l'en-tête.
+    expect "page Solutions : plus de phrase d'introduction ($lang)" "0|0" \
+        "$(sed -n '/<section class="page-hero/,/<\/section>/p' <<< "$page" | grep -c '<p class="lead">')|$(grep -cE "$(by_lang "$lang" "téléphone d&apos;abord, en français" "phone first, in French" "للهاتف أولًا، بالفرنسية")" <<< "$page")"
     expect "page Solutions : 3 principes, 5 modules d'Inteek ($lang)" "3|5" \
         "$(sed -n '/<ol class="principles">/,/<\/ol>/p' <<< "$page" | grep -c '<li>')|$(sed -n '/<ul class="modules">/,/<\/ul>/p' <<< "$page" | grep -c '<li>')"
     expect "page Solutions : Inteek une seule fois, dans sa ligne ($lang)" "1|1|1" \
-        "$(grep -c '<h2 id="product-inteek-name" class="h2 product-name">Inteek</h2>' <<< "$page")|$(grep -c 'id="product-inteek"' <<< "$page")|$(sed -n '/<main/,/<\/main>/p' <<< "$page" | grep -o '>Inteek<' | wc -l | tr -d ' ')"
-    # Inteek garde son contenu détaillé dans sa ligne : catégorie, introduction, texte, modules, sans lien (pas de page à lui).
+        "$(grep -c '<h2 id="product-inteek-name" class="h2 product-name"><span class="product-logo product-logo-inteek" dir="ltr" aria-hidden="true">inteek<span class="product-logo-dot">.</span></span><span class="visually-hidden">Inteek</span></h2>' <<< "$page")|$(grep -c 'id="product-inteek"' <<< "$page")|$(sed -n '/<main/,/<\/main>/p' <<< "$page" | grep -o '>Inteek<' | wc -l | tr -d ' ')"
+    # Inteek garde son contenu détaillé dans sa ligne : catégorie, introduction, texte, modules ; pas de page à lui, mais un
+    # bouton « Demander une présentation » vers le formulaire, univers Solutions présélectionné (15/12/2026).
     row=$(sed -n '/id="product-inteek"/,/<\/article>/p' <<< "$page")
-    expect "ligne Inteek : catégorie, introduction, texte, modules, sans lien ($lang)" "1|1|1|5|0" \
+    grep -q "<a class=\"btn btn-dark\" href=\"contact.php?lang=$lang&amp;universe=solutions\">$(by_lang "$lang" "Demander une présentation" "Request a presentation" "اطلب عرضًا تقديميًا") <span" <<< "$row" \
+        && pass "ligne Inteek : bouton « Demander une présentation » vers le formulaire ($lang)" || fail "ligne Inteek : bouton de présentation ($lang)"
+    expect "ligne Inteek : catégorie, introduction, texte, modules, sans lien « › » ($lang)" "1|1|1|5|0" \
         "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Ressources humaines" "Human resources" "الموارد البشرية")</p>" <<< "$row")|$(grep -c '<p class="product-text">' <<< "$row")|$(grep -c '<p class="inteek-text">' <<< "$row")|$(sed -n '/<ul class="modules">/,/<\/ul>/p' <<< "$row" | grep -c '<li>')|$(grep -c 'class="more"' <<< "$row")"
     grep -q '<p class="eyebrow eyebrow-sol product-cat">eBusiness</p>' <<< "$(sed -n '/id="product-reserva"/,/<\/article>/p' <<< "$page")" && pass "Reserva : catégorie « eBusiness » ($lang)" || fail "Reserva : catégorie ($lang)"
     expect "page Solutions : plus de grille de cartes ($lang)" 0 "$(grep -cE 'class="(products|product|glyph)[ "]' <<< "$page")"
@@ -862,8 +877,8 @@ done
 grep -q '\.nav-desktop a\[aria-current="page"\]' public/assets/css/site.css && grep -q '\.nav-mobile a\[aria-current="page"\]' public/assets/css/site.css && pass "onglet actif mis en avant (ordinateur et téléphone)" || fail "style de l'onglet actif absent"
 for lang in fr en ar; do
     html=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
-    expect "Solutions : une illustration par ligne, Inteek seule en miroir en arabe ($lang)" "2|1|1|4" \
-        "$(grep -cE '<div class="product-row-visual"><picture><source srcset="assets/img/(reserva|noor)-dark\.svg" media="\(prefers-color-scheme: dark\)" data-theme-media="dark"><img src="assets/img/(reserva|noor)\.svg" alt=""' <<< "$html")|$(grep -c '<div class="product-row-visual mirror-rtl"><picture><source srcset="assets/img/inteek-dark.svg" media="(prefers-color-scheme: dark)" data-theme-media="dark"><img src="assets/img/inteek.svg" alt=""' <<< "$html")|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row-visual' <<< "$html")"
+    expect "Solutions : une illustration par ligne sauf Zayn, Inteek seule en miroir en arabe ($lang)" "1|1|1|3" \
+        "$(grep -cE '<div class="product-row-visual"><picture><source srcset="assets/img/reserva-dark\.svg" media="\(prefers-color-scheme: dark\)" data-theme-media="dark"><img src="assets/img/reserva\.svg" alt=""' <<< "$html")|$(grep -c '<div class="product-row-visual mirror-rtl"><picture><source srcset="assets/img/inteek-dark.svg" media="(prefers-color-scheme: dark)" data-theme-media="dark"><img src="assets/img/inteek.svg" alt=""' <<< "$html")|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row-visual' <<< "$html")"
 done
 
 echo "« Nos savoir-faire », phrases retirées, titre de contact avant la photo sur téléphone (v8)"
@@ -1014,7 +1029,7 @@ for page in index.php consulting.php solutions.php edition.php connect.php conta
         expect "volets : menu au début, lanceur et connexion à la fin, voile et croix (${page%.php}, $lang)" "1|1|1|3|3|3" \
             "$(grep -c '<div id="menu-panel" class="panel-layer panel-start" data-panel>' <<< "$html")|$(grep -c '<div id="launcher-panel" class="panel-layer panel-end panel-launcher" data-panel>' <<< "$html")|$(grep -c '<div id="connect-panel" class="panel-layer panel-end" data-panel>' <<< "$html")|$(grep -c '<a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>' <<< "$html")|$(grep -c "<a class=\"panel-close\" href=\"#\" data-panel-close><span class=\"visually-hidden\">$(by_lang "$lang" "Fermer" "Close" "إغلاق")</span>" <<< "$html")|$(grep -c 'role="dialog" aria-modal="true"' <<< "$html")"
         footer=$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' <<< "$html")
-        expect "pied de page : logo et phrase, quatre colonnes, ligne légale (${page%.php}, $lang)" "1|1|4|1|1" \
+        expect "pied de page : logo et phrase, trois colonnes (Édition masquée), ligne légale (${page%.php}, $lang)" "1|1|3|1|1" \
             "$(grep -c '<div class="footer-brand">' <<< "$footer")|$(grep -c "<p class=\"footer-tagline\">$(by_lang "$lang" "Des idées pour des solutions concrètes." "Ideas for concrete solutions." "أفكار من أجل حلول ملموسة.")</p>" <<< "$footer")|$(grep -c '<p class="footer-h">' <<< "$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$footer")")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(date +%Y) Noorwan SARL</p>" <<< "$footer")|$(grep -c "href=\"confidentialite.php?lang=$lang\"" <<< "$footer")"
         rendered=$(full "$page" "$lang")
         if grep -qE 'Noorwan( |&nbsp;|'$'\xc2\xa0'')Connect|Compte Noorwan|Noorwan Account|Continuer avec Noorwan Connect' <<< "$(sed -e 's/<[^>]*>//g' <<< "$rendered")"; then
@@ -1238,7 +1253,8 @@ for lang in fr en ar; do
     tree=$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home")
     expect "arbre : après les univers, avant la méthode ($lang)" "univers|arbre|methode" \
         "$(grep -oE '<(div|section) id="(univers|arbre|methode)"' <<< "$home" | sed -E 's/.*id="([a-z]+)"/\1/' | paste -sd '|' -)"
-    expect "arbre : tronc Noorwan, trois branches vers leur page, langue gardée ($lang)" "1|consulting?lang=$lang|solutions.php?lang=$lang|edition.php?lang=$lang" \
+    # Édition masquée (15/12/2026) : sa branche n'est plus un lien.
+    expect "arbre : tronc Noorwan, branches Consulting et Solutions vers leur page, langue gardée ($lang)" "1|consulting?lang=$lang|solutions.php?lang=$lang" \
         "$(grep -c '<span class="tree-node tree-trunk tree-at-noorwan">Noorwan</span>' <<< "$tree")|$(grep -oE 'class="tree-node tree-branch [^"]+" href="[^"]+"' <<< "$tree" | sed -E 's/.*href="([^"]+)"/\1/' | paste -sd '|' -)"
     expect "arbre : Reserva, Inteek et Connect sous Solutions, avec ?lang= et ?via=launcher ($lang)" \
         "https://dev.reserva.noorwan.com?lang=$lang&amp;via=launcher|https://dev.inteek.noorwan.com?lang=$lang&amp;via=launcher|https://compte.noorwan.com/home?lang=$lang&amp;via=launcher|3" \
