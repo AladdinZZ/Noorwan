@@ -76,6 +76,23 @@
     --site-reserva: #0F6F66;
     --site-inteek: #A85A00;
     --site-zayn: #C2412D;
+    /* Cartes des produits de la page Solutions (20/12/2026) : couleur de la charte de chaque site (--nw-site et
+       --nw-on-site de Connect, Reserva, Inteek, Zayn ; lien de Connect --link), texte posé dessus, couleur du texte sur
+       le fond doux de la carte (8 % de la couleur sur --paper). Contrastes AA vérifiés en clair : texte sur le fond doux,
+       Connect #0066CC 5,0, Reserva 5,4, Inteek 4,6, Zayn 4,6 ; blanc sur la couleur, Connect 4,7, Reserva 6,0,
+       Inteek 5,1, Zayn 5,1. */
+    --card-connect: #0071E3;
+    --card-connect-on: #FFFFFF;
+    --card-connect-text: #0066CC;
+    --card-reserva: #0F6F66;
+    --card-reserva-on: #FFFFFF;
+    --card-reserva-text: #0F6F66;
+    --card-inteek: #A85A00;
+    --card-inteek-on: #FFFFFF;
+    --card-inteek-text: #A85A00;
+    --card-zayn: #C2412D;
+    --card-zayn-on: #FFFFFF;
+    --card-zayn-text: #C2412D;
 
     /* Code couleur des univers : trait, texte, fond teinté. */
     --cons: #A8915F;
@@ -178,6 +195,21 @@
     --site-reserva: #4FC2B2;
     --site-inteek: #F2A65A;
     --site-zayn: #FF8A70;
+    /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Reserva 9,7, Inteek 10,4, Zayn 9,1 ;
+       blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3,
+       Reserva 6,8, Inteek 7,3, Zayn 6,5. */
+    --card-connect: #0071E3;
+    --card-connect-on: #FFFFFF;
+    --card-connect-text: #2997FF;
+    --card-reserva: #4FC2B2;
+    --card-reserva-on: #000000;
+    --card-reserva-text: #4FC2B2;
+    --card-inteek: #F2A65A;
+    --card-inteek-on: #000000;
+    --card-inteek-text: #F2A65A;
+    --card-zayn: #FF8A70;
+    --card-zayn-on: #000000;
+    --card-zayn-text: #FF8A70;
     --control-line: #7C7C80;
     --scrim: rgba(0, 0, 0, 0.6);
     --focus: #2997FF;
@@ -222,6 +254,21 @@
         --site-reserva: #4FC2B2;
         --site-inteek: #F2A65A;
         --site-zayn: #FF8A70;
+        /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Reserva 9,7, Inteek 10,4, Zayn 9,1 ;
+           blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3,
+           Reserva 6,8, Inteek 7,3, Zayn 6,5. */
+        --card-connect: #0071E3;
+        --card-connect-on: #FFFFFF;
+        --card-connect-text: #2997FF;
+        --card-reserva: #4FC2B2;
+        --card-reserva-on: #000000;
+        --card-reserva-text: #4FC2B2;
+        --card-inteek: #F2A65A;
+        --card-inteek-on: #000000;
+        --card-inteek-text: #F2A65A;
+        --card-zayn: #FF8A70;
+        --card-zayn-on: #000000;
+        --card-zayn-text: #FF8A70;
         --control-line: #7C7C80;
         --scrim: rgba(0, 0, 0, 0.6);
         --focus: #2997FF;
@@ -1271,6 +1318,7 @@ main:focus {
 .product-rows {
     width: min(100% - 2 * var(--gutter), 1080px);
     margin-inline: auto;
+    padding-block-start: 40px;
 }
 
 .product-row {
@@ -1278,13 +1326,64 @@ main:focus {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
     align-items: center;
-    padding-block: 88px;
     text-align: center;
     scroll-margin-block-start: calc(var(--header-h) + 8px);
 }
 
+/* Carte à la couleur du site (demande de Marwan du 20/12/2026) : fond doux (8 % de la couleur sur --paper), trait de 6 px
+   en haut, catégorie, lien et bouton à la couleur ; nom en encre, point du logo inchangé. Téléphone d'abord : 24 px de marge
+   intérieure sur les côtés. */
+.product-row {
+    --p: var(--ink);
+    --p-on: var(--on-ink);
+    --p-text: var(--ink);
+    padding: 48px 24px;
+    border-radius: var(--radius-card);
+    background: color-mix(in srgb, var(--p) 8%, var(--paper));
+    box-shadow: inset 0 6px 0 var(--p);
+}
+
 .product-row + .product-row {
-    border-block-start: 1px solid var(--line);
+    margin-block-start: 24px;
+}
+
+.product-row-connect {
+    --p: var(--card-connect);
+    --p-on: var(--card-connect-on);
+    --p-text: var(--card-connect-text);
+}
+
+.product-row-reserva {
+    --p: var(--card-reserva);
+    --p-on: var(--card-reserva-on);
+    --p-text: var(--card-reserva-text);
+}
+
+.product-row-inteek {
+    --p: var(--card-inteek);
+    --p-on: var(--card-inteek-on);
+    --p-text: var(--card-inteek-text);
+}
+
+.product-row-zayn {
+    --p: var(--card-zayn);
+    --p-on: var(--card-zayn-on);
+    --p-text: var(--card-zayn-text);
+}
+
+.product-row .eyebrow.product-cat,
+.product-row .more {
+    color: var(--p-text);
+}
+
+.product-row .btn-dark {
+    background: var(--p);
+    color: var(--p-on);
+}
+
+.product-row .btn-dark:hover {
+    background: color-mix(in srgb, var(--p) 86%, #000000);
+    color: var(--p-on);
 }
 
 .product-row-visual {
@@ -2104,7 +2203,7 @@ main:focus {
     .product-row {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 64px;
-        padding-block: 128px;
+        padding: 72px 56px;
         text-align: start;
     }
 

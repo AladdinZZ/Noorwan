@@ -8,6 +8,8 @@ declare(strict_types=1);
 // donc juste en arabe). Puis la ligne « Bientôt ». Chaînes : home.products (catégorie, nom, texte, confidentiel) et home.soon.
 // Liste fermée : jamais le site de paiement (lanceur seulement, M-123) ni l'IA du groupe (15/12/2026 : plus sur le site), vérifié par tests/run.sh.
 // Noorwan Édition n'y figure pas.
+// Couleur de chaque produit (demande de Marwan du 20/12/2026) : chaque ligne est une carte à la couleur de son site, lue dans
+// sa charte (classe product-row-<clé>, variables --card-<clé>* de site.css) : fond doux, trait en haut, catégorie, lien et bouton.
 // Nom de chaque produit : son logo officiel, en texte (nom en minuscules, point à la couleur du site, .product-logo de site.css,
 // comme le logo « noorwan. »), toujours en latin et de gauche à droite ; le nom affiché reste lisible par les lecteurs d'écran.
 $contactSolutions = url('contact', '', ['universe' => 'solutions']);
@@ -32,7 +34,7 @@ $products = tl('home.products');
 <div class="product-rows">
 <?php foreach ($productRows as $productId => $row): ?>
 <?php $product = $products[$productId]; ?>
-    <article id="product-<?= e($productId) ?>" class="product-row<?= $row['visual'] === null ? ' product-row-text' : '' ?>" aria-labelledby="product-<?= e($productId) ?>-name">
+    <article id="product-<?= e($productId) ?>" class="product-row product-row-<?= e($productId) ?><?= $row['visual'] === null ? ' product-row-text' : '' ?>" aria-labelledby="product-<?= e($productId) ?>-name">
 <?php if ($row['visual'] !== null): ?>
 <?php [$visual, $visualWidth, $visualHeight] = $row['visual']; ?>
         <div class="product-row-visual<?= $row['mirror'] ? ' mirror-rtl' : '' ?>"><?= illustration($visual, '', $visualWidth, $visualHeight, ['loading' => 'lazy', 'decoding' => 'async']) ?></div>
