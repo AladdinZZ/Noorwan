@@ -562,3 +562,9 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
 
 - Demande de Marwan du 20/12/2026 : sur la page Solutions, chaque produit prend la charte de son site. Chaque ligne est une carte à la couleur du site (fond doux, trait en haut, catégorie, lien et bouton), couleurs lues dans les chartes : Connect #0071E3 (lien #0066CC, en sombre #2997FF ; point du logo vert de la grille inchangé), Reserva #0F6F66 (sombre #4FC2B2), Inteek #A85A00 (sombre #F2A65A), Zayn #C2412D (sombre #FF8A70).
 - Aucun texte changé. Visuels Canva : pas encore posés (voir journal Conv-035) ; Zayn reste sans image.
+
+## État du site au 20/12/2026 (Solutions pleine largeur, branche `feat/solutions-pleine-largeur`, à relire avant fusion)
+
+- Demande de Marwan du 20/12/2026 : chaque produit de la page Solutions est une bande sur toute la largeur de l'écran, à la couleur de son site (couleurs et contrastes inchangés) ; dès 900 px, capture et texte en alternance ; au téléphone, l'un sous l'autre.
+- Visuels : de vraies captures d'écran des applications, jamais une illustration ni une image générée. Les illustrations `reserva.svg` et `inteek.svg` sont retirées, celle de Connect n'est plus sur Solutions (elle reste sur l'accueil et `/connect`). Captures au format téléphone dans `public/assets/img/ecrans/<clé>-390.webp` et `-780.webp`, prises par `tools/captures_solutions.py`, dans un cadre de téléphone dessiné en CSS. Tant qu'une capture manque, la bande n'a que son texte.
+- Seuls textes nouveaux : les textes alternatifs des captures (`solutions.screen_alt`, fr, en, ar ; l'arabe est à relire).
