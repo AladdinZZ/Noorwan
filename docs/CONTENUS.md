@@ -557,3 +557,8 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
   - texte : « L'école en ligne, du CM1 à la 3e, pour les élèves de Djibouti. » (EN « The online school, from CM1 to 3e, for pupils in Djibouti. », AR « المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي. ») ; niveaux repris de M-162 ; décision de Marwan du 15/12/2026 : « du CM1 à la 3e » au lieu de « du collège, de la 6e à la 9e année » (Zayn ouvre le CM1 et le CM2) ;
   - lien « En savoir plus » vers `https://zayn.noorwan.com` suivi de `?lang=` et `?via=launcher`.
 - Arbre des applications : Zayn n'y entre pas pour l'instant (dessin à trois fruits, section non rendue) ; à redessiner le jour où l'arbre s'affiche.
+
+## État du site au 20/12/2026 (couleurs des sites sur Solutions, branche `feat/solutions-couleurs-des-sites`, à relire avant fusion)
+
+- Demande de Marwan du 20/12/2026 : sur la page Solutions, chaque produit prend la charte de son site. Chaque ligne est une carte à la couleur du site (fond doux, trait en haut, catégorie, lien et bouton), couleurs lues dans les chartes : Connect #0071E3 (lien #0066CC, en sombre #2997FF ; point du logo vert de la grille inchangé), Reserva #0F6F66 (sombre #4FC2B2), Inteek #A85A00 (sombre #F2A65A), Zayn #C2412D (sombre #FF8A70).
+- Aucun texte changé. Visuels Canva : pas encore posés (voir journal Conv-035) ; Zayn reste sans image.
