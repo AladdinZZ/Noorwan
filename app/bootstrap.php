@@ -128,6 +128,40 @@ function hero_photo(string $name, string $altKey, array $widths = HERO_PHOTO_WID
         . ' sizes="100vw" alt="' . t($altKey) . '" width="' . $size[0] . '" height="' . $size[1] . '" fetchpriority="high" decoding="async"></div>';
 }
 
+// Captures d'écran des applications de la page Solutions (demande de Marwan du 20/12/2026 : de vraies captures, jamais une
+// illustration) : pages publiques de chaque site prises au format téléphone (390 × 844, deux fois plus dense), en WebP,
+// deux largeurs (assets/img/ecrans/<clé>-390.webp et <clé>-780.webp), posées par tools/captures_solutions.py.
+// Un script peut fixer le dossier lu avant l'amorçage (tests/run.sh, avec des images d'essai).
+if (!defined('SCREEN_SHOT_DIR')) {
+    define('SCREEN_SHOT_DIR', ROOT_DIR . '/public/assets/img/ecrans');
+}
+const SCREEN_SHOT_WIDTHS = [390, 780];
+
+/**
+ * Capture d'écran d'une application dans un cadre de téléphone dessiné en CSS (.phone), avec srcset et texte alternatif
+ * traduit (solutions.screen_alt.<clé>), ou chaîne vide tant qu'une des largeurs manque : la ligne garde alors le texte seul,
+ * sans image ni place vide. Jamais en miroir en arabe.
+ */
+function app_screen(string $key): string
+{
+    $sources = [];
+    foreach (SCREEN_SHOT_WIDTHS as $width) {
+        if (!is_file(SCREEN_SHOT_DIR . '/' . $key . '-' . $width . '.webp')) {
+            return '';
+        }
+        $sources[] = 'assets/img/ecrans/' . $key . '-' . $width . '.webp ' . $width . 'w';
+    }
+    // Dimensions de la plus petite image (390 × 844) : celles du téléphone, pour réserver la place avant chargement.
+    $size = @getimagesize(SCREEN_SHOT_DIR . '/' . $key . '-' . min(SCREEN_SHOT_WIDTHS) . '.webp');
+    if ($size === false) {
+        return '';
+    }
+
+    return '<div class="phone"><img src="assets/img/ecrans/' . e($key) . '-' . min(SCREEN_SHOT_WIDTHS) . '.webp" srcset="' . e(implode(', ', $sources)) . '"'
+        . ' sizes="(min-width: 900px) 300px, 260px" alt="' . t('solutions.screen_alt.' . $key) . '" width="' . $size[0] . '" height="' . $size[1]
+        . '" loading="lazy" decoding="async"></div>';
+}
+
 // Compte Noorwan (compte.noorwan.com) : adresse et affichage des liens vers son écran « Entrer » (/enter) : « Continuer avec
 // Noorwan » des volets, « Créer mon compte » et « J'ai déjà un compte » de la page Noorwan Connect.
 // Le lien reste masqué tant que COMPTE_LINK_ENABLED ne vaut pas « true » dans .env.
