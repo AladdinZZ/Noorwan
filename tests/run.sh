@@ -272,8 +272,8 @@ for lang in fr en ar; do
         expect "logos officiels connect., reserva., inteek., zayn. (${page:-index}, $lang)" "connect|reserva|inteek|zayn" \
             "$(grep -oE '<span class="product-logo product-logo-([a-z]+)" dir="ltr" aria-hidden="true">([a-z]+)<span class="product-logo-dot">\.</span></span><span class="visually-hidden">[A-Za-z]+</span>' <<< "$html" | sed -E 's/.*product-logo-([a-z]+)".*>([a-z]+)<span class="product-logo-dot.*/\1 \2/' | awk '$1 == $2 { print $1 }' | paste -sd '|' -)"
         zayn=$(sed -n '/id="product-zayn"/,/<\/article>/p' <<< "$html")
-        expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, sans illustration (${page:-index}, $lang)" "1|1|1|0" \
-            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, du CM1 à la 3e, pour les élèves de Djibouti." "The online school, from CM1 to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c 'product-row-visual' <<< "$zayn")"
+        expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, jamais une illustration (${page:-index}, $lang)" "1|1|1|0" \
+            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, du CM1 à la 3e, pour les élèves de Djibouti." "The online school, from CM1 to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c '<picture>' <<< "$zayn")"
         grep -q '\.product-logo-zayn \.product-logo-dot' public/assets/css/site.css && grep -q -- '--site-zayn: #C2412D;' public/assets/css/site.css \
             && pass "point de Zayn à sa couleur #C2412D (${page:-index}, $lang)" || fail "couleur du point de Zayn (${page:-index}, $lang)"
         # Carte de chaque produit à la couleur de son site (demande de Marwan du 20/12/2026) : classe product-row-<clé>, couleur
@@ -288,8 +288,7 @@ for lang in fr en ar; do
         lead=$(by_lang "$lang" "Un compte par personne, avec votre numéro de téléphone." "One account per person, with your phone number." "حساب واحد لكل شخص، برقم هاتفك.")
         expect "carte Noorwan Connect : nom, introduction, catégorie, lien, pas confidentielle (${page:-index}, $lang)" "1|1|1|1|0" \
             "$(grep -c '<h2 id="product-connect-name" class="h2 product-name"><span class="product-logo product-logo-connect" dir="ltr" aria-hidden="true">connect<span class="product-logo-dot">.</span></span><span class="visually-hidden">Connect</span></h2>' <<< "$card")|$(grep -cF "<p class=\"product-text\">$lead" <<< "$card")|$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Numérique" "Digital" "رقمي")</p>" <<< "$card")|$(grep -c "<a class=\"more\" href=\"connect?lang=$lang\">$(by_lang "$lang" "En savoir plus" "Learn more" "اعرف المزيد")</a>" <<< "$card")|$(grep -c 'badge-confidential' <<< "$card")"
-        grep -qF '<div class="product-row-visual"><picture><source srcset="assets/img/connect-hero-dark.svg" media="(prefers-color-scheme: dark)" data-theme-media="dark"><img src="assets/img/connect-hero.svg" alt=""' <<< "$card" \
-            && pass "carte Noorwan Connect : illustration de sa page, sans miroir (${page:-index}, $lang)" || fail "carte Noorwan Connect : illustration (${page:-index}, $lang)"
+        expect "carte Noorwan Connect : aucune illustration (${page:-index}, $lang)" 0 "$(grep -c '<picture>\|\.svg' <<< "$card")"
         expect "Immobilier et Shopping « bientôt » (${page:-index}, $lang)" 2 "$(sed -n '/<div class="soon-row">/,/<\/ul>/p' <<< "$html" | grep -c '<li>')"
     done
 
@@ -747,7 +746,7 @@ rm -f "$RL_OLD" "$RL_RECENT"
 
 echo "2 nonies ter. Illustrations dessinées (SVG)"
 # Produits (v3), haut de page, univers, étapes de la méthode et contact (v4) : moins de 20 Ko, sans texte.
-for base in reserva inteek noor hero universe-consulting universe-solutions universe-edition step-field step-build step-improve connect-hero connect-personal connect-pro connect-code connect-data connect-partner; do
+for base in noor hero universe-consulting universe-solutions universe-edition step-field step-build step-improve connect-hero connect-personal connect-pro connect-code connect-data connect-partner; do
   for id in "$base" "$base-dark"; do
     file="public/assets/img/$id.svg"
     expect "$id.svg servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/img/$id.svg")"
@@ -779,12 +778,14 @@ for id in strategy marketing ecommerce web training; do
     expect "expertises/$id-dark.svg : trait, accent et pastille sombres" "1|1|1|0" \
         "$(grep -c '#CDB98A' "public/assets/img/expertises/$id-dark.svg")|$(grep -c '#E6D3A3' "public/assets/img/expertises/$id-dark.svg")|$(grep -c 'fill="#2A2A2C"' "public/assets/img/expertises/$id-dark.svg")|$(grep -ciE '#(A8915F|6F5B2E|F3EEE3)' "public/assets/img/expertises/$id-dark.svg")"
 done
-# Lignes des produits (disposition A) : une colonne au téléphone, deux dès 834 px, illustration côté fin une ligne sur deux,
-# par l'ordre de la grille (aucun left ni right : juste en arabe sans feuille séparée).
-rows834=$(sed -n '/^@media (min-width: 834px) {$/,/^}$/p' public/assets/css/site.css)
-grep -q '^    \.product-row:nth-child(even) \.product-row-visual {$' <<< "$rows834" && grep -q '^        grid-template-columns: repeat(2, minmax(0, 1fr));$' <<< "$(sed -n '/^    \.product-row {$/,/^    }$/p' <<< "$rows834")" \
-    && pass "lignes des produits : deux colonnes dès 834 px, illustration en alternance" || fail "alternance des lignes des produits"
-expect "lignes des produits : propriétés logiques seulement" 0 "$(sed -n '/Produits de Solutions : une ligne par produit/,/^\.badge-confidential {$/p' public/assets/css/site.css | grep -cE '(margin|padding|border)-(left|right)|[^-](left|right):|text-align: (left|right)')"
+# Bandes des produits (pleine largeur, 20/12/2026) : une colonne au téléphone, deux dès 900 px, capture côté fin une bande
+# sur deux, par l'ordre de la grille (aucun left ni right : juste en arabe sans feuille séparée).
+rows900=$(sed -n '/^@media (min-width: 900px) {$/,/^}$/p' public/assets/css/site.css)
+grep -q '^    \.product-row:nth-child(even) \.product-row-visual {$' <<< "$rows900" && grep -q '^        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);$' <<< "$(sed -n '/^    \.product-row-inner {$/,/^    }$/p' <<< "$rows900")" \
+    && pass "bandes des produits : deux colonnes dès 900 px, capture en alternance" || fail "alternance des bandes des produits"
+expect "bandes des produits : pleine largeur, contenu dans .product-row-inner" "1|1" \
+    "$(sed -n '/^\.product-rows {$/,/^}$/p' public/assets/css/site.css | grep -c '^    width: 100%;$')|$(grep -c '^\.product-row-inner {$' public/assets/css/site.css)"
+expect "lignes des produits : propriétés logiques seulement" 0 "$(sed -n '/Produits de Solutions : une bande pleine largeur par produit/,/^\.badge-confidential {$/p' public/assets/css/site.css | grep -cE '(margin|padding|border)-(left|right)|[^-](left|right):|text-align: (left|right)')"
 if grep -qE '\.(products|product|glyph|product-dark|product-light|inteek-visual)( |,|\{|:)' public/assets/css/site.css; then fail "anciens styles de la grille des produits encore présents"; else pass "anciens styles de la grille des produits retirés"; fi
 if grep -qE '\[dir="rtl"\][^{]*\.expertise-icon' public/assets/css/site.css; then fail "pictogrammes des expertises retournés en arabe"; else pass "pictogrammes des expertises sans miroir en arabe"; fi
 grep -q '\[dir="rtl"\] \.illus' public/assets/css/site.css && pass "illustrations en miroir en arabe" || fail "miroir des illustrations en arabe absent"
@@ -884,9 +885,31 @@ done
 grep -q '\.nav-desktop a\[aria-current="page"\]' public/assets/css/site.css && grep -q '\.nav-mobile a\[aria-current="page"\]' public/assets/css/site.css && pass "onglet actif mis en avant (ordinateur et téléphone)" || fail "style de l'onglet actif absent"
 for lang in fr en ar; do
     html=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
-    expect "Solutions : une illustration par ligne sauf Zayn, Inteek seule en miroir en arabe ($lang)" "1|1|1|3" \
-        "$(grep -cE '<div class="product-row-visual"><picture><source srcset="assets/img/reserva-dark\.svg" media="\(prefers-color-scheme: dark\)" data-theme-media="dark"><img src="assets/img/reserva\.svg" alt=""' <<< "$html")|$(grep -c '<div class="product-row-visual mirror-rtl"><picture><source srcset="assets/img/inteek-dark.svg" media="(prefers-color-scheme: dark)" data-theme-media="dark"><img src="assets/img/inteek.svg" alt=""' <<< "$html")|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row-visual' <<< "$html")"
+    # Visuels de Solutions (20/12/2026) : de vraies captures d'écran, jamais une illustration ni un miroir. Une bande sans
+    # capture déposée n'a que son texte (product-row-text), sans place vide.
+    expect "Solutions : aucune illustration ni miroir, bandes sans capture en texte seul ($lang)" "0|0|$(for k in connect reserva inteek zayn; do [[ -f public/assets/img/ecrans/$k-390.webp && -f public/assets/img/ecrans/$k-780.webp ]] || echo x; done | wc -l | tr -d ' ')" \
+        "$(sed -n '/<div class="product-rows">/,/<div class="soon-row">/p' <<< "$html" | grep -c '<picture>\|\.svg')|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row product-row-[a-z]* product-row-text"' <<< "$html")"
 done
+if "$PHP" -r 'exit(function_exists("imagewebp") ? 0 : 1);'; then
+    SCREEN_DIR=$(mktemp -d)
+    # Images d'essai unies (non versionnées), aux dimensions des captures : 390 × 844 et 780 × 1688.
+    "$PHP" -r 'foreach ([390 => 844, 780 => 1688] as $w => $h) { $i = imagecreatetruecolor($w, $h); imagefill($i, 0, 0, imagecolorallocate($i, 200, 200, 204));
+        foreach (["connect", "reserva", "inteek", "zayn"] as $k) { imagewebp($i, $argv[1] . "/$k-$w.webp", 60); } }' "$SCREEN_DIR"
+    screen_render() { "$PHP" -r '[, $dir, $lang] = $argv; define("SCREEN_SHOT_DIR", $dir); $_GET["lang"] = $lang; require "public/solutions.php";' "$@" 2>&1; }
+    for lang in fr en ar; do
+        html=$(screen_render "$SCREEN_DIR" "$lang")
+        alt=$(by_lang "$lang" "Capture d&apos;écran de Zayn sur un téléphone : son accueil." "Screenshot of Zayn on a phone: its home page." "لقطة شاشة لتطبيق")
+        img='<div class="product-row-visual"><div class="phone"><img src="assets/img/ecrans/zayn-390.webp" srcset="assets/img/ecrans/zayn-390.webp 390w, assets/img/ecrans/zayn-780.webp 780w" sizes="(min-width: 900px) 300px, 260px" alt="'
+        expect "Solutions avec captures : quatre téléphones, srcset, alt traduit, dimensions, aucune bande en texte seul ($lang)" "4|1|4|0" \
+            "$(grep -c '<div class="phone"><img' <<< "$html")|$(grep -F "$img" <<< "$html" | grep -cF "$alt")|$(grep -c 'width="390" height="844" loading="lazy" decoding="async"></div>' <<< "$html")|$(grep -c 'product-row-text' <<< "$html")"
+    done
+    rm -f "$SCREEN_DIR/reserva-780.webp"
+    expect "une seule largeur de capture déposée : bande Reserva en texte seul" "1|3" \
+        "$(screen_render "$SCREEN_DIR" fr | grep -c 'class="product-row product-row-reserva product-row-text"')|$(screen_render "$SCREEN_DIR" fr | grep -c '<div class="phone">')"
+    rm -rf "$SCREEN_DIR"
+else
+    pass "GD sans WebP : contrôle des captures avec images d'essai ignoré"
+fi
 
 echo "« Nos savoir-faire », phrases retirées, titre de contact avant la photo sur téléphone (v8)"
 # Textes « À FOURNIR » dans les chaînes du site (20/11/2026) : textes alternatifs des photos d'en-tête, dans chaque langue.

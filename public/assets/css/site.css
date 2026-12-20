@@ -1310,41 +1310,37 @@ main:focus {
     }
 }
 
-/* ---------- Produits de Solutions : une ligne par produit (disposition A, 20/11/2026) ---------- */
+/* ---------- Produits de Solutions : une bande pleine largeur par produit (20/12/2026) ---------- */
 
-/* Inteek, Reserva, Noorwan Connect, Noor l'un sous l'autre, même gabarit et même poids, beaucoup d'air entre les lignes
-   (un message par écran). Téléphone : illustration au-dessus du texte, centrés. Ordinateur (834 px) : deux colonnes,
-   illustration côté début puis côté fin en alternance ; la grille suit le sens de la page, donc juste en arabe. */
+/* Connect, Reserva, Inteek, Zayn l'un sous l'autre, même gabarit et même poids. Chaque bande occupe toute la largeur de
+   l'écran (demande de Marwan du 20/12/2026), le contenu reste dans .product-row-inner. Téléphone : capture d'écran au-dessus
+   du texte, centrés. Dès 900 px : deux colonnes, capture côté début puis côté fin en alternance ; la grille suit le sens de
+   la page, donc juste en arabe. */
 .product-rows {
-    width: min(100% - 2 * var(--gutter), 1080px);
-    margin-inline: auto;
+    width: 100%;
     padding-block-start: 40px;
 }
 
-.product-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    align-items: center;
-    text-align: center;
-    scroll-margin-block-start: calc(var(--header-h) + 8px);
-}
-
-/* Carte à la couleur du site (demande de Marwan du 20/12/2026) : fond doux (8 % de la couleur sur --paper), trait de 6 px
-   en haut, catégorie, lien et bouton à la couleur ; nom en encre, point du logo inchangé. Téléphone d'abord : 24 px de marge
-   intérieure sur les côtés. */
+/* Bande à la couleur du site (Conv-035) : fond doux (8 % de la couleur sur --paper), trait de 6 px en haut, catégorie, lien
+   et bouton à la couleur ; nom en encre, point du logo inchangé. */
 .product-row {
     --p: var(--ink);
     --p-on: var(--on-ink);
     --p-text: var(--ink);
-    padding: 48px 24px;
-    border-radius: var(--radius-card);
+    padding-block: 56px;
     background: color-mix(in srgb, var(--p) 8%, var(--paper));
     box-shadow: inset 0 6px 0 var(--p);
+    text-align: center;
+    scroll-margin-block-start: calc(var(--header-h) + 8px);
 }
 
-.product-row + .product-row {
-    margin-block-start: 24px;
+.product-row-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+    width: min(100% - 2 * var(--gutter), 1200px);
+    margin-inline: auto;
 }
 
 .product-row-connect {
@@ -1386,21 +1382,30 @@ main:focus {
     color: var(--p-on);
 }
 
+/* Capture d'écran dans un cadre de téléphone simple, dessiné en CSS (aucune image d'appareil ni marque) : bord sombre
+   arrondi, écran aux coins arrondis, ombre légère. Jamais en miroir en arabe : c'est une vraie capture. */
 .product-row-visual {
-    width: 100%;
-    max-width: 420px;
-    margin-inline: auto;
+    display: flex;
+    justify-content: center;
 }
 
-.product-row-visual img {
+.phone {
+    width: 260px;
+    padding: 10px;
+    border-radius: 44px;
+    background: #1D1D1F;
+    box-shadow: 0 0 0 1px var(--line-2), 0 24px 48px rgba(0, 0, 0, 0.18);
+}
+
+.phone img {
     display: block;
     width: 100%;
     height: auto;
-}
-
-/* Inteek : sa scène se lit dans le sens de la page, en miroir en arabe comme avant. */
-[dir="rtl"] .mirror-rtl img {
-    transform: scaleX(-1);
+    aspect-ratio: 390 / 844;
+    border-radius: 34px;
+    object-fit: cover;
+    object-position: top;
+    background: var(--paper);
 }
 
 .product-row-body {
@@ -1439,7 +1444,7 @@ main:focus {
     color: var(--site-zayn);
 }
 
-/* Ligne sans illustration (Zayn : aucune image inventée) : le texte seul, centré, sur une colonne. */
+/* Bande sans capture déposée : le texte seul, centré, sur une colonne (aucune image inventée, aucune place vide). */
 .product-row-text .product-row-body {
     max-width: 640px;
     margin-inline: auto;
@@ -1456,6 +1461,60 @@ main:focus {
 
 .product-row .links {
     margin-block-start: 20px;
+}
+
+/* Dès 900 px : deux colonnes, capture côté début puis côté fin une bande sur deux, texte aligné au début. */
+@media (min-width: 900px) {
+    .product-row {
+        padding-block: 96px;
+        text-align: start;
+    }
+
+    .product-row-inner {
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 80px;
+    }
+
+    .phone {
+        width: 300px;
+    }
+
+    /* Une bande sur deux : capture côté fin. */
+    .product-row:nth-child(even) .product-row-visual {
+        order: 1;
+    }
+
+    .product-row:nth-child(even) .product-row-inner {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    /* Bande sans capture : une colonne, centrée (sélecteurs plus forts que les règles des bandes à deux colonnes). */
+    .product-row.product-row-text {
+        text-align: center;
+    }
+
+    .product-row.product-row-text .product-row-inner {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .product-row.product-row-text .product-text {
+        margin-inline: auto;
+    }
+
+    .product-row.product-row-text .links {
+        justify-content: center;
+    }
+
+    .product-row .product-text,
+    .product-row .inteek-text,
+    .product-row .modules {
+        margin-inline: 0;
+    }
+
+    .product-row .modules,
+    .product-row .links {
+        justify-content: flex-start;
+    }
 }
 
 .badge-confidential {
@@ -2198,43 +2257,6 @@ main:focus {
 
     .universe {
         padding-block-end: 0;
-    }
-
-    .product-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 64px;
-        padding: 72px 56px;
-        text-align: start;
-    }
-
-    /* Une ligne sur deux : illustration côté fin. */
-    .product-row:nth-child(even) .product-row-visual {
-        order: 1;
-    }
-
-    /* Ligne sans illustration (Zayn) : une colonne, centrée (sélecteurs plus forts que les règles des lignes à deux colonnes). */
-    .product-row.product-row-text {
-        grid-template-columns: minmax(0, 1fr);
-        text-align: center;
-    }
-
-    .product-row.product-row-text .product-text {
-        margin-inline: auto;
-    }
-
-    .product-row.product-row-text .links {
-        justify-content: center;
-    }
-
-    .product-row .product-text,
-    .product-row .inteek-text,
-    .product-row .modules {
-        margin-inline: 0;
-    }
-
-    .product-row .modules,
-    .product-row .links {
-        justify-content: flex-start;
     }
 
     .steps {

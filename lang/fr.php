@@ -300,6 +300,13 @@ return [
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
         'hero_alt' => 'Illustration : deux personnes assemblent des écrans d\'application et des modules reliés entre eux.',
+        // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026).
+        'screen_alt' => [
+            'connect' => 'Capture d\'écran de Connect sur un téléphone : sa page de présentation.',
+            'reserva' => 'Capture d\'écran de Reserva sur un téléphone : la page publique d\'un établissement.',
+            'inteek' => 'Capture d\'écran d\'Inteek sur un téléphone : son accueil.',
+            'zayn' => 'Capture d\'écran de Zayn sur un téléphone : son accueil.',
+        ],
         'tag' => 'Noorwan Solutions',
         'connect_text' => 'Un seul compte pour tous les services Noorwan.',
         'connect_link' => 'Découvrir Connect',

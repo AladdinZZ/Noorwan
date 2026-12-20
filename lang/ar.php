@@ -314,6 +314,13 @@ return [
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
         'hero_alt' => 'رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.',
+        // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026). À relire.
+        'screen_alt' => [
+            'connect' => "لقطة شاشة لتطبيق \u{2066}Connect\u{2069} على هاتف: صفحة التعريف به.",
+            'reserva' => "لقطة شاشة لتطبيق \u{2066}Reserva\u{2069} على هاتف: الصفحة العامة لإحدى المؤسسات.",
+            'inteek' => "لقطة شاشة لتطبيق \u{2066}Inteek\u{2069} على هاتف: صفحته الرئيسية.",
+            'zayn' => "لقطة شاشة لتطبيق \u{2066}Zayn\u{2069} على هاتف: صفحته الرئيسية.",
+        ],
         'tag' => 'Noorwan للحلول',
         // À relire.
         'connect_text' => 'حساب واحد لجميع خدمات Noorwan.',
