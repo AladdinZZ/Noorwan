@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 require __DIR__ . '/../app/bootstrap.php';
 
-// Page Solutions, maquette A épurée (M-56) : en-tête, notre façon de faire, puis les quatre produits, une ligne chacun
-// (disposition A du 20/11/2026, app/layout/products.php) : Connect, Reserva, Inteek avec son contenu détaillé, Zayn (15/12/2026).
+// Page Solutions, maquette A épurée (M-56) : en-tête, notre façon de faire, puis les produits montrés (VISIBLE_PRODUCTS), une ligne chacun
+// (disposition A du 20/11/2026, app/layout/products.php).
 // Le titre reprend celui de la section Solutions de l'accueil ; plus de phrase d'introduction (demande de Marwan du 15/12/2026).
 // Aucun produit confidentiel hors liste (vérifié par tests/run.sh).
 current_page('solutions');

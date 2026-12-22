@@ -16,7 +16,7 @@ return [
         'edition_description' => 'ترافق Noorwan للنشر المؤلفين حتى نشر كتبهم على أمازون، وتنشر سلسلتي ' . $metaphysique . ' ودروب الروح.',
         // À relire.
         'solutions_title' => 'الحلول | Noorwan',
-        'solutions_description' => 'برمجيات للمؤسسات، مصممة للهاتف أولًا ومتاحة بثلاث لغات، ومنها Inteek للموارد البشرية.',
+        'solutions_description' => 'برمجيات للمؤسسات، مصممة للهاتف أولًا ومتاحة بثلاث لغات.',
         'contact_title' => 'اتصل بنا | Noorwan',
         'contact_description' => 'استشارة، أو عرض توضيحي لأحد حلولنا، أو نشر كتاب: راسل Noorwan.',
         'mentions_title' => 'الإشعارات القانونية | Noorwan',
@@ -117,7 +117,7 @@ return [
         'motto' => 'رؤية واضحة. خطوات ملموسة.',
         'univers' => [
             'consulting' => ['title' => 'الاستشارات', 'text' => 'توضيح موقعك، واختيار أولوياتك، وقيادة مشاريعك الرقمية حتى تحقيق النتيجة: الاستراتيجية، والتسويق الرقمي، والتجارة الإلكترونية، والتدريب.'],
-            'solutions' => ['title' => 'الحلول', 'text' => 'برمجيات للمهام التي تتكرر كل يوم: الحجز، والموارد البشرية، والذكاء الاصطناعي. للهاتف أولًا، بثلاث لغات.'],
+            'solutions' => ['title' => 'الحلول', 'text' => 'برمجيات للمهام التي تتكرر كل يوم. للهاتف أولًا، بثلاث لغات.'],
             'edition' => ['title' => 'النشر', 'text' => 'من مراجعة المخطوطة إلى النشر على أمازون، نرافق المؤلفين. وننشر سلاسلنا الخاصة.'],
         ],
         // A VALIDER PAR MARWAN, à relire par un arabophone : phrase d'auteur et « Pourquoi Noorwan » (v3).
@@ -131,9 +131,6 @@ return [
             ['title' => 'خبراتنا', 'text' => 'ما نتعلمه في مجال يخدم المجالات الأخرى.'],
             ['title' => 'أدوات مصممة لأفريقيا', 'text' => 'حلولنا مصممة للهاتف أولًا، بالفرنسية والإنجليزية والعربية.'],
         ],
-        // Arbre des applications (27/11/2026) : textes à fournir par Marwan, rien dans docs/CONTENUS.md.
-        'tree_h' => '[À FOURNIR : titre de la section arbre]',
-        'tree_text' => '[À FOURNIR : phrase de la section arbre]',
         'app_h' => 'من الفكرة إلى الفعل',
         'steps' => [
             ['title' => 'الانطلاق من الواقع', 'text' => 'ننظر أولًا في طريقة عملك اليوم وفي ما يضيّع وقتك. الحاجة الحقيقية تسبق الفكرة.'],

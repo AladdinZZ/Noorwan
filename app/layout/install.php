@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-// Barre « Installer l'application Noorwan » (M-132, modèle Reserva) : installer noorwan.com depuis le navigateur, sans
+// Barre « Installer l'application Noorwan » (M-132) : installer noorwan.com depuis le navigateur, sans
 // magasin. Barre discrète en bas de l'écran, sans voile, jamais une fenêtre surgissante, jamais en même temps que le
 // bandeau des cookies (les cookies d'abord, elle vient après le choix). Cachée (attribut hidden) : sans JavaScript, elle
 // ne paraît jamais. site.js choisit sa forme :

@@ -3,7 +3,8 @@
 declare(strict_types=1);
 
 // Produits de la page Solutions, l'un sous l'autre, même gabarit et même poids. Ordre du 15/12/2026 (demande de Marwan) :
-// Connect, Reserva, Inteek, Zayn. Puis la ligne « Bientôt ». Chaînes : home.products (catégorie, nom, texte, confidentiel) et home.soon.
+// Connect, Reserva, Inteek, Zayn. Seuls ceux de VISIBLE_PRODUCTS sont rendus (22/12/2026 : Connect et Zayn) et la ligne
+// « Bientôt » est masquée (section_hidden('soon')). Chaînes : home.products (catégorie, nom, texte, confidentiel) et home.soon.
 // Liste fermée : jamais le site de paiement (lanceur seulement, M-123) ni l'IA du groupe (15/12/2026 : plus sur le site), vérifié par tests/run.sh.
 // Noorwan Édition n'y figure pas.
 // Pleine largeur (demande de Marwan du 20/12/2026) : chaque produit est une bande sur toute la largeur de l'écran, à la couleur
@@ -27,6 +28,7 @@ $productRows = [
     'inteek' => ['links' => [['solutions.btn_demo', $contactSolutions, false, true]], 'text' => 'solutions.inteek_lead'],
     'zayn' => ['links' => [['common.learn_more', $zaynUrl, true, false]], 'text' => null],
 ];
+$productRows = array_filter($productRows, 'product_visible', ARRAY_FILTER_USE_KEY);
 $products = tl('home.products');
 ?>
 <div class="product-rows">
@@ -48,7 +50,7 @@ $products = tl('home.products');
             <p class="product-text"><?= $row['text'] !== null ? t($row['text']) : e($product['text']) ?></p>
 <?php endif; ?>
 <?php if ($productId === 'inteek'): ?>
-            <p class="inteek-text"><?= t('solutions.inteek_text') ?></p>
+            <p class="product-detail"><?= t('solutions.inteek_text') ?></p>
             <h3 class="modules-title"><?= t('solutions.modules_title') ?></h3>
             <ul class="modules">
 <?php foreach (tl('solutions.modules') as $module): ?>
@@ -64,6 +66,7 @@ $products = tl('home.products');
     </article>
 <?php endforeach; ?>
 </div>
+<?php if (!section_hidden('soon')): ?>
 <div class="soon-row">
     <p class="soon-label"><?= t('home.soon_label') ?></p>
     <ul>
@@ -72,3 +75,4 @@ $products = tl('home.products');
 <?php endforeach; ?>
     </ul>
 </div>
+<?php endif; ?>

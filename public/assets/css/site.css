@@ -66,30 +66,18 @@
     --night-muted: #A1A1A6;
     /* Carte sombre des expertises (planche « Nos expertises ») ; noir franc en thème sombre. */
     --motto-card: #1D1D1F;
-    /* Arbre des applications (accueil) : écorce et houppier du dessin. */
-    --tree-bark: #A89C86;
-    --tree-canopy: #F3F2ED;
     /* Page d'attente : couleurs des sites publics du groupe, reprises par le point du logo (pastilles du lanceur ;
-       en sombre, teintes sombres des chartes : bleu des liens, vert de l'icône de Connect, Oasis et ambre sombres). */
+       en sombre, teintes sombres des chartes : bleu des liens, vert de l'icône de Connect, corail clair de Zayn). */
     --site-noorwan: #0071E3;
     --site-connect: #248A3D;
-    --site-reserva: #0F6F66;
-    --site-inteek: #A85A00;
     --site-zayn: #C2412D;
     /* Cartes des produits de la page Solutions (20/12/2026) : couleur de la charte de chaque site (--nw-site et
-       --nw-on-site de Connect, Reserva, Inteek, Zayn ; lien de Connect --link), texte posé dessus, couleur du texte sur
-       le fond doux de la carte (8 % de la couleur sur --paper). Contrastes AA vérifiés en clair : texte sur le fond doux,
-       Connect #0066CC 5,0, Reserva 5,4, Inteek 4,6, Zayn 4,6 ; blanc sur la couleur, Connect 4,7, Reserva 6,0,
-       Inteek 5,1, Zayn 5,1. */
+       --nw-on-site ; lien de Connect --link), texte posé dessus, couleur du texte sur le fond doux de la carte (8 % de la
+       couleur sur --paper). Contrastes AA vérifiés en clair : texte sur le fond doux, Connect #0066CC 5,0, Zayn 4,6 ;
+       blanc sur la couleur, Connect 4,7, Zayn 5,1. */
     --card-connect: #0071E3;
     --card-connect-on: #FFFFFF;
     --card-connect-text: #0066CC;
-    --card-reserva: #0F6F66;
-    --card-reserva-on: #FFFFFF;
-    --card-reserva-text: #0F6F66;
-    --card-inteek: #A85A00;
-    --card-inteek-on: #FFFFFF;
-    --card-inteek-text: #A85A00;
     --card-zayn: #C2412D;
     --card-zayn-on: #FFFFFF;
     --card-zayn-text: #C2412D;
@@ -188,25 +176,14 @@
     --consent-bg: rgba(28, 28, 30, 0.96);
     --logo-dot: var(--link-dark);
     --motto-card: #000000;
-    --tree-bark: #6B6253;
-    --tree-canopy: #232325;
     --site-noorwan: #2997FF;
     --site-connect: #30D158;
-    --site-reserva: #4FC2B2;
-    --site-inteek: #F2A65A;
     --site-zayn: #FF8A70;
-    /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Reserva 9,7, Inteek 10,4, Zayn 9,1 ;
-       blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3,
-       Reserva 6,8, Inteek 7,3, Zayn 6,5. */
+    /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Zayn 9,1 ;
+       blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3, Zayn 6,5. */
     --card-connect: #0071E3;
     --card-connect-on: #FFFFFF;
     --card-connect-text: #2997FF;
-    --card-reserva: #4FC2B2;
-    --card-reserva-on: #000000;
-    --card-reserva-text: #4FC2B2;
-    --card-inteek: #F2A65A;
-    --card-inteek-on: #000000;
-    --card-inteek-text: #F2A65A;
     --card-zayn: #FF8A70;
     --card-zayn-on: #000000;
     --card-zayn-text: #FF8A70;
@@ -247,25 +224,14 @@
         --consent-bg: rgba(28, 28, 30, 0.96);
         --logo-dot: var(--link-dark);
         --motto-card: #000000;
-        --tree-bark: #6B6253;
-        --tree-canopy: #232325;
         --site-noorwan: #2997FF;
         --site-connect: #30D158;
-        --site-reserva: #4FC2B2;
-        --site-inteek: #F2A65A;
         --site-zayn: #FF8A70;
-        /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Reserva 9,7, Inteek 10,4, Zayn 9,1 ;
-           blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3,
-           Reserva 6,8, Inteek 7,3, Zayn 6,5. */
+        /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Zayn 9,1 ;
+           blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3, Zayn 6,5. */
         --card-connect: #0071E3;
         --card-connect-on: #FFFFFF;
         --card-connect-text: #2997FF;
-        --card-reserva: #4FC2B2;
-        --card-reserva-on: #000000;
-        --card-reserva-text: #4FC2B2;
-        --card-inteek: #F2A65A;
-        --card-inteek-on: #000000;
-        --card-inteek-text: #F2A65A;
         --card-zayn: #FF8A70;
         --card-zayn-on: #000000;
         --card-zayn-text: #FF8A70;
@@ -1312,7 +1278,7 @@ main:focus {
 
 /* ---------- Produits de Solutions : une bande pleine largeur par produit (20/12/2026) ---------- */
 
-/* Connect, Reserva, Inteek, Zayn l'un sous l'autre, même gabarit et même poids. Chaque bande occupe toute la largeur de
+/* Connect et Zayn l'un sous l'autre, même gabarit et même poids. Chaque bande occupe toute la largeur de
    l'écran (demande de Marwan du 20/12/2026), le contenu reste dans .product-row-inner. Téléphone : capture d'écran au-dessus
    du texte, centrés. Dès 900 px : deux colonnes, capture côté début puis côté fin en alternance ; la grille suit le sens de
    la page, donc juste en arabe. */
@@ -1347,18 +1313,6 @@ main:focus {
     --p: var(--card-connect);
     --p-on: var(--card-connect-on);
     --p-text: var(--card-connect-text);
-}
-
-.product-row-reserva {
-    --p: var(--card-reserva);
-    --p-on: var(--card-reserva-on);
-    --p-text: var(--card-reserva-text);
-}
-
-.product-row-inteek {
-    --p: var(--card-inteek);
-    --p-on: var(--card-inteek-on);
-    --p-text: var(--card-inteek-text);
 }
 
 .product-row-zayn {
@@ -1432,14 +1386,6 @@ main:focus {
     color: var(--site-connect);
 }
 
-.product-logo-reserva .product-logo-dot {
-    color: var(--site-reserva);
-}
-
-.product-logo-inteek .product-logo-dot {
-    color: var(--site-inteek);
-}
-
 .product-logo-zayn .product-logo-dot {
     color: var(--site-zayn);
 }
@@ -1506,7 +1452,7 @@ main:focus {
     }
 
     .product-row .product-text,
-    .product-row .inteek-text,
+    .product-row .product-detail,
     .product-row .modules {
         margin-inline: 0;
     }
@@ -1727,271 +1673,6 @@ main:focus {
     .why-points {
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 32px;
-    }
-}
-
-/* ---------- Arbre des applications (accueil, 27/11/2026) ----------
-   Dessin SVG dans la page (app/layout/tree.php), décoratif ; noms et liens en HTML posés par-dessus en pourcentage
-   du dessin (centre de chaque nœud, .tree-at-*). Téléphone : arbre vertical (360 x 520) ; dès 768 px : arbre large
-   (1000 x 560). En arabe, le dessin passe en miroir et inset-inline-start suit le sens de lecture. Aucune animation :
-   rien à couper pour prefers-reduced-motion. Couleurs par variables (thème sombre compris). */
-
-.tree-screen {
-    background: var(--paper);
-}
-
-.tree {
-    position: relative;
-    width: min(100% - 2 * var(--gutter), 400px);
-    margin: 48px auto 0;
-    aspect-ratio: 360 / 520;
-}
-
-.tree-art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-}
-
-.tree-art-wide {
-    display: none;
-}
-
-[dir="rtl"] .tree-art {
-    transform: scaleX(-1);
-}
-
-.tree-canopy {
-    fill: var(--tree-canopy);
-}
-
-.tree-ground,
-.tree-root {
-    fill: none;
-    stroke: var(--line-2);
-    stroke-width: 2;
-    stroke-linecap: round;
-}
-
-.tree-bark {
-    fill: var(--tree-bark);
-}
-
-.tree-limb,
-.tree-twig {
-    fill: none;
-    stroke-linecap: round;
-}
-
-.tree-limb {
-    stroke-width: 10;
-}
-
-.tree-twig {
-    stroke-width: 5;
-}
-
-.tree-limb-cons {
-    stroke: var(--cons);
-}
-
-.tree-limb-sol {
-    stroke: var(--sol);
-}
-
-.tree-limb-ed {
-    stroke: var(--ed);
-}
-
-.tree-leaf {
-    stroke-width: 1.5;
-}
-
-.tree-leaf-cons {
-    fill: var(--cons-tint);
-    stroke: var(--cons);
-}
-
-.tree-leaf-sol {
-    fill: var(--sol-tint);
-    stroke: var(--sol);
-}
-
-.tree-leaf-ed {
-    fill: var(--ed-tint);
-    stroke: var(--ed);
-}
-
-.tree-bud-cons {
-    fill: var(--cons);
-}
-
-.tree-bud-sol {
-    fill: var(--sol);
-}
-
-.tree-bud-ed {
-    fill: var(--ed);
-}
-
-/* Nœuds : centrés sur leur point du dessin (le décalage horizontal s'inverse en arabe). */
-.tree-node {
-    position: absolute;
-    transform: translate(-50%, -50%);
-}
-
-[dir="rtl"] .tree-node {
-    transform: translate(50%, -50%);
-}
-
-/* Tronc et branches : pastilles de 44 px, texte dans la couleur de l'univers. */
-.tree-trunk,
-.tree-branch {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding-inline: 18px;
-    border-radius: 22px;
-    font-size: 16px;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.tree-trunk {
-    background: var(--ink);
-    color: var(--on-ink);
-}
-
-.tree-branch {
-    border: 1px solid var(--line-2);
-    background: var(--paper);
-}
-
-.tree-branch-consulting {
-    color: var(--cons-text);
-}
-
-.tree-branch-solutions {
-    color: var(--sol-text);
-}
-
-.tree-branch-edition {
-    color: var(--ed-text);
-}
-
-/* Applications : icône de 48 px (famille commune, pastille de secours) et nom dessous. */
-.tree-app {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    min-width: 76px;
-    padding: 4px;
-    border-radius: 14px;
-    color: var(--ink);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.2;
-    white-space: nowrap;
-}
-
-.tree-app:hover bdi {
-    text-decoration: underline;
-}
-
-.tree-app:hover {
-    text-decoration: none;
-}
-
-/* Positions sur l'arbre vertical (centre du nœud, en % du dessin 360 x 520). */
-.tree-at-noorwan {
-    inset-inline-start: 50%;
-    inset-block-start: 82.7%;
-}
-
-.tree-at-consulting {
-    inset-inline-start: 17.2%;
-    inset-block-start: 57.7%;
-}
-
-.tree-at-solutions {
-    inset-inline-start: 50%;
-    inset-block-start: 48%;
-}
-
-.tree-at-edition {
-    inset-inline-start: 82.8%;
-    inset-block-start: 57.7%;
-}
-
-.tree-at-reserva {
-    inset-inline-start: 19.4%;
-    inset-block-start: 18.3%;
-}
-
-.tree-at-inteek {
-    inset-inline-start: 50%;
-    inset-block-start: 10.6%;
-}
-
-.tree-at-connect {
-    inset-inline-start: 80.6%;
-    inset-block-start: 18.3%;
-}
-
-@media (min-width: 768px) {
-    .tree {
-        width: min(100% - 2 * var(--gutter), 1000px);
-        margin-block-start: 64px;
-        aspect-ratio: 1000 / 560;
-    }
-
-    .tree-art-narrow {
-        display: none;
-    }
-
-    .tree-art-wide {
-        display: block;
-    }
-
-    .tree-trunk,
-    .tree-branch {
-        font-size: 17px;
-    }
-
-    /* Positions sur l'arbre large (en % du dessin 1000 x 560). */
-    .tree-at-noorwan {
-        inset-block-start: 84%;
-    }
-
-    .tree-at-consulting {
-        inset-inline-start: 15%;
-        inset-block-start: 46.8%;
-    }
-
-    .tree-at-solutions {
-        inset-block-start: 51.8%;
-    }
-
-    .tree-at-edition {
-        inset-inline-start: 85%;
-        inset-block-start: 46.8%;
-    }
-
-    .tree-at-reserva {
-        inset-inline-start: 33%;
-        inset-block-start: 20%;
-    }
-
-    .tree-at-inteek {
-        inset-block-start: 12.9%;
-    }
-
-    .tree-at-connect {
-        inset-inline-start: 67%;
-        inset-block-start: 20%;
     }
 }
 
@@ -2341,7 +2022,7 @@ main:focus {
     font-size: 16px;
 }
 
-.inteek-text {
+.product-detail {
     max-width: 640px;
     margin: 16px auto 0;
     color: var(--muted);
@@ -3405,76 +3086,66 @@ main:focus {
 
 @media (prefers-reduced-motion: no-preference) {
     .soon-dot {
-        animation: soon-dot 16s ease-in-out infinite, soon-beat 16s linear infinite;
+        animation: soon-dot 12s ease-in-out infinite, soon-beat 12s linear infinite;
     }
 
     .soon-dot::after {
-        animation: soon-ring 16s linear infinite;
+        animation: soon-ring 12s linear infinite;
     }
 }
 
-/* Chaque couleur tient un moment, puis glisse vers la suivante : Noorwan, Connect, Reserva, Inteek. Les glissements
-   finissent à 15 %, 40 %, 65 % et 90 % : c'est là que battent le point (soon-beat) et que part l'anneau (soon-ring),
-   sur le même cycle de 16 s, donc toujours ensemble. */
+/* Chaque couleur tient un moment, puis glisse vers la suivante : Noorwan, Connect, Zayn. Les glissements
+   finissent à 20 %, 53,33 % et 86,67 % : c'est là que battent le point (soon-beat) et que part l'anneau (soon-ring),
+   sur le même cycle de 12 s, donc toujours ensemble. */
 @keyframes soon-dot {
     0%,
-    7% {
+    9.33% {
         color: var(--site-noorwan);
     }
 
-    15%,
-    32% {
+    20%,
+    42.67% {
         color: var(--site-connect);
     }
 
-    40%,
-    57% {
-        color: var(--site-reserva);
+    53.33%,
+    76% {
+        color: var(--site-zayn);
     }
 
-    65%,
-    82% {
-        color: var(--site-inteek);
-    }
-
-    90%,
+    86.67%,
     100% {
         color: var(--site-noorwan);
     }
 }
 
-/* Battement en deux temps, comme un cœur : un coup net, un second plus doux, puis le repos (0,7 s sur 16 s). */
+/* Battement en deux temps, comme un cœur : un coup net, un second plus doux, puis le repos (0,7 s sur 12 s). */
 @keyframes soon-beat {
     0%,
-    15%,
-    16.6%,
-    19.4%,
-    40%,
-    41.6%,
-    44.4%,
-    65%,
-    66.6%,
-    69.4%,
-    90%,
-    91.6%,
-    94.4%,
+    20%,
+    22.13%,
+    25.87%,
+    53.33%,
+    55.47%,
+    59.2%,
+    86.67%,
+    88.8%,
+    92.53%,
     100% {
         transform: scale(1);
         animation-timing-function: ease-out;
     }
 
-    15.8%,
-    40.8%,
-    65.8%,
-    90.8% {
+    21.07%,
+    54.4%,
+    87.73% {
         transform: scale(1.28);
         animation-timing-function: ease-in;
     }
 
-    17.8%,
-    42.8%,
-    67.8%,
-    92.8% {
+    23.73%,
+    57.07%,
+    90.4% {
         transform: scale(1.16);
         animation-timing-function: ease-in;
     }
@@ -3484,86 +3155,66 @@ main:focus {
    ondes, l'anneau reste invisible et reprend sa petite taille. */
 @keyframes soon-ring {
     0%,
-    15% {
+    20% {
         border-color: var(--site-connect);
         opacity: 0;
         transform: scale(0.12);
     }
 
-    15.6% {
+    20.8% {
         border-color: var(--site-connect);
         opacity: 0.75;
         transform: scale(0.22);
         animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
     }
 
-    24% {
+    32% {
         border-color: var(--site-connect);
         opacity: 0;
         transform: scale(1);
     }
 
-    24.1%,
-    40% {
-        border-color: var(--site-reserva);
+    32.13%,
+    53.33% {
+        border-color: var(--site-zayn);
         opacity: 0;
         transform: scale(0.12);
     }
 
-    40.6% {
-        border-color: var(--site-reserva);
+    54.13% {
+        border-color: var(--site-zayn);
         opacity: 0.75;
         transform: scale(0.22);
         animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
     }
 
-    49% {
-        border-color: var(--site-reserva);
+    65.33% {
+        border-color: var(--site-zayn);
         opacity: 0;
         transform: scale(1);
     }
 
-    49.1%,
-    65% {
-        border-color: var(--site-inteek);
-        opacity: 0;
-        transform: scale(0.12);
-    }
-
-    65.6% {
-        border-color: var(--site-inteek);
-        opacity: 0.75;
-        transform: scale(0.22);
-        animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
-    }
-
-    74% {
-        border-color: var(--site-inteek);
-        opacity: 0;
-        transform: scale(1);
-    }
-
-    74.1%,
-    90% {
+    65.47%,
+    86.67% {
         border-color: var(--site-noorwan);
         opacity: 0;
         transform: scale(0.12);
     }
 
-    90.6% {
+    87.47% {
         border-color: var(--site-noorwan);
         opacity: 0.75;
         transform: scale(0.22);
         animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
     }
 
-    99% {
+    98.67% {
         border-color: var(--site-noorwan);
         opacity: 0;
         transform: scale(1);
     }
 
-    99.1%,
+    98.8%,
     100% {
         border-color: var(--site-connect);
         opacity: 0;

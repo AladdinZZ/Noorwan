@@ -11,7 +11,7 @@ return [
         'edition_title' => 'Publishing | Noorwan',
         'edition_description' => 'Noorwan Publishing guides authors all the way to publication on Amazon and publishes its {méta}Physique and Chemins de l\'Âme collections.',
         'solutions_title' => 'Solutions | Noorwan',
-        'solutions_description' => 'Business software, built for the phone first and available in three languages, including Inteek for human resources.',
+        'solutions_description' => 'Business software, built for the phone first and available in three languages.',
         'contact_title' => 'Contact | Noorwan',
         'contact_description' => 'Consulting, a product demo or publishing a book: write to Noorwan.',
         'mentions_title' => 'Legal notice | Noorwan',
@@ -110,7 +110,7 @@ return [
         'motto' => 'A clear vision. Concrete steps.',
         'univers' => [
             'consulting' => ['title' => 'Consulting', 'text' => 'Clarify your positioning, choose your priorities and see your digital projects through to results: strategy, digital marketing, eCommerce, training.'],
-            'solutions' => ['title' => 'Solutions', 'text' => 'Software for the tasks that come back every day: booking, human resources, artificial intelligence. Phone first, in three languages.'],
+            'solutions' => ['title' => 'Solutions', 'text' => 'Software for the tasks that come back every day. Phone first, in three languages.'],
             'edition' => ['title' => 'Publishing', 'text' => 'From proofreading the manuscript to going live on Amazon, we guide authors. And we publish our own collections.'],
         ],
         // A VALIDER PAR MARWAN : phrase d'auteur (d'après les présentations d'Harmonie et de Lumière) et « Pourquoi Noorwan » (v3).
@@ -123,9 +123,6 @@ return [
             ['title' => 'What we do best', 'text' => 'What we learn in one area serves the others.'],
             ['title' => 'Tools designed for Africa', 'text' => 'Our solutions are built for the phone first, in French, English and Arabic.'],
         ],
-        // Arbre des applications (27/11/2026) : textes à fournir par Marwan, rien dans docs/CONTENUS.md.
-        'tree_h' => '[À FOURNIR : titre de la section arbre]',
-        'tree_text' => '[À FOURNIR : phrase de la section arbre]',
         'app_h' => 'From idea to action',
         'steps' => [
             ['title' => 'Start from the field', 'text' => 'We first look at how you work today and what wastes your time. The real need comes before the idea.'],

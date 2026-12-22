@@ -22,11 +22,9 @@ from urllib.parse import urlparse
 from PIL import Image
 from playwright.sync_api import sync_playwright
 
-# Pages publiques seulement. Reserva : page d'exemple du salon (établissement inventé, aucune donnée personnelle).
+# Pages publiques seulement, celles des produits montrés (VISIBLE_PRODUCTS, app/bootstrap.php).
 PAGES = {
     'connect': 'https://compte.noorwan.com/?lang=fr',
-    'reserva': 'https://dev.reserva.noorwan.com/dj/book/exemple-salon?lang=fr',
-    'inteek': 'https://dev.inteek.noorwan.com/?lang=fr',
     'zayn': 'https://zayn.noorwan.com/?lang=fr',
 }
 OUT = Path(__file__).resolve().parent.parent / 'public' / 'assets' / 'img' / 'ecrans'
