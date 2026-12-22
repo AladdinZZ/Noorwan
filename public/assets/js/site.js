@@ -136,7 +136,12 @@
         // Un lien vers une ancre de la page ferme le volet avant d'y mener.
         var link = current ? event.target.closest('.panel a[href^="#"]:not([data-panel-close])') : null;
         if (link) {
+            // L'ancre remplace l'entrée d'historique du volet : le retour arrière ne le rouvre pas.
             hide(false);
+            if (window.history.state && window.history.state.nwPanel) {
+                event.preventDefault();
+                window.location.replace(link.getAttribute('href'));
+            }
         }
     });
 

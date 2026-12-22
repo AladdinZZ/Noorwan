@@ -117,7 +117,9 @@
 
     --radius-btn: 3px;
     --radius-card: 28px;
-    --gutter: 20px;
+    /* Charte commune : marge de 16 px au téléphone, 32 px au-delà ; contenu de 1120 px au plus. */
+    --gutter: 16px;
+    --content: 1120px;
     --header-h: 48px;
     --panel-w: 400px;
 
@@ -357,7 +359,7 @@ main:focus {
 }
 
 .wrap {
-    max-width: 1080px;
+    max-width: calc(var(--content) + 2 * var(--gutter));
     margin-inline: auto;
     padding-inline: var(--gutter);
 }
@@ -1124,17 +1126,121 @@ main:focus {
     outline-color: var(--link-dark);
 }
 
-/* Haut de page de l'accueil : la promesse, puis l'illustration (une lampe éclaire les trois univers), arrondie en haut. */
-.hero {
-    padding-block: 96px 0;
+/* ---------- Gabarit commun d'une section (22/12/2026) : texte d'un côté, visuel de l'autre ----------
+   Accueil et bandes de produits. Téléphone : texte puis visuel, centrés. Dès 900 px : deux colonnes égales, texte aligné au
+   début, visuel côté fin, ou côté début avec .band-flip (ordre de la grille, donc juste en arabe). .band-text : sans visuel,
+   texte seul centré, jamais une place vide. .band-top : colonnes alignées en haut (formulaire). */
+.band {
+    padding-block: 64px;
+    text-align: center;
+}
+
+.band-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+    align-items: center;
+    width: min(100% - 2 * var(--gutter), var(--content));
+    margin-inline: auto;
+}
+
+.band-body,
+.band-visual {
+    min-width: 0;
+}
+
+.band .h1 {
+    font-size: clamp(44px, 11vw, 80px);
+}
+
+.band .h2 {
+    font-size: clamp(34px, 8vw, 56px);
+}
+
+.band .num {
+    font-size: clamp(56px, 14vw, 88px);
+}
+
+.band .lead {
+    max-width: 520px;
+    margin-block-start: 16px;
+    font-size: clamp(18px, 4.4vw, 22px);
+    line-height: 1.4;
+}
+
+.band .links {
+    margin-block-start: 20px;
+}
+
+.band-figure {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-card);
+    background: var(--mist);
     overflow: hidden;
 }
 
+/* Dessin plus large que haut : jamais rogné. */
+.band-figure-wide {
+    aspect-ratio: 2 / 1;
+}
+
+/* Entre téléphone et 900 px : visuel et formulaire gardent une largeur raisonnable. */
+.band-visual,
+.band .cta-visual {
+    width: min(100%, 600px);
+    margin-inline: auto;
+}
+
+.band .contact-form {
+    text-align: start;
+}
+
+.band-text .band-body {
+    max-width: 960px;
+    margin-inline: auto;
+}
+
+@media (min-width: 900px) {
+    .band {
+        padding-block: 96px;
+    }
+
+    .band:not(.band-text) {
+        text-align: start;
+    }
+
+    .band:not(.band-text) .band-inner {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 80px;
+    }
+
+    .band-flip .band-visual {
+        order: -1;
+    }
+
+    .band-top .band-inner {
+        align-items: start;
+    }
+
+    .band:not(.band-text) .lead,
+    .band:not(.band-text) .product-text,
+    .band:not(.band-text) .product-detail,
+    .band:not(.band-text) .modules {
+        margin-inline: 0;
+    }
+
+    .band:not(.band-text) .links,
+    .band:not(.band-text) .modules {
+        justify-content: flex-start;
+    }
+}
+
+/* Page Connect : l'illustration ferme le haut de page, arrondie en haut. */
 .hero-visual {
-    width: min(100% - 2 * var(--gutter), 1040px);
+    width: min(100% - 2 * var(--gutter), var(--content));
     margin: 48px auto 0;
     aspect-ratio: 16 / 11;
-    border-radius: 28px 28px 0 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
     background: var(--mist);
     overflow: hidden;
 }
@@ -1158,12 +1264,7 @@ main:focus {
     }
 }
 
-/* Univers : grand numéro fin, petit titre teinté, illustration dessinée en bas d'écran. */
-.universe {
-    padding-block-end: 0;
-    overflow: hidden;
-}
-
+/* Numéro d'une section : grand et fin, petit titre teinté. */
 .num {
     margin-block-end: 8px;
     font-size: clamp(64px, 16vw, 128px);
@@ -1188,24 +1289,6 @@ main:focus {
 .tone-edition .eyebrow,
 .tone-edition .num {
     color: var(--ed-text);
-}
-
-/* Noorwan Connect (résumé de l'accueil, v6) : bleu du lien, illustration sans miroir comme sur sa page. */
-.tone-connect .eyebrow,
-.tone-connect .num {
-    color: var(--link);
-}
-
-[dir="rtl"] .tone-connect .illus {
-    transform: none;
-}
-
-.shape {
-    width: min(100% - 2 * var(--gutter), 760px);
-    margin: 48px auto 0;
-    aspect-ratio: 2 / 1;
-    border-radius: 24px 24px 0 0;
-    overflow: hidden;
 }
 
 /* Les cinq expertises du Consulting en cartes illustrées (planche « Nos expertises », variante 1) :
@@ -1278,12 +1361,8 @@ main:focus {
 
 /* ---------- Produits de Solutions : une bande pleine largeur par produit (20/12/2026) ---------- */
 
-/* Connect et Zayn l'un sous l'autre, même gabarit et même poids. Chaque bande occupe toute la largeur de
-   l'écran (demande de Marwan du 20/12/2026), le contenu reste dans .product-row-inner. Téléphone : capture d'écran au-dessus
-   du texte, centrés. Dès 900 px : deux colonnes, capture côté début puis côté fin en alternance ; la grille suit le sens de
-   la page, donc juste en arabe. */
-.product-rows {
-    width: 100%;
+/* Bandes du gabarit commun (.band) à la couleur de chaque site ; première capture côté début, puis en alternance. */
+.products-section .product-rows {
     padding-block-start: 40px;
 }
 
@@ -1293,20 +1372,9 @@ main:focus {
     --p: var(--ink);
     --p-on: var(--on-ink);
     --p-text: var(--ink);
-    padding-block: 56px;
     background: color-mix(in srgb, var(--p) 8%, var(--paper));
-    box-shadow: inset 0 6px 0 var(--p);
-    text-align: center;
+    border-block-start: 6px solid var(--p);
     scroll-margin-block-start: calc(var(--header-h) + 8px);
-}
-
-.product-row-inner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
-    align-items: center;
-    width: min(100% - 2 * var(--gutter), 1200px);
-    margin-inline: auto;
 }
 
 .product-row-connect {
@@ -1336,38 +1404,40 @@ main:focus {
     color: var(--p-on);
 }
 
-/* Capture d'écran dans un cadre de téléphone simple, dessiné en CSS (aucune image d'appareil ni marque) : bord sombre
-   arrondi, écran aux coins arrondis, ombre légère. Jamais en miroir en arabe : c'est une vraie capture. */
-.product-row-visual {
-    display: flex;
-    justify-content: center;
-}
-
+/* Capture d'écran dans un cadre de téléphone simple, dessiné en CSS (aucune image d'appareil ni marque) : bord sombre arrondi,
+   écran aux coins arrondis, sans ombre (charte commune). Jamais en miroir en arabe : c'est une vraie capture. .phone-cut :
+   capture recadrée en hauteur (app_screen), le téléphone sort par le bas de la bande. */
 .phone {
     width: 260px;
+    margin-inline: auto;
     padding: 10px;
     border-radius: 44px;
     background: #1D1D1F;
-    box-shadow: 0 0 0 1px var(--line-2), 0 24px 48px rgba(0, 0, 0, 0.18);
+    box-shadow: 0 0 0 1px var(--line-2);
 }
 
 .phone img {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 390 / 844;
     border-radius: 34px;
-    object-fit: cover;
-    object-position: top;
     background: var(--paper);
 }
 
-.product-row-body {
-    min-width: 0;
+.phone-cut {
+    margin-block-end: -64px;
+    padding-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
 }
 
-.product-name {
-    font-size: clamp(34px, 8vw, 56px);
+.phone-cut img {
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+}
+
+.product-row {
+    overflow: hidden;
 }
 
 /* Logo officiel de chaque solution (15/12/2026) : nom en minuscules, point à la couleur du site, dessiné comme le logo
@@ -1390,12 +1460,6 @@ main:focus {
     color: var(--site-zayn);
 }
 
-/* Bande sans capture déposée : le texte seul, centré, sur une colonne (aucune image inventée, aucune place vide). */
-.product-row-text .product-row-body {
-    max-width: 640px;
-    margin-inline: auto;
-}
-
 .product-text {
     max-width: 520px;
     margin: 16px auto 0;
@@ -1405,61 +1469,17 @@ main:focus {
     text-wrap: pretty;
 }
 
-.product-row .links {
-    margin-block-start: 20px;
-}
-
-/* Dès 900 px : deux colonnes, capture côté début puis côté fin une bande sur deux, texte aligné au début. */
 @media (min-width: 900px) {
-    .product-row {
-        padding-block: 96px;
-        text-align: start;
-    }
-
-    .product-row-inner {
-        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-        gap: 80px;
-    }
-
     .phone {
         width: 300px;
     }
 
-    /* Une bande sur deux : capture côté fin. */
-    .product-row:nth-child(even) .product-row-visual {
-        order: 1;
+    .phone-cut {
+        margin-block-end: -96px;
     }
 
-    .product-row:nth-child(even) .product-row-inner {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    }
-
-    /* Bande sans capture : une colonne, centrée (sélecteurs plus forts que les règles des bandes à deux colonnes). */
-    .product-row.product-row-text {
-        text-align: center;
-    }
-
-    .product-row.product-row-text .product-row-inner {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .product-row.product-row-text .product-text {
-        margin-inline: auto;
-    }
-
-    .product-row.product-row-text .links {
-        justify-content: center;
-    }
-
-    .product-row .product-text,
-    .product-row .product-detail,
-    .product-row .modules {
-        margin-inline: 0;
-    }
-
-    .product-row .modules,
-    .product-row .links {
-        justify-content: flex-start;
+    .band-inner:has(.phone-cut) .band-visual {
+        align-self: end;
     }
 }
 
@@ -1594,30 +1614,37 @@ main:focus {
     font-size: 15px;
 }
 
-/* ---------- De l'idée à l'action : trois étapes illustrées ---------- */
+/* ---------- De l'idée à l'action : trois étapes, leurs trois dessins de l'autre côté ---------- */
 
 .method-steps {
     display: grid;
-    gap: 40px;
-    max-width: 1080px;
-    margin: 56px auto 0;
+    gap: 24px;
+    margin-block-start: 32px;
     text-align: start;
 }
 
 .method-steps li {
     display: grid;
     grid-template-columns: auto 1fr;
-    column-gap: 12px;
-    align-content: start;
+    column-gap: 16px;
+}
+
+/* Le premier dessin sur toute la largeur, les deux autres dessous, côte à côte. */
+.method-visuals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
 }
 
 .step-visual {
-    grid-column: 1 / -1;
-    margin-block-end: 20px;
     aspect-ratio: 16 / 11;
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     background: var(--mist);
     overflow: hidden;
+}
+
+.step-visual:first-child {
+    grid-column: 1 / -1;
 }
 
 .method-num {
@@ -1682,7 +1709,7 @@ main:focus {
     width: min(100%, 520px);
     margin: 28px auto 0;
     aspect-ratio: 3 / 2;
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     overflow: hidden;
 }
 
@@ -1932,25 +1959,12 @@ main:focus {
         padding-block: 128px;
     }
 
-    .hero {
-        padding-block: 128px 0;
-    }
-
-    .universe {
-        padding-block-end: 0;
-    }
-
     .steps {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
     .steps strong {
         font-size: 18px;
-    }
-
-    .method-steps {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 32px;
     }
 
     .section {
@@ -2185,7 +2199,7 @@ main:focus {
     width: min(100%, 520px);
     margin: 40px auto 0;
     aspect-ratio: 16 / 11;
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     background: var(--mist);
     overflow: hidden;
 }
@@ -2268,8 +2282,8 @@ main:focus {
     display: inline-block;
     margin-block-end: 14px;
     padding: 4px 14px;
-    border: 1px dashed var(--line-2);
     border-radius: 999px;
+    background: var(--sol-tint);
     color: var(--sol-text);
     font-size: 14px;
     font-weight: 600;
@@ -2343,7 +2357,7 @@ main:focus {
     align-items: start;
     gap: 18px;
     padding: 24px;
-    border-radius: 20px;
+    border-radius: var(--radius-card);
     background: var(--mist);
 }
 
