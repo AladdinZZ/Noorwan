@@ -243,7 +243,7 @@ return [
         'already' => 'I already have an account',
         'personal_tag' => 'For individuals',
         'personal_h' => 'Sign in everywhere with the same account',
-        'personal_text' => 'Book an appointment, follow a request: on every website of the group, "Continue with Noorwan" lets you in without creating a new account.',
+        'personal_text' => 'Follow your child\'s lessons, follow a request: on every website of the group, "Continue with Noorwan" lets you in without creating a new account.',
         'personal_points' => [
             ['title' => 'One tap to sign in', 'text' => 'Already signed in on your phone? You enter another website of the group without typing a code again.'],
             ['title' => 'Your details in one place', 'text' => 'Your name, number and language are changed once, in your account, for every website.'],

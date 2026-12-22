@@ -243,7 +243,7 @@ return [
         'already' => 'J\'ai déjà un compte',
         'personal_tag' => 'Pour les particuliers',
         'personal_h' => 'Entrez partout avec le même compte',
-        'personal_text' => 'Prendre un rendez-vous, suivre une demande : sur chaque site du groupe, « Continuer avec Noorwan » vous fait entrer sans créer de nouveau compte.',
+        'personal_text' => 'Suivre les cours de votre enfant, suivre une demande : sur chaque site du groupe, « Continuer avec Noorwan » vous fait entrer sans créer de nouveau compte.',
         'personal_points' => [
             ['title' => 'Un geste pour entrer', 'text' => 'Déjà connecté sur votre téléphone ? Vous entrez dans un autre site du groupe sans ressaisir de code.'],
             ['title' => 'Vos informations à un seul endroit', 'text' => 'Votre nom, votre numéro et votre langue se changent une fois, dans votre compte, pour tous les sites.'],
