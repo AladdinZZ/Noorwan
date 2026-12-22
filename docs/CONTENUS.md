@@ -577,3 +577,11 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
   - univers Solutions (accueil) : « Des logiciels pour les tâches qui reviennent chaque jour. Sur téléphone d'abord, en trois langues. » (EN « Software for the tasks that come back every day. Phone first, in three languages. », AR « برمجيات للمهام التي تتكرر كل يوم. للهاتف أولًا، بثلاث لغات. ») : la liste des métiers est retirée ;
   - description de la page Solutions pour les moteurs : « Des logiciels pour les entreprises, conçus pour le téléphone d'abord et disponibles en trois langues. » (de même en anglais et en arabe).
 - Textes juridiques : aucun produit n'y est nommé, rien changé.
+
+## État du site au 22/12/2026 (accueil en une page, branche `feat/accueil-une-page`, à relire avant fusion)
+
+- Ordre de l'accueil : « Une vision claire. Des étapes concrètes. » · 01 Consulting · 02 Solutions · Connect · Zayn · De l'idée à l'action · Pourquoi Noorwan · Un projet en tête ? (avec le formulaire de la page Contact). Aucun texte nouveau : tous viennent de `lang/*.php`.
+- Connect n'a plus qu'une présentation sur l'accueil (sa bande) ; « Un seul compte pour tous les services Noorwan » reste sur `/connect`.
+- Visuels : dessins existants pour le haut de page, Consulting, Solutions et la méthode ; vraies captures pour Connect et Zayn ; photo de réunion pour le contact ; aucun pour « Pourquoi Noorwan ».
+- **À fournir par Marwan** : la mention de la version d'essai de Zayn (« Bêta »), en français, anglais et arabe ; aucun texte validé n'existe, rien n'est affiché.
+- L'accueil public reste la page d'attente (`COMING_SOON`).
