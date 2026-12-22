@@ -99,6 +99,8 @@ return [
     'soon' => [
         'title' => 'قريبًا | Noorwan',
         'word' => 'قريبًا',
+        'zayn' => 'معلّمك في جيبك',
+        'connect' => 'في كل مواقع Noorwan، بالحساب نفسه',
     ],
     // Bandeau de l'aperçu du site (PREVIEW_TOKEN) : à relire par un arabophone.
     // Liste des partenaires (/partenaires/) : à relire par un arabophone.

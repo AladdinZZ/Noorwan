@@ -2980,7 +2980,7 @@ main:focus {
 /* ---------- Page d'attente « Bientôt » (COMING_SOON, 01/12/2026) ----------
    Un seul écran, nu : le logo de la charte au centre, son point passe doucement par les couleurs des sites publics du
    groupe ; dessous, les trois mots « Bientôt » ensemble, séparés par un trait fin, sur une ligne quand la largeur le
-   permet, sinon un mot par ligne. Ni en-tête ni pied, sauf « Gérer les cookies » tout en bas quand Tag Manager est réglé.
+   permet, sinon un mot par ligne. En-tête réduit et pied du groupe depuis le 22/12/2026, avec Zayn et Connect sous les mots.
    Battement (demande de Marwan du 13/12/2026) : à chaque nouvelle couleur, le point bat deux fois comme un cœur et un
    anneau fin de la nouvelle couleur part de lui, s'élargit et s'efface. Décoratif, sans clic ni lecture.
    prefers-reduced-motion : le point garde la couleur du logo, sans battement ni anneau. */
@@ -3087,15 +3087,63 @@ main:focus {
     }
 }
 
-/* « Gérer les cookies » : petit lien tout en bas, sans texte légal. */
-.soon-foot {
-    padding: 0 var(--gutter) 20px;
-    text-align: center;
+/* Les deux produits publics sous les trois mots : logo du produit (point à sa couleur), phrase dessous ; l'un sous
+   l'autre au téléphone, côte à côte dès 640 px. */
+.soon-products {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 720px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
 }
 
-.soon-foot-link {
+.soon-product {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 12px 16px;
     color: var(--text);
-    font-size: 12px;
+    text-decoration: none;
+}
+
+.soon-product .product-logo {
+    font-size: clamp(30px, 8vw, 40px);
+}
+
+.soon-product-line {
+    font-size: 17px;
+    line-height: 1.45;
+    text-wrap: balance;
+}
+
+.soon-product:hover .soon-product-line {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+@media (min-width: 640px) {
+    .soon-products {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+}
+
+/* En-tête réduit : les trois outils en fin de ligne. */
+.page-soon .header-tools {
+    margin-inline-start: auto;
+}
+
+.footer-contact {
+    margin: 0 0 28px;
+}
+
+.footer-contact a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {
