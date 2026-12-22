@@ -282,7 +282,7 @@ for lang in fr en ar; do
             "$(grep -oE '<span class="product-logo product-logo-([a-z]+)" dir="ltr" aria-hidden="true">([a-z]+)<span class="product-logo-dot">\.</span></span><span class="visually-hidden">[A-Za-z]+</span>' <<< "$html" | sed -E 's/.*product-logo-([a-z]+)".*>([a-z]+)<span class="product-logo-dot.*/\1 \2/' | awk '$1 == $2 { print $1 }' | paste -sd '|' -)"
         zayn=$(sed -n '/id="product-zayn"/,/<\/article>/p' <<< "$html")
         expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, jamais une illustration (${page:-index}, $lang)" "1|1|1|0" \
-            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, du CM1 à la 3e, pour les élèves de Djibouti." "The online school, from CM1 to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c '<picture>' <<< "$zayn")"
+            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti." "The online school, from 4e année to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من السنة الرابعة (4e année) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c '<picture>' <<< "$zayn")"
         grep -q '\.product-logo-zayn \.product-logo-dot' public/assets/css/site.css && grep -q -- '--site-zayn: #C2412D;' public/assets/css/site.css \
             && pass "point de Zayn à sa couleur #C2412D (${page:-index}, $lang)" || fail "couleur du point de Zayn (${page:-index}, $lang)"
         # Carte de chaque produit à la couleur de son site (demande de Marwan du 20/12/2026) : classe product-row-<clé>, couleur
@@ -943,7 +943,7 @@ expect "« À FOURNIR » dans lang/ : texte alternatif de la photo d'en-tête re
 expect "« À FOURNIR » dans lang/ : rien d'autre" 3 "$(cat lang/*.php | grep -c 'À FOURNIR')"
 for lang in fr en ar; do
     expect "texte alternatif de la photo d'en-tête de Solutions écrit ($lang)" 1 \
-        "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : deux personnes assemblent des écrans d\\'application et des modules reliés entre eux." "Illustration: two people assemble app screens and connected modules." "رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.")'," "lang/$lang.php")"
+        "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : des cubes bleus et transparents assemblés autour d\\'un cube lumineux, reliés à trois pictogrammes." "Illustration: blue and transparent cubes assembled around a glowing cube, connected to three icons." "رسم توضيحي: مكعبات زرقاء وشفافة مجمّعة حول مكعب مضيء ومتصلة بثلاثة رموز.")'," "lang/$lang.php")"
 done
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")

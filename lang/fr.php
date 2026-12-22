@@ -147,7 +147,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Numérique', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Ressources humaines', 'name' => 'Inteek', 'text' => 'Du recrutement à la gestion des équipes, les RH simplifiées.', 'confidential' => false],
-            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne, du CM1 à la 3e, pour les élèves de Djibouti.', 'confidential' => false],
+            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Bientôt',
         'soon' => ['Immobilier', 'Shopping'],
@@ -296,7 +296,7 @@ return [
     // Page Solutions : TEXTES A VALIDER PAR MARWAN. Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
-        'hero_alt' => 'Illustration : deux personnes assemblent des écrans d\'application et des modules reliés entre eux.',
+        'hero_alt' => 'Illustration : des cubes bleus et transparents assemblés autour d\'un cube lumineux, reliés à trois pictogrammes.',
         // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026).
         'screen_alt' => [
             'connect' => 'Capture d\'écran de Connect sur un téléphone : sa page de présentation.',

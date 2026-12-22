@@ -155,7 +155,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'رقمي', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'الموارد البشرية', 'name' => 'Inteek', 'text' => 'من التوظيف إلى إدارة الفرق، موارد بشرية مبسطة.', 'confidential' => false],
-            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.', 'confidential' => false],
+            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية، من السنة الرابعة (4e année) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.', 'confidential' => false],
         ],
         'soon_label' => 'قريبًا',
         'soon' => ['العقارات', 'التسوق'],
@@ -310,7 +310,7 @@ return [
     // Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
-        'hero_alt' => 'رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.',
+        'hero_alt' => 'رسم توضيحي: مكعبات زرقاء وشفافة مجمّعة حول مكعب مضيء ومتصلة بثلاثة رموز.',
         // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026). À relire.
         'screen_alt' => [
             'connect' => "لقطة شاشة لتطبيق \u{2066}Connect\u{2069} على هاتف: صفحة التعريف به.",
