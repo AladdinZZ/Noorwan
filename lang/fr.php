@@ -11,7 +11,7 @@ return [
         'edition_title' => 'Édition | Noorwan',
         'edition_description' => 'Noorwan Édition accompagne les auteurs jusqu\'à la publication sur Amazon et publie ses collections {méta}Physique et Chemins de l\'Âme.',
         'solutions_title' => 'Solutions | Noorwan',
-        'solutions_description' => 'Des logiciels pour les entreprises, conçus pour le téléphone d\'abord et disponibles en trois langues, dont Inteek pour les ressources humaines.',
+        'solutions_description' => 'Des logiciels pour les entreprises, conçus pour le téléphone d\'abord et disponibles en trois langues.',
         'contact_title' => 'Contact | Noorwan',
         'contact_description' => 'Conseil, démonstration d\'une solution ou publication d\'un livre : écrivez à Noorwan.',
         'mentions_title' => 'Mentions légales | Noorwan',
@@ -110,7 +110,7 @@ return [
         'motto' => 'Une vision claire. Des étapes concrètes.',
         'univers' => [
             'consulting' => ['title' => 'Consulting', 'text' => 'Clarifier votre positionnement, choisir vos priorités et mener vos projets numériques jusqu\'au résultat : stratégie, marketing digital, eCommerce, formation.'],
-            'solutions' => ['title' => 'Solutions', 'text' => 'Des logiciels pour les tâches qui reviennent chaque jour : réservation, ressources humaines, intelligence artificielle. Sur téléphone d\'abord, en trois langues.'],
+            'solutions' => ['title' => 'Solutions', 'text' => 'Des logiciels pour les tâches qui reviennent chaque jour. Sur téléphone d\'abord, en trois langues.'],
             'edition' => ['title' => 'Édition', 'text' => 'De la relecture du manuscrit à la mise en ligne sur Amazon, nous accompagnons les auteurs. Et nous publions nos propres collections.'],
         ],
         // A VALIDER PAR MARWAN : phrase d'auteur (d'après les présentations d'Harmonie et de Lumière) et « Pourquoi Noorwan » (v3 ; v7 : plus de « trois métiers » ni « trois univers » ; v8 : point 2 « Nos savoir-faire », phrases qui nommaient conseil, logiciel et édition retirées).
@@ -123,9 +123,6 @@ return [
             ['title' => 'Nos savoir-faire', 'text' => 'Ce que nous apprenons dans un domaine sert les autres.'],
             ['title' => 'Des outils pensés pour l\'Afrique', 'text' => 'Nos solutions sont conçues pour le téléphone d\'abord, en français, en anglais et en arabe.'],
         ],
-        // Arbre des applications (27/11/2026) : textes à fournir par Marwan, rien dans docs/CONTENUS.md.
-        'tree_h' => '[À FOURNIR : titre de la section arbre]',
-        'tree_text' => '[À FOURNIR : phrase de la section arbre]',
         'app_h' => 'De l\'idée à l\'action',
         'steps' => [
             ['title' => 'Partir du terrain', 'text' => 'Nous regardons d\'abord comment vous travaillez aujourd\'hui et ce qui vous fait perdre du temps. Le besoin réel passe avant l\'idée.'],

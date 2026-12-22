@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // Page d'attente « Bientôt » à la place de l'accueil (COMING_SOON, demande de Marwan du 01/12/2026), rendue par
 // public/index.php. Au centre, le logo de la charte « noorwan. » ; son point passe doucement par les couleurs des sites
-// publics du groupe (Noorwan, Connect, Reserva, Inteek ; jamais le site de paiement ni rien de l'IA du groupe), en CSS seulement.
+// publics du groupe (Noorwan, Connect, Zayn : les seuls montrés, VISIBLE_PRODUCTS), en CSS seulement.
 // Dessous, les trois mots « Bientôt » du site ensemble (langue de la page d'abord), sur une ligne quand la largeur le
 // permet, sinon un par ligne ; séparés par un trait fin (élément décoratif, quel que soit le sens du mot). Avec prefers-reduced-motion, le point garde la couleur du logo.
 // Page nue (demande de Marwan du 01/12/2026) : ni en-tête, ni lanceur, ni mention légale ; seulement « Gérer les

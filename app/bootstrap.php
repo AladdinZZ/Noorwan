@@ -262,15 +262,25 @@ function coming_soon_words(): array
     return $words;
 }
 
+// Produits montrés sur le site (décision de Marwan du 22/12/2026 : « il n'y a que Zayn qui doit être présenté et Connect et
+// rien d'autre, tout le reste est confidentiel pour l'instant »). Seule liste lue par la page Solutions et par le lanceur
+// des sites : une clé absente n'est rendue nulle part, dans aucune langue. Pour rouvrir un produit : l'ajouter ici, remettre
+// son icône dans public/images/sites/ (charte commune) et ses couleurs dans site.css (historique git), puis les tests.
+const VISIBLE_PRODUCTS = ['connect', 'zayn'];
+
+function product_visible(string $key): bool
+{
+    return in_array($key, VISIBLE_PRODUCTS, true);
+}
+
 /**
- * Lanceur des sites (bouton « grille » de l'en-tête, M-121, M-124) : liste publique des sites du groupe, toujours
- * complète, dans l'ordre noorwan.com, Connect, Reserva, Inteek et le site de paiement (M-123). noorwan.com n'a pas de
- * session Connect : c'est toujours cette liste. Le site courant (Noorwan) y reste, marqué, et mène à son accueil ; les
- * autres adresses viennent de .env (LAUNCHER_*_URL, puis les anciennes ECOSYSTEM_*_URL en repli), sinon des adresses
- * par défaut ; une adresse non https prend l'adresse par défaut, aucun site n'est jamais masqué (l'adresse du Compte
- * n'est jamais déduite de COMPTE_URL, v5 bis). Icône : copie sans modification de la charte commune, servie par le site
- * (public/images/sites/<clé>.svg, jamais sous /icons/, réservé par Apache) ; pastille couleur et lettre si elle ne se
- * charge pas. Jamais d'autre projet confidentiel.
+ * Lanceur des sites (bouton « grille » de l'en-tête, M-121) : noorwan.com, puis les seuls sites de VISIBLE_PRODUCTS
+ * (22/12/2026 : Connect et Zayn ; remplace, pour ce site, la grille complète de M-124 et M-161). Le site courant (Noorwan)
+ * y reste, marqué, et mène à son accueil ; les autres adresses viennent de .env (LAUNCHER_*_URL, puis les anciennes
+ * ECOSYSTEM_*_URL en repli), sinon des adresses par défaut ; une adresse non https prend l'adresse par défaut (l'adresse
+ * du Compte n'est jamais déduite de COMPTE_URL, v5 bis). Icône : copie sans modification de la charte commune, servie par
+ * le site (public/images/sites/<clé>.svg, jamais sous /icons/, réservé par Apache) ; pastille couleur et lettre si elle ne
+ * se charge pas.
  *
  * @return list<array{key: string, label: string, url: string, color: string, letter: string, icon: string, current: bool}>
  */
@@ -296,54 +306,28 @@ function launcher_sites(): array
         'current' => $current,
     ];
 
-    return [
+    $sites = [
         $site('noorwan', url('index'), '#0071E3', 'n', true),
         $site('connect', $external('CONNECT', 'https://compte.noorwan.com/home'), '#248A3D', 'c'),
         $site('reserva', $external('RESERVA', 'https://dev.reserva.noorwan.com'), '#0F6F66', 'r'),
         $site('inteek', $external('INTEEK', 'https://dev.inteek.noorwan.com'), '#A85A00', 'i'),
-        $site('onepay', $external('ONEPAY', 'https://dev.onepay.noorwan.com'), '#5B34C7', 'o'), // launcher seulement (M-123)
-        $site('zayn', $external('ZAYN', 'https://zayn.noorwan.com'), '#C2412D', 'z'), // M-161 (12/12/2026) : dernière tuile, pour tous
+        $site('onepay', $external('ONEPAY', 'https://dev.onepay.noorwan.com'), '#5B34C7', 'o'),
+        $site('zayn', $external('ZAYN', 'https://zayn.noorwan.com'), '#C2412D', 'z'),
     ];
+
+    return array_values(array_filter($sites, static fn (array $item): bool => $item['current'] || product_visible($item['key'])));
 }
 
 // Sections masquées pour l'instant (demande de Marwan du 15/12/2026) : le code, les textes et les pages restent dans le
 // dépôt, rien n'est rendu ni lié. « edition » : la section « Accompagnement et édition » de la page Consulting n'est pas
-// rendue, l'Édition quitte le volet du menu, le pied de page, l'arbre des applications et le plan du site (décision de
+// rendue, l'Édition quitte le volet du menu, le pied de page et le plan du site (décision de
 // Marwan du 15/12/2026) ; la page Édition reste joignable par son adresse. Retirer une clé de cette liste suffit à tout
-// remettre.
-const HIDDEN_SECTIONS = ['edition'];
+// remettre. « soon » : la ligne « Bientôt » des produits à venir (page Solutions, 22/12/2026).
+const HIDDEN_SECTIONS = ['edition', 'soon'];
 
 function section_hidden(string $key): bool
 {
     return in_array($key, HIDDEN_SECTIONS, true);
-}
-
-// Arbre des applications de l'accueil (27/11/2026) : applications publiques du groupe, toutes rattachées à l'univers
-// Solutions, dans cet ordre. Liste fermée : jamais le site de paiement (M-123, lanceur seulement), jamais l'IA du groupe
-// ni son moteur. Adresses et icônes reprises du lanceur. Zayn (15/12/2026) n'y entre pas : le dessin n'a que trois fruits
-// et la section reste non rendue tant que son titre et sa phrase manquent ; à redessiner le jour où elle s'affiche.
-const TREE_APPS = ['reserva', 'inteek', 'connect'];
-
-/**
- * Applications de l'arbre, avec l'adresse du lanceur suivie de la langue (?lang=) et de l'origine (?via=launcher),
- * comme les tuiles de la grille.
- *
- * @return list<array{key: string, label: string, url: string, color: string, letter: string, icon: string, current: bool}>
- */
-function tree_apps(): array
-{
-    $sites = [];
-    foreach (launcher_sites() as $site) {
-        $sites[$site['key']] = $site;
-    }
-    $apps = [];
-    foreach (TREE_APPS as $key) {
-        $site = $sites[$key];
-        $site['url'] = with_origin(with_lang($site['url']), 'launcher');
-        $apps[] = $site;
-    }
-
-    return $apps;
 }
 
 /**

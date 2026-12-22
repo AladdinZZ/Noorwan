@@ -34,7 +34,7 @@ TEST_EMAIL="test-run@example.invalid"
 failures=0
 pass() { printf '  ok   %s\n' "$1"; }
 fail() { printf '  ECHEC %s\n' "$1"; failures=$((failures + 1)); }
-# Page sans le volet du lanceur : OnePay (M-123) ne paraît que dans la grille des sites, nulle part ailleurs.
+# Page sans le volet du lanceur des sites.
 without_launcher() { sed '/<div id="launcher-panel"/,/^<\/div>/d'; }
 expect() { # expect LIBELLÉ ATTENDU OBTENU
     if [[ "$2" == "$3" ]]; then pass "$1 ($3)"; else fail "$1 : attendu $2, obtenu $3"; fi
@@ -197,10 +197,8 @@ for lang in fr en ar; do
     grep -q "<h2 id=\"solutions-title\" class=\"h2\">$(by_lang "$lang" "Des logiciels pour tous" "Software for everyone" "برمجيات للجميع")</h2>" <<< "$home" \
         && pass "accueil : titre « Des logiciels pour tous » ($lang)" || fail "accueil : titre de la section Solutions ($lang)"
     grep -q 'id="contact" class="screen screen-mist cta"' <<< "$home" && pass "bandeau contact en bas de l'accueil ($lang)" || fail "bandeau contact ($lang)"
-    # Titre et phrase de l'arbre des applications encore à fournir (01/12/2026) : la section n'est pas rendue, aucun
-    # texte à fournir en ligne.
-    expect "accueil : arbre absent tant que ses textes manquent, aucun texte à fournir ($lang)" "0|0|0" \
-        "$(grep -c '<section id="arbre"' <<< "$home")|$(grep -c '<mark class="todo">' <<< "$home")|$(grep -c 'FOURNIR' <<< "$home")"
+    expect "accueil : plus d'arbre des applications, aucun texte à fournir ($lang)" "0|0|0" \
+        "$(grep -c 'id="arbre"\|class="tree' <<< "$home")|$(grep -c '<mark class="todo">' <<< "$home")|$(grep -c 'FOURNIR' <<< "$home")"
     why=$(sed -n '/aria-labelledby="why-title"/,/<\/section>/p' <<< "$home")
     expect "Pourquoi Noorwan : texte et trois points forts, sans chiffre ($lang)" "1|3|0" \
         "$(grep -c '<p class="lead">' <<< "$why")|$(sed -n '/<ul class="why-points">/,/<\/ul>/p' <<< "$why" | grep -c '<li>')|$(sed -n '/<ul class="why-points">/,/<\/ul>/p' <<< "$why" | grep -cE '[0-9]')"
@@ -210,7 +208,7 @@ grep -q "data-hash-redirect" public/assets/js/site.js && pass "site.js suit data
 echo "2 septies. Page Consulting (/consulting)"
 grep -q '/consulting?lang=fr</loc>' <<< "$sitemap" && pass "page Consulting dans le plan du site" || fail "page Consulting absente du plan du site"
 grep -q 'edition' <<< "$sitemap" && fail "page Édition dans le plan du site alors que la section est masquée" || pass "page Édition hors du plan du site tant que la section est masquée"
-grep -q "^const HIDDEN_SECTIONS = \['edition'\];" app/bootstrap.php && pass "réglage : section Édition masquée (HIDDEN_SECTIONS)" || fail "réglage HIDDEN_SECTIONS absent"
+grep -q "^const HIDDEN_SECTIONS = \['edition', 'soon'\];" app/bootstrap.php && pass "réglage : section Édition masquée (HIDDEN_SECTIONS)" || fail "réglage HIDDEN_SECTIONS absent"
 expect "page Édition joignable par son adresse" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/edition.php?lang=fr")"
 grep -q '^    RewriteRule ^consulting$ consulting.php \[L\]$' public/.htaccess && pass ".htaccess : /consulting réécrite vers consulting.php" || fail ".htaccess : réécriture de /consulting absente"
 for lang in fr en ar; do
@@ -257,7 +255,7 @@ for lang in fr en ar; do
 done
 expect "couverture_belles_manieres.webp servie" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/images/covers/couverture_belles_manieres.webp")"
 
-echo "2 nonies. Solutions : un produit par ligne (Connect, Reserva, Inteek, Zayn), Inteek une seule fois"
+echo "2 nonies. Solutions : un produit par ligne, seulement ceux de VISIBLE_PRODUCTS (Connect, Zayn)"
 grep -q '/solutions.php?lang=fr</loc>' <<< "$sitemap" && pass "page Solutions dans le plan du site" || fail "page Solutions absente du plan du site"
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")
@@ -265,11 +263,11 @@ for lang in fr en ar; do
     grep -q "href=\"solutions.php?lang=$lang\">$(by_lang "$lang" "Solutions" "Solutions" "الحلول")<" <<< "$nav" && pass "menu : Solutions mène à solutions.php ($lang)" || fail "menu : lien Solutions ($lang)"
     for page in solutions.php; do
         html=$(curl -s "$BASE_URL/$page?lang=$lang")
-        # Ordre du 15/12/2026 (demande de Marwan) : Connect, Reserva, Inteek, Zayn ; Noor ne paraît plus, Reserva seule confidentielle.
-        expect "lignes Connect, Reserva, Inteek et Zayn, une confidentielle, ni Noor ni OnePay (${page:-index}, $lang)" "connect|reserva|inteek|zayn|1|0" \
-            "$(grep -oE '<article id="product-[a-z]+" class="product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")|$(sed -n '/<main/,/<\/main>/p' <<< "$html" | grep -ciE '(^|[^a-z])noor([^a-z]|$)|onepay')"
+        # Décision de Marwan du 22/12/2026 : Connect et Zayn seulement, plus aucune pastille « Confidentiel ».
+        expect "lignes Connect et Zayn seulement, aucune confidentielle (${page:-index}, $lang)" "connect|zayn|0" \
+            "$(grep -oE '<article id="product-[a-z]+" class="product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")"
         # Logo officiel de chaque solution : nom en minuscules, point à la couleur du site, nom lisible par les lecteurs d'écran.
-        expect "logos officiels connect., reserva., inteek., zayn. (${page:-index}, $lang)" "connect|reserva|inteek|zayn" \
+        expect "logos officiels connect. et zayn. (${page:-index}, $lang)" "connect|zayn" \
             "$(grep -oE '<span class="product-logo product-logo-([a-z]+)" dir="ltr" aria-hidden="true">([a-z]+)<span class="product-logo-dot">\.</span></span><span class="visually-hidden">[A-Za-z]+</span>' <<< "$html" | sed -E 's/.*product-logo-([a-z]+)".*>([a-z]+)<span class="product-logo-dot.*/\1 \2/' | awk '$1 == $2 { print $1 }' | paste -sd '|' -)"
         zayn=$(sed -n '/id="product-zayn"/,/<\/article>/p' <<< "$html")
         expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, jamais une illustration (${page:-index}, $lang)" "1|1|1|0" \
@@ -278,10 +276,8 @@ for lang in fr en ar; do
             && pass "point de Zayn à sa couleur #C2412D (${page:-index}, $lang)" || fail "couleur du point de Zayn (${page:-index}, $lang)"
         # Carte de chaque produit à la couleur de son site (demande de Marwan du 20/12/2026) : classe product-row-<clé>, couleur
         # de la charte en clair et en sombre (--card-<clé>) ; le bleu de Connect est le même dans ses deux thèmes (trois fois).
-        expect "cartes à la couleur de leur site : Connect, Reserva, Inteek, Zayn (${page:-index}, $lang)" "connect|reserva|inteek|zayn|3|2|1|2|1|2|1|2" \
-            "$(grep -oE '<article id="product-[a-z]+" class="product-row product-row-[a-z]+' <<< "$html" | sed -E 's/.*product-row-([a-z]+)$/\1/' | paste -sd '|' -)|$(grep -c -- '--card-connect: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--card-connect-text: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--card-reserva: #0F6F66;' public/assets/css/site.css)|$(grep -c -- '--card-reserva: #4FC2B2;' public/assets/css/site.css)|$(grep -c -- '--card-inteek: #A85A00;' public/assets/css/site.css)|$(grep -c -- '--card-inteek: #F2A65A;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #FF8A70;' public/assets/css/site.css)"
-        sed -n '/id="product-reserva"/,/<\/article>/p' <<< "$html" | grep -q 'badge-confidential' \
-            && pass "Reserva marqué « Confidentiel » (${page:-index}, $lang)" || fail "Reserva sans mention Confidentiel (${page:-index}, $lang)"
+        expect "cartes à la couleur de leur site : Connect, Zayn (${page:-index}, $lang)" "connect|zayn|3|2|1|2" \
+            "$(grep -oE '<article id="product-[a-z]+" class="product-row product-row-[a-z]+' <<< "$html" | sed -E 's/.*product-row-([a-z]+)$/\1/' | paste -sd '|' -)|$(grep -c -- '--card-connect: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--card-connect-text: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #FF8A70;' public/assets/css/site.css)"
         # Noorwan Connect, produit de Solutions (20/11/2026) : même gabarit de ligne, nom en lettres latines, introduction de /connect,
         # catégorie « Numérique » (décision de Marwan, 20/11/2026), « En savoir plus » vers sa page, illustration du haut de sa page.
         card=$(sed -n '/id="product-connect"/,/<\/article>/p' <<< "$html")
@@ -289,7 +285,7 @@ for lang in fr en ar; do
         expect "carte Noorwan Connect : nom, introduction, catégorie, lien, pas confidentielle (${page:-index}, $lang)" "1|1|1|1|0" \
             "$(grep -c '<h2 id="product-connect-name" class="h2 product-name"><span class="product-logo product-logo-connect" dir="ltr" aria-hidden="true">connect<span class="product-logo-dot">.</span></span><span class="visually-hidden">Connect</span></h2>' <<< "$card")|$(grep -cF "<p class=\"product-text\">$lead" <<< "$card")|$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Numérique" "Digital" "رقمي")</p>" <<< "$card")|$(grep -c "<a class=\"more\" href=\"connect?lang=$lang\">$(by_lang "$lang" "En savoir plus" "Learn more" "اعرف المزيد")</a>" <<< "$card")|$(grep -c 'badge-confidential' <<< "$card")"
         expect "carte Noorwan Connect : aucune illustration (${page:-index}, $lang)" 0 "$(grep -c '<picture>\|\.svg' <<< "$card")"
-        expect "Immobilier et Shopping « bientôt » (${page:-index}, $lang)" 2 "$(sed -n '/<div class="soon-row">/,/<\/ul>/p' <<< "$html" | grep -c '<li>')"
+        expect "ligne « Bientôt » des produits à venir masquée (${page:-index}, $lang)" 0 "$(grep -c 'soon-row\|soon-label' <<< "$html")"
     done
 
     page=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
@@ -299,21 +295,11 @@ for lang in fr en ar; do
     # Phrase d'introduction retirée (15/12/2026) : plus de paragraphe d'accroche dans l'en-tête.
     expect "page Solutions : plus de phrase d'introduction ($lang)" "0|0" \
         "$(sed -n '/<section class="page-hero/,/<\/section>/p' <<< "$page" | grep -c '<p class="lead">')|$(grep -cE "$(by_lang "$lang" "téléphone d&apos;abord, en français" "phone first, in French" "للهاتف أولًا، بالفرنسية")" <<< "$page")"
-    expect "page Solutions : 3 principes, 5 modules d'Inteek ($lang)" "3|5" \
-        "$(sed -n '/<ol class="principles">/,/<\/ol>/p' <<< "$page" | grep -c '<li>')|$(sed -n '/<ul class="modules">/,/<\/ul>/p' <<< "$page" | grep -c '<li>')"
-    expect "page Solutions : Inteek une seule fois, dans sa ligne ($lang)" "1|1|1" \
-        "$(grep -c '<h2 id="product-inteek-name" class="h2 product-name"><span class="product-logo product-logo-inteek" dir="ltr" aria-hidden="true">inteek<span class="product-logo-dot">.</span></span><span class="visually-hidden">Inteek</span></h2>' <<< "$page")|$(grep -c 'id="product-inteek"' <<< "$page")|$(sed -n '/<main/,/<\/main>/p' <<< "$page" | grep -o '>Inteek<' | wc -l | tr -d ' ')"
-    # Inteek garde son contenu détaillé dans sa ligne : catégorie, introduction, texte, modules ; pas de page à lui, mais un
-    # bouton « Demander une présentation » vers le formulaire, univers Solutions présélectionné (15/12/2026).
-    row=$(sed -n '/id="product-inteek"/,/<\/article>/p' <<< "$page")
-    grep -q "<a class=\"btn btn-dark\" href=\"contact.php?lang=$lang&amp;universe=solutions\">$(by_lang "$lang" "Demander une présentation" "Request a presentation" "اطلب عرضًا تقديميًا") <span" <<< "$row" \
-        && pass "ligne Inteek : bouton « Demander une présentation » vers le formulaire ($lang)" || fail "ligne Inteek : bouton de présentation ($lang)"
-    expect "ligne Inteek : catégorie, introduction, texte, modules, sans lien « › » ($lang)" "1|1|1|5|0" \
-        "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Ressources humaines" "Human resources" "الموارد البشرية")</p>" <<< "$row")|$(grep -c '<p class="product-text">' <<< "$row")|$(grep -c '<p class="inteek-text">' <<< "$row")|$(sed -n '/<ul class="modules">/,/<\/ul>/p' <<< "$row" | grep -c '<li>')|$(grep -c 'class="more"' <<< "$row")"
-    grep -q '<p class="eyebrow eyebrow-sol product-cat">eBusiness</p>' <<< "$(sed -n '/id="product-reserva"/,/<\/article>/p' <<< "$page")" && pass "Reserva : catégorie « eBusiness » ($lang)" || fail "Reserva : catégorie ($lang)"
+    expect "page Solutions : 3 principes, aucun module d'un produit masqué ($lang)" "3|0" \
+        "$(sed -n '/<ol class="principles">/,/<\/ol>/p' <<< "$page" | grep -c '<li>')|$(grep -c 'class="modules"\|class="product-detail"' <<< "$page")"
     expect "page Solutions : plus de grille de cartes ($lang)" 0 "$(grep -cE 'class="(products|product|glyph)[ "]' <<< "$page")"
-    if grep -qE 'Réservation<|>Booking<|>الحجز<' <<< "$page"; then fail "ancienne catégorie de Reserva ($lang)"; else pass "plus de catégorie « Réservation » ($lang)"; fi
-    expect "page Solutions : « Demander une présentation » vers le formulaire, univers Solutions ($lang)" 5 \
+    if grep -qE 'Réservation<|>Booking<|>الحجز<' <<< "$page"; then fail "ancienne catégorie d'un produit masqué ($lang)"; else pass "plus de catégorie « Réservation » ($lang)"; fi
+    expect "page Solutions : « Demander une présentation » vers le formulaire, univers Solutions ($lang)" 3 \
         "$(grep -c "href=\"contact.php?lang=$lang&amp;universe=solutions\">$(by_lang "$lang" "Demander une présentation" "Request a presentation" "اطلب عرضًا تقديميًا")" <<< "$page")"
     # Ni prix ni chiffres de clients : aucun montant ni symbole monétaire sur la page.
     if sed -n '/<main/,/<\/main>/p' <<< "$page" | grep -qiE '[0-9] ?(€|\$|FDJ|USD|EUR)|€|prix|price|clients'; then fail "page Solutions : prix ou clients cités ($lang)"; else pass "page Solutions : ni prix ni clients ($lang)"; fi
@@ -334,7 +320,7 @@ echo "2 undecies. Aucun lien vers le Compte Noorwan hors de /connect (v5 bis)"
 # Lanceur hors de compte.noorwan.com : les pages rendues ne dépendent pas des réglages du .env local et les liens
 # vers le Compte comptés ici sont ceux de l'en-tête et des volets, pas la tuile Connect du lanceur.
 render() {
-    LAUNCHER_CONNECT_URL=https://connect.example.invalid/home LAUNCHER_RESERVA_URL= LAUNCHER_INTEEK_URL= LAUNCHER_ONEPAY_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_RESERVA_URL= ECOSYSTEM_INTEEK_URL= "$PHP" -r '[, $page, $lang, $enabled, $url, $gtm, $consent] = $argv + [4 => "", 5 => "", 6 => ""];
+    LAUNCHER_CONNECT_URL=https://connect.example.invalid/home LAUNCHER_ZAYN_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_ZAYN_URL= "$PHP" -r '[, $page, $lang, $enabled, $url, $gtm, $consent] = $argv + [4 => "", 5 => "", 6 => ""];
         define("COMPTE_LINK_ENABLED", $enabled === "true");
         if ($url === "-") { define("COMPTE_URL", ""); } elseif ($url !== "") { define("COMPTE_URL", $url); }
         define("GTM_ID", $gtm);
@@ -514,54 +500,51 @@ expect "sans cookie : aucun cookie posé" 0 "$(curl -s -D - -o /dev/null "$FULL_
 
 echo "2 quindecies. Lanceur des sites (M-121)"
 # launch [VARIABLE=valeur ...] : accueil en français rendu hors serveur, lanceur et anciennes adresses vides (adresses par défaut).
-launch() { env LAUNCHER_CONNECT_URL= LAUNCHER_RESERVA_URL= LAUNCHER_INTEEK_URL= LAUNCHER_ONEPAY_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_RESERVA_URL= ECOSYSTEM_INTEEK_URL= "$@" "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1; }
+launch() { env LAUNCHER_CONNECT_URL= LAUNCHER_ZAYN_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_ZAYN_URL= "$@" "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1; }
 launcher_panel() { sed -n '/<div id="launcher-panel"/,/^<\/div>/p'; }
 launcher_sites() { grep -oE 'data-launcher-site="[a-z]+"' | sed -E 's/.*="([a-z]+)"/\1/' | paste -sd '|' -; }
 html=$(launch)
-expect "aucune adresse dans .env : tous les sites (OnePay après Inteek, Zayn après OnePay) aux adresses par défaut, Noorwan marqué, avec « Mon compte Connect »" "noorwan|connect|reserva|inteek|onepay|zayn|1|1|1|1" \
-    "$(launcher_panel <<< "$html" | launcher_sites)|$(grep -c '<a class="launcher-tile" href="./?lang=fr" data-launcher-site="noorwan" aria-current="page">' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'aria-current')|$(grep -c 'launcher-account' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'href="https://dev.reserva.noorwan.com?via=launcher" data-launcher-site')"
-html=$(launch LAUNCHER_CONNECT_URL=https://compte.example.invalid/home LAUNCHER_RESERVA_URL=https://reserva.example.invalid LAUNCHER_INTEEK_URL=https://inteek.example.invalid)
+expect "aucune adresse dans .env : Noorwan, Connect, Zayn (22/12/2026) aux adresses par défaut, Noorwan marqué, avec « Mon compte Connect »" "noorwan|connect|zayn|1|1|1|1" \
+    "$(launcher_panel <<< "$html" | launcher_sites)|$(grep -c '<a class="launcher-tile" href="./?lang=fr" data-launcher-site="noorwan" aria-current="page">' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'aria-current')|$(grep -c 'launcher-account' <<< "$html")|$(launcher_panel <<< "$html" | grep -c 'href="https://compte.noorwan.com/home?via=launcher" data-launcher-site')"
+html=$(launch LAUNCHER_CONNECT_URL=https://compte.example.invalid/home)
 panel=$(launcher_panel <<< "$html")
-expect "liste publique dans l'ordre : Noorwan, Connect, Reserva, Inteek, OnePay (M-123), Zayn (M-161)" "noorwan|connect|reserva|inteek|onepay|zayn" "$(launcher_sites <<< "$panel")"
-expect "adresses de .env, noms, pastilles (couleur et lettre)" "https://compte.example.invalid/home?via=launcher|https://reserva.example.invalid?via=launcher|https://inteek.example.invalid?via=launcher|https://dev.onepay.noorwan.com?via=launcher|https://zayn.noorwan.com?via=launcher|6|6" \
-    "$(grep -oE 'href="https://[^"]+" data-launcher-site' <<< "$panel" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)|$(grep -cE '<bdi>(Noorwan|Connect|Reserva|Inteek|OnePay|Zayn)</bdi>' <<< "$panel")|$(grep -cE '<circle cx="24" cy="24" r="23" fill="#(0071E3|248A3D|0F6F66|A85A00|5B34C7|C2412D)"/><text [^>]*>(n|c|r|i|o|z)</text>' <<< "$panel")"
+expect "adresses de .env, noms, pastilles (couleur et lettre)" "https://compte.example.invalid/home?via=launcher|https://zayn.noorwan.com?via=launcher|3|3" \
+    "$(grep -oE 'href="https://[^"]+" data-launcher-site' <<< "$panel" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)|$(grep -cE '<bdi>(Noorwan|Connect|Zayn)</bdi>' <<< "$panel")|$(grep -cE '<circle cx="24" cy="24" r="23" fill="#(0071E3|248A3D|C2412D)"/><text [^>]*>(n|c|z)</text>' <<< "$panel")"
+# Un site masqué ne revient jamais par un réglage de .env : seule VISIBLE_PRODUCTS décide.
+expect "adresse d'un site masqué dans .env : ignorée" "noorwan|connect|zayn|0" \
+    "$(launch LAUNCHER_RESERVA_URL=https://masque.example.invalid LAUNCHER_INTEEK_URL=https://masque.example.invalid LAUNCHER_ONEPAY_URL=https://masque.example.invalid | launcher_panel | launcher_sites)|$(launch LAUNCHER_RESERVA_URL=https://masque.example.invalid LAUNCHER_INTEEK_URL=https://masque.example.invalid LAUNCHER_ONEPAY_URL=https://masque.example.invalid | grep -c 'masque.example')"
 expect "« Mon compte Connect » en bas, vers l'accueil du compte" 1 \
     "$(grep -c '<a class="launcher-account" href="https://compte.example.invalid/home" rel="noopener">Mon compte Connect</a>' <<< "$panel")"
 expect "volet du lanceur : fin de ligne, voile, titre, croix" "1|1|1|1" \
     "$(grep -c '<div id="launcher-panel" class="panel-layer panel-end panel-launcher" data-panel>' <<< "$html")|$(grep -c '<a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>' <<< "$panel")|$(grep -c '<h2 id="launcher-panel-title" class="panel-title">Sites Noorwan</h2>' <<< "$panel")|$(grep -c 'class="panel-close" href="#" data-panel-close' <<< "$panel")"
 expect "anciennes adresses ECOSYSTEM_*_URL lues en repli" 1 \
-    "$(launch ECOSYSTEM_RESERVA_URL=https://reserva.example.invalid | launcher_panel | grep -c 'https://reserva.example.invalid')"
+    "$(launch ECOSYSTEM_ZAYN_URL=https://zayn.example.invalid | launcher_panel | grep -c 'https://zayn.example.invalid')"
 expect "LAUNCHER_*_URL l'emporte sur l'ancienne adresse" 1 \
-    "$(launch LAUNCHER_RESERVA_URL=https://neuf.example.invalid ECOSYSTEM_RESERVA_URL=https://ancien.example.invalid | launcher_panel | grep -c 'https://neuf.example.invalid')"
-panel=$(launch 'LAUNCHER_RESERVA_URL=javascript:alert(1)' LAUNCHER_INTEEK_URL=http://inteek.example.invalid | launcher_panel)
-expect "adresse non https : adresse par défaut, aucun site masqué (M-124)" "noorwan|connect|reserva|inteek|onepay|zayn|1|1|0" \
-    "$(launcher_sites <<< "$panel")|$(grep -c 'href="https://dev.reserva.noorwan.com?via=launcher" data-launcher-site' <<< "$panel")|$(grep -c 'href="https://dev.inteek.noorwan.com?via=launcher" data-launcher-site' <<< "$panel")|$(grep -cE 'javascript:|http://inteek' <<< "$panel")"
+    "$(launch LAUNCHER_ZAYN_URL=https://neuf.example.invalid ECOSYSTEM_ZAYN_URL=https://ancien.example.invalid | launcher_panel | grep -c 'https://neuf.example.invalid')"
+panel=$(launch 'LAUNCHER_CONNECT_URL=javascript:alert(1)' LAUNCHER_ZAYN_URL=http://zayn.example.invalid | launcher_panel)
+expect "adresse non https : adresse par défaut" "noorwan|connect|zayn|1|1|0" \
+    "$(launcher_sites <<< "$panel")|$(grep -c 'href="https://compte.noorwan.com/home?via=launcher" data-launcher-site' <<< "$panel")|$(grep -c 'href="https://zayn.noorwan.com?via=launcher" data-launcher-site' <<< "$panel")|$(grep -cE 'javascript:|http://zayn' <<< "$panel")"
 expect "Compte en service : l'adresse du lanceur n'est jamais déduite de COMPTE_URL" 0 \
     "$(launch COMPTE_LINK_ENABLED=true COMPTE_URL=https://autre-compte.example.invalid | launcher_panel | grep -c 'autre-compte.example.invalid')"
-expect "OnePay (M-123) : après Inteek, adresse par défaut, pastille violette et lettre « o »" "1|1" \
-    "$(launcher_panel <<< "$html" | grep -c 'href="https://dev.onepay.noorwan.com?via=launcher" data-launcher-site="onepay" rel="noopener"')|$(launcher_panel <<< "$html" | grep -c '<circle cx="24" cy="24" r="23" fill="#5B34C7"/><text [^>]*>o</text>')"
-expect "OnePay : LAUNCHER_ONEPAY_URL l'emporte, une adresse non https prend l'adresse par défaut" "1|1" \
-    "$(launch LAUNCHER_ONEPAY_URL=https://onepay.example.invalid | launcher_panel | grep -c 'https://onepay.example.invalid')|$(launch LAUNCHER_ONEPAY_URL=http://onepay.example.invalid | launcher_panel | grep -c 'href="https://dev.onepay.noorwan.com?via=launcher" data-launcher-site="onepay"')"
-expect "Zayn (M-161) : après OnePay, adresse par défaut, pastille #C2412D et lettre « z », LAUNCHER_ZAYN_URL l'emporte" "1|1|1|1" \
+expect "Zayn : dernière tuile, adresse par défaut, pastille #C2412D et lettre « z », LAUNCHER_ZAYN_URL l'emporte" "1|1|1|1" \
     "$(launcher_panel <<< "$html" | grep -c 'href="https://zayn.noorwan.com?via=launcher" data-launcher-site="zayn" rel="noopener"')|$(launcher_panel <<< "$html" | grep -c '<circle cx="24" cy="24" r="23" fill="#C2412D"/><text [^>]*>z</text>')|$(launch LAUNCHER_ZAYN_URL=https://zayn.example.invalid | launcher_panel | grep -c 'https://zayn.example.invalid')|$(launch LAUNCHER_ZAYN_URL=http://zayn.example.invalid | launcher_panel | grep -c 'href="https://zayn.noorwan.com?via=launcher" data-launcher-site="zayn"')"
 expect "icône de Zayn copiée sans retouche de la charte commune" "1be3b6cfd7cb9d8db03b7692533e18a0" "$(md5sum public/images/sites/zayn.svg | cut -d' ' -f1)"
 # Icônes des sites (M-124) : copies de la charte commune servies par le site sous images/sites/, jamais sous /icons/
 # (réservé par Apache sur Ubuntu) ; pastille couleur et lettre gardée pour le cas où l'icône ne se charge pas.
 panel=$(launch | launcher_panel)
-expect "icônes : une par site, sous images/sites/, versionnées, sans texte de remplacement, chacune avec sa pastille de secours" "6|6|6" \
-    "$(grep -cE '<span class="launcher-icon" data-launcher-icon><img class="launcher-img" src="images/sites/(noorwan|connect|reserva|inteek|onepay|zayn)\.svg\?v=[0-9]+" alt="" width="48" height="48" decoding="async"><svg class="launcher-dot"' <<< "$panel")|$(for k in noorwan connect reserva inteek onepay zayn; do [[ -s "public/images/sites/$k.svg" ]] && echo "$k"; done | wc -l | tr -d ' ')|$(grep -c 'class="launcher-dot"' <<< "$panel")"
+expect "icônes : une par site, sous images/sites/, versionnées, sans texte de remplacement, chacune avec sa pastille de secours ; aucune icône d'un site masqué" "3|3|3" \
+    "$(grep -cE '<span class="launcher-icon" data-launcher-icon><img class="launcher-img" src="images/sites/(noorwan|connect|zayn)\.svg\?v=[0-9]+" alt="" width="48" height="48" decoding="async"><svg class="launcher-dot"' <<< "$panel")|$(ls public/images/sites | wc -l | tr -d ' ')|$(grep -c 'class="launcher-dot"' <<< "$panel")"
 [[ ! -e public/icons ]] && pass "aucun dossier public/icons (réservé par Apache)" || fail "dossier public/icons présent"
 expect "icône de Connect au point vert #30D158, pastille de Connect #248A3D" "1|1" \
     "$(grep -c '#30D158' public/images/sites/connect.svg)|$(grep -c '<circle cx="24" cy="24" r="23" fill="#248A3D"/><text [^>]*>c</text>' <<< "$panel")"
 expect "icône de noorwan.com identique au favicon du site" 0 "$(cmp -s public/favicon.svg public/images/sites/noorwan.svg; echo $?)"
-expect "icônes servies par le site" "200|200" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/images/sites/connect.svg")|$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/images/sites/onepay.svg")"
+expect "icônes servies par le site" "200|200" "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/images/sites/connect.svg")|$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/images/sites/zayn.svg")"
 expect "site.js montre la pastille quand une icône ne se charge pas" "1|1" \
     "$(grep -c "holder.classList.add('is-failed');" public/assets/js/site.js)|$(grep -c 'images\[i\].complete && images\[i\].naturalWidth === 0' public/assets/js/site.js)"
 expect "feuille : pastille cachée tant que l'icône s'affiche, montrée en cas d'échec" "1|1" \
     "$(grep -c '^\.launcher-icon\.is-failed \.launcher-img {$' public/assets/css/site.css)|$(grep -c '^\.launcher-icon\.is-failed \.launcher-dot {$' public/assets/css/site.css)"
 # En-tête (M-124) : le groupe de fin reste en bout de ligne même sans liens principaux (le logo pousse par sa marge).
 expect "en-tête : le logo pousse le groupe de fin en bout de ligne" 1 "$(sed -n '/^\.header-bar \.logo {$/,/^}$/p' public/assets/css/site.css | grep -c 'margin-inline: 4px auto;')"
-if grep -qi 'onepay' <<< "$(launch | without_launcher)"; then fail "OnePay hors du lanceur"; else pass "OnePay absent hors du lanceur"; fi
 expect "plus aucune ligne « Écosystème Noorwan » (pied de page, volet du menu, réglages, textes)" "0|0|0|0" \
     "$(grep -cE 'class="(ecosystem|panel-ecosystem)"|Écosystème Noorwan|Noorwan ecosystem|منظومة Noorwan' <<< "$html")|$(grep -c 'ecosystem' app/layout/header.php app/layout/footer.php public/assets/css/site.css | awk -F: '{ n += $2 } END { print n }')|$(grep -c '^ECOSYSTEM_' .env.example)|$(grep -c "'ecosystem' =>" lang/fr.php lang/en.php lang/ar.php | awk -F: '{ n += $2 } END { print n }')"
 [[ ! -e app/layout/ecosystem.php ]] && pass "gabarit ecosystem.php retiré" || fail "gabarit ecosystem.php encore présent"
@@ -584,15 +567,34 @@ expect "mot-symbole de l'en-tête : 20 px, graisse 600" "1|1" "$(grep -c 'font-s
 expect "bouton du thème : lune en clair, soleil en sombre" 1 "$(grep -c '^\.theme-toggle\[data-shown="dark"\] \.theme-icon-moon,$' public/assets/css/site.css)"
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)' <<< "$launcher_css"; then fail "lanceur : propriété physique (left, right)"; else pass "lanceur : propriétés logiques seulement"; fi
 
-echo "2 sexdecies. OnePay absent de toutes les pages, hors grille du lanceur (M-123)"
-for page in "" consulting solutions.php edition.php connect contact.php mentions-legales.php confidentialite.php cookies.php; do
+echo "2 sexdecies. Produits confidentiels absents de tout ce qui est servi (décision de Marwan du 22/12/2026)"
+# Seuls Connect et Zayn sont montrés. Aucune page, dans aucune langue, ni aucun fichier de public/ (nom ou contenu : CSS,
+# JS, SVG, JSON, HTML, commentaires compris) ne nomme un autre produit. Les images (WebP, JPEG, PNG) se relisent à l'œil.
+HIDDEN_NAMES='reserva([^t]|$)|inteek|onepay|medibook|cerebro|(^|[^[:alnum:]_])noor([^[:alnum:]_]|$)'
+names_in() { grep -oiE "$HIDDEN_NAMES" | sort -u | paste -sd ',' -; }
+for page in "" consulting consulting.php solutions.php edition.php connect connect.php contact.php "contact.php?universe=solutions" "contact.php?sent=1" mentions-legales.php confidentialite.php cookies.php partenaires/ partenaires/Abdoulkalek/; do
     for lang in fr en ar; do
-        if curl -s "$BASE_URL/$page?lang=$lang" | without_launcher | grep -qi 'onepay'; then fail "OnePay présent : /${page:-index} ($lang)"; else pass "OnePay absent : /${page:-index} ($lang)"; fi
+        sep='?'; [[ "$page" == *\?* ]] && sep='&'
+        expect "aucun produit confidentiel : /${page:-index} ($lang)" "" "$(curl -s "$FULL_URL/$page${sep}lang=$lang" | names_in)"
     done
 done
-for lang in fr en ar; do
-    if render index.php "$lang" true "" "$GTM_TEST" granted | without_launcher | grep -qi 'onepay' || render connect.php "$lang" true | without_launcher | grep -qi 'onepay'; then fail "OnePay présent, tout activé ($lang)"; else pass "OnePay absent, tout activé ($lang)"; fi
+for path in sitemap.xml robots.txt manifest.json sw.js offline.html assets/css/site.css assets/css/offline.css assets/js/site.js assets/js/theme-init.js; do
+    body=$(curl -s "$FULL_URL/$path")
+    [[ -n "$body" ]] || fail "/$path non servi"
+    expect "aucun produit confidentiel : /$path" "" "$(names_in <<< "$body")"
 done
+for lang in fr en ar; do
+    expect "aucun produit confidentiel : page d'attente ($lang)" "" "$(curl -s "$SOON_URL/?lang=$lang" | names_in)"
+    for page in index.php solutions.php connect.php contact.php; do
+        expect "aucun produit confidentiel, tout activé : $page ($lang)" "" "$(render "$page" "$lang" true "" "$GTM_TEST" granted | names_in)"
+    done
+    # Ni métier d'un produit masqué dans les textes de Solutions (accueil, description de la page), ni produit à venir.
+    expect "ni réservation, ni ressources humaines, ni intelligence artificielle, ni produit à venir ($lang)" 0 \
+        "$( { curl -s "$FULL_URL/?lang=$lang"; curl -s "$FULL_URL/solutions.php?lang=$lang"; } | grep -ciE 'réservation|ressources humaines|intelligence artificielle|booking|human resources|artificial intelligence|الحجز|الموارد البشرية|الذكاء الاصطناعي|immobilier|real estate|shopping|عقارات')"
+done
+expect "aucun produit confidentiel dans les fichiers texte de public/ ni dans leurs noms" "0|0" \
+    "$(find public -type f \( -name '*.css' -o -name '*.js' -o -name '*.svg' -o -name '*.json' -o -name '*.html' -o -name '*.txt' -o -name '*.vcf' -o -name '.htaccess' \) -exec grep -liE "$HIDDEN_NAMES" {} + | wc -l | tr -d ' ')|$(find public -type f | sed 's#.*/##' | grep -ciE "$HIDDEN_NAMES")"
+expect "liste unique des produits montrés" "connect,zayn" "$("$PHP" -r 'require "app/bootstrap.php"; echo implode(",", VISIBLE_PRODUCTS);' 2>&1)"
 
 echo "2 septdecies. Page Noorwan Connect (/connect)"
 grep -q '/connect?lang=fr</loc>' <<< "$sitemap" && pass "page Noorwan Connect dans le plan du site" || fail "page Noorwan Connect absente du plan du site"
@@ -746,7 +748,7 @@ rm -f "$RL_OLD" "$RL_RECENT"
 
 echo "2 nonies ter. Illustrations dessinées (SVG)"
 # Produits (v3), haut de page, univers, étapes de la méthode et contact (v4) : moins de 20 Ko, sans texte.
-for base in noor hero universe-consulting universe-solutions universe-edition step-field step-build step-improve connect-hero connect-personal connect-pro connect-code connect-data connect-partner; do
+for base in hero universe-consulting universe-solutions universe-edition step-field step-build step-improve connect-hero connect-personal connect-pro connect-code connect-data connect-partner; do
   for id in "$base" "$base-dark"; do
     file="public/assets/img/$id.svg"
     expect "$id.svg servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/img/$id.svg")"
@@ -887,25 +889,25 @@ for lang in fr en ar; do
     html=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
     # Visuels de Solutions (20/12/2026) : de vraies captures d'écran, jamais une illustration ni un miroir. Une bande sans
     # capture déposée n'a que son texte (product-row-text), sans place vide.
-    expect "Solutions : aucune illustration ni miroir, bandes sans capture en texte seul ($lang)" "0|0|$(for k in connect reserva inteek zayn; do [[ -f public/assets/img/ecrans/$k-390.webp && -f public/assets/img/ecrans/$k-780.webp ]] || echo x; done | wc -l | tr -d ' ')" \
-        "$(sed -n '/<div class="product-rows">/,/<div class="soon-row">/p' <<< "$html" | grep -c '<picture>\|\.svg')|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row product-row-[a-z]* product-row-text"' <<< "$html")"
+    expect "Solutions : aucune illustration ni miroir, bandes sans capture en texte seul ($lang)" "0|0|$(for k in connect zayn; do [[ -f public/assets/img/ecrans/$k-390.webp && -f public/assets/img/ecrans/$k-780.webp ]] || echo x; done | wc -l | tr -d ' ')" \
+        "$(sed -n '/<section class="products-section/,/<\/section>/p' <<< "$html" | grep -c '<picture>\|\.svg')|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row product-row-[a-z]* product-row-text"' <<< "$html")"
 done
 if "$PHP" -r 'exit(function_exists("imagewebp") ? 0 : 1);'; then
     SCREEN_DIR=$(mktemp -d)
     # Images d'essai unies (non versionnées), aux dimensions des captures : 390 × 844 et 780 × 1688.
     "$PHP" -r 'foreach ([390 => 844, 780 => 1688] as $w => $h) { $i = imagecreatetruecolor($w, $h); imagefill($i, 0, 0, imagecolorallocate($i, 200, 200, 204));
-        foreach (["connect", "reserva", "inteek", "zayn"] as $k) { imagewebp($i, $argv[1] . "/$k-$w.webp", 60); } }' "$SCREEN_DIR"
+        foreach (["connect", "zayn"] as $k) { imagewebp($i, $argv[1] . "/$k-$w.webp", 60); } }' "$SCREEN_DIR"
     screen_render() { "$PHP" -r '[, $dir, $lang] = $argv; define("SCREEN_SHOT_DIR", $dir); $_GET["lang"] = $lang; require "public/solutions.php";' "$@" 2>&1; }
     for lang in fr en ar; do
         html=$(screen_render "$SCREEN_DIR" "$lang")
         alt=$(by_lang "$lang" "Capture d&apos;écran de Zayn sur un téléphone : son accueil." "Screenshot of Zayn on a phone: its home page." "لقطة شاشة لتطبيق")
         img='<div class="product-row-visual"><div class="phone"><img src="assets/img/ecrans/zayn-390.webp" srcset="assets/img/ecrans/zayn-390.webp 390w, assets/img/ecrans/zayn-780.webp 780w" sizes="(min-width: 900px) 300px, 260px" alt="'
-        expect "Solutions avec captures : quatre téléphones, srcset, alt traduit, dimensions, aucune bande en texte seul ($lang)" "4|1|4|0" \
+        expect "Solutions avec captures : deux téléphones, srcset, alt traduit, dimensions, aucune bande en texte seul ($lang)" "2|1|2|0" \
             "$(grep -c '<div class="phone"><img' <<< "$html")|$(grep -F "$img" <<< "$html" | grep -cF "$alt")|$(grep -c 'width="390" height="844" loading="lazy" decoding="async"></div>' <<< "$html")|$(grep -c 'product-row-text' <<< "$html")"
     done
-    rm -f "$SCREEN_DIR/reserva-780.webp"
-    expect "une seule largeur de capture déposée : bande Reserva en texte seul" "1|3" \
-        "$(screen_render "$SCREEN_DIR" fr | grep -c 'class="product-row product-row-reserva product-row-text"')|$(screen_render "$SCREEN_DIR" fr | grep -c '<div class="phone">')"
+    rm -f "$SCREEN_DIR/connect-780.webp"
+    expect "une seule largeur de capture déposée : bande Connect en texte seul" "1|1" \
+        "$(screen_render "$SCREEN_DIR" fr | grep -c 'class="product-row product-row-connect product-row-text"')|$(screen_render "$SCREEN_DIR" fr | grep -c '<div class="phone">')"
     rm -rf "$SCREEN_DIR"
 else
     pass "GD sans WebP : contrôle des captures avec images d'essai ignoré"
@@ -918,9 +920,7 @@ echo "« Nos savoir-faire », phrases retirées, titre de contact avant la photo
 # La catégorie de Noorwan Connect est fournie (« Numérique », 20/11/2026) : la clé solutions.connect_cat disparaît.
 expect "« À FOURNIR » dans lang/ : plus de catégorie de Noorwan Connect à fournir" 0 "$(cat lang/*.php | grep -c 'connect_cat\|catégorie de Noorwan Connect')"
 expect "« À FOURNIR » dans lang/ : texte alternatif de la photo d'en-tête restante (Édition)" 3 "$(cat lang/*.php | grep -c "'hero_alt' => '\[À FOURNIR : description de la photo d.*en-tête de la page Édition\]'")"
-expect "« À FOURNIR » dans lang/ : titre et phrase de l'arbre des applications" "3|3" \
-    "$(cat lang/*.php | grep -c "'tree_h' => '\[À FOURNIR : titre de la section arbre\]'")|$(cat lang/*.php | grep -c "'tree_text' => '\[À FOURNIR : phrase de la section arbre\]'")"
-expect "« À FOURNIR » dans lang/ : rien d'autre" 9 "$(cat lang/*.php | grep -c 'À FOURNIR')"
+expect "« À FOURNIR » dans lang/ : rien d'autre" 3 "$(cat lang/*.php | grep -c 'À FOURNIR')"
 for lang in fr en ar; do
     expect "texte alternatif de la photo d'en-tête de Solutions écrit ($lang)" 1 \
         "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : deux personnes assemblent des écrans d\\'application et des modules reliés entre eux." "Illustration: two people assemble app screens and connected modules." "رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.")'," "lang/$lang.php")"
@@ -942,7 +942,7 @@ done
 sed -n '/@media (min-width: 768px) {/,/^}/p' public/assets/css/site.css | grep -A3 '\.wrap-photo > \.cta-visual' | grep -q 'order: -1' \
     && pass "à partir de 768 px, la photo repasse au-dessus du titre" || fail "ordre de la photo sur grand écran"
 
-echo "2 nonies bis. Reserva confidentiel : aucune description sur le site"
+echo "2 nonies bis. Aucune description d'un produit confidentiel sur le site"
 for page in "" consulting solutions.php edition.php connect contact.php; do
     for lang in fr en ar; do
         if curl -s "$BASE_URL/$page?lang=$lang" | grep -qE 'prise de rendez-vous|reservation booking|حجز المواعيد'; then fail "description de Reserva présente : /${page:-index} ($lang)"; else pass "aucune description de Reserva : /${page:-index} ($lang)"; fi
@@ -991,7 +991,7 @@ for file in public/assets/img/*.svg; do
 done
 "$PHP" bin/illustrations-dark.php --check >/dev/null 2>&1 && pass "versions sombres à jour (bin/illustrations-dark.php)" || fail "versions sombres à régénérer : php bin/illustrations-dark.php"
 expect "noir du dessin éclairci dans les versions sombres (hors dessins pour fond noir)" 0 \
-    "$(grep -li '#1D1D1F' public/assets/img/*-dark.svg | grep -vcE '/(connect-code|noor)-dark\.svg$')"
+    "$(grep -li '#1D1D1F' public/assets/img/*-dark.svg | grep -vcE '/(connect-code)-dark\.svg$')"
 expect "theme-init.js servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/js/theme-init.js")"
 # Thème du visiteur (socle du lanceur L6) : cookie nw_theme de six mois, jamais localStorage seul (ancien choix repris
 # une fois puis effacé) ; la page Cookies en a sa section, texte à fournir.
@@ -1030,10 +1030,8 @@ else
     pass "aucun tiret cadratin"
 fi
 # CLAUDE.md énonce la règle « jamais djiboutien » : il est exclu de cette recherche.
-for word in djiboutien PromptEspace "Labo Tech" CEREBRO OnePay googleapis gstatic; do
-    # OnePay (M-123) : seules les lignes du lanceur des sites le nomment.
+for word in djiboutien PromptEspace "Labo Tech" CEREBRO googleapis gstatic; do
     hits=$(grep -rni "$word" app bin lang public database 2>/dev/null || true)
-    if [ "$word" = OnePay ]; then hits=$(grep -vE "launcher|^lang/(fr|en|ar)\.php:[0-9]+:\s*'onepay' => 'OnePay',$" <<< "$hits" || true); fi
     if [ -n "$hits" ]; then
         fail "« $word » présent :"; printf '%s\n' "$hits"
     else
@@ -1042,9 +1040,9 @@ for word in djiboutien PromptEspace "Labo Tech" CEREBRO OnePay googleapis gstati
 done
 
 echo "5. Charte commune (M-116, M-118, M-120)"
-# Rendu hors serveur avec tous les réglages : Compte en service, Tag Manager, trois autres sites dans le lanceur.
+# Rendu hors serveur avec tous les réglages : Compte en service, Tag Manager, adresses du lanceur.
 full() {
-    LAUNCHER_CONNECT_URL=https://connect.example.invalid LAUNCHER_RESERVA_URL=https://reserva.example.invalid LAUNCHER_INTEEK_URL=https://inteek.example.invalid LAUNCHER_ONEPAY_URL=https://onepay.example.invalid \
+    LAUNCHER_CONNECT_URL=https://connect.example.invalid LAUNCHER_ZAYN_URL=https://zayn.example.invalid \
         "$PHP" -r '[, $page, $lang] = $argv; define("COMPTE_LINK_ENABLED", true); define("GTM_ID", "GTM-TEST000");
         $_GET["lang"] = $lang; require "public/" . $page;' "$@" 2>&1
 }
@@ -1067,14 +1065,14 @@ for page in index.php consulting.php solutions.php edition.php connect.php conta
         else
             pass "aucun « Noorwan Connect » ni « Compte Noorwan » affiché (${page%.php}, $lang)"
         fi
-        if grep -qi 'onepay' <<< "$(without_launcher <<< "$rendered")"; then fail "OnePay présent, tout activé (${page%.php}, $lang)"; else pass "OnePay absent, tout activé (${page%.php}, $lang)"; fi
+        expect "aucun produit confidentiel, tout activé (${page%.php}, $lang)" "" "$(names_in <<< "$rendered")"
     done
 done
 for lang in fr en ar; do
     html=$(full solutions.php "$lang")
-    # Lanceur : les quatre sites, noorwan.com marqué ; plus aucune ligne écosystème au pied de page ni dans le menu.
-    expect "lanceur : six sites dont OnePay et Zayn, le site courant marqué, aucune ligne écosystème, OnePay seulement dans la grille ($lang)" "noorwan|connect|reserva|inteek|onepay|zayn|1|0|0" \
-        "$(launcher_panel <<< "$html" | launcher_sites)|$(launcher_panel <<< "$html" | grep -c 'aria-current="page"')|$(grep -cE 'class="(ecosystem|panel-ecosystem)"' <<< "$html")|$(without_launcher <<< "$html" | grep -ci 'onepay')"
+    # Lanceur : les sites montrés, noorwan.com marqué ; plus aucune ligne écosystème au pied de page ni dans le menu.
+    expect "lanceur : Noorwan, Connect, Zayn, le site courant marqué, aucune ligne écosystème ($lang)" "noorwan|connect|zayn|1|0" \
+        "$(launcher_panel <<< "$html" | launcher_sites)|$(launcher_panel <<< "$html" | grep -c 'aria-current="page"')|$(grep -cE 'class="(ecosystem|panel-ecosystem)"' <<< "$html")"
     # Volet de connexion : Connect, présentation de /connect, « Continuer avec Noorwan » en bleu, « En savoir plus ».
     panel=$(sed -n '/<div id="connect-panel"/,/<\/section>/p' <<< "$html")
     expect "volet de connexion : titre, logotype Connect, bouton, lien vers /connect ($lang)" "1|1|1|1" \
@@ -1253,8 +1251,8 @@ if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|b
 expect "barre : cachée tant que site.js ne l'ouvre pas (hidden), sans voile" "1|0" "$(grep -c '^\.install-bar\[hidden\],$' <<< "$install_css")|$(grep -c 'scrim' <<< "$install_css")"
 # Grille des sites : ?via=launcher vers les autres sites, jamais sur la tuile de noorwan.com ni « Mon compte Connect ».
 panel=$(launch | launcher_panel)
-expect "grille : via=launcher sur les quatre autres sites, ni sur Noorwan ni sur « Mon compte Connect »" "4|1|1" \
-    "$(grep -cE 'href="https://[^"]+\?via=launcher" data-launcher-site="(connect|reserva|inteek|onepay)"' <<< "$panel")|$(grep -c 'href="./?lang=fr" data-launcher-site="noorwan"' <<< "$panel")|$(grep -c '<a class="launcher-account" href="https://compte.noorwan.com/home" rel="noopener">' <<< "$panel")"
+expect "grille : via=launcher sur les deux autres sites, ni sur Noorwan ni sur « Mon compte Connect »" "2|1|1" \
+    "$(grep -cE 'href="https://[^"]+\?via=launcher" data-launcher-site="(connect|zayn)"' <<< "$panel")|$(grep -c 'href="./?lang=fr" data-launcher-site="noorwan"' <<< "$panel")|$(grep -c '<a class="launcher-account" href="https://compte.noorwan.com/home" rel="noopener">' <<< "$panel")"
 expect "with_origin : ajout, & après une requête, avant l'ancre, sans doublon, origine inconnue ignorée" "https://a.invalid?via=launcher|https://a.invalid/?x=1&via=qr|https://a.invalid/p?via=qr#s|https://a.invalid?via=qr|https://a.invalid" \
     "$("$PHP" -r 'require "app/bootstrap.php"; echo implode("|", [with_origin("https://a.invalid", "launcher"), with_origin("https://a.invalid/?x=1", "qr"), with_origin("https://a.invalid/p#s", "qr"), with_origin("https://a.invalid?via=qr", "launcher"), with_origin("https://a.invalid", "mail")]);' 2>&1)"
 # Page Cookies : plus de cookie « Plus tard » (nw_install_later) dans les trois langues.
@@ -1263,50 +1261,9 @@ for lang in fr en ar; do
 done
 expect "application Android : agent NoorwanApp/Noorwan (le site n'y propose pas l'installation)" "NoorwanApp/Noorwan" "$(cap_value "['appendUserAgent']")"
 
-echo "8. Arbre des applications (accueil, 27/11/2026)"
-# Le titre et la phrase de la section sont encore à fournir : la section n'est pas rendue (contrôlé en 2 sexies). Ses
-# contrôles portent sur une copie du site dont ces deux textes sont remplis, rendue en ligne de commande.
-TREE_ROOT=$(mktemp -d)
-cp -a app lang public "$TREE_ROOT"/
-[[ -f .env ]] && cp .env "$TREE_ROOT"/
-for file in "$TREE_ROOT"/lang/*.php; do
-    sed -i.bak -e "s/'\[À FOURNIR : titre de la section arbre\]'/'Titre essai arbre'/" -e "s/'\[À FOURNIR : phrase de la section arbre\]'/'Phrase essai arbre'/" "$file"
-done
-tree_home() { # tree_home LANGUE [VARIABLE=VALEUR...] : accueil complet de la copie
-    local lang="$1"; shift
-    (cd "$TREE_ROOT" && env COMING_SOON=false "$@" "$PHP" -r '$_GET["lang"] = "'"$lang"'"; require "public/index.php";' 2>&1)
-}
-for lang in fr en ar; do
-    home=$(tree_home "$lang")
-    expect "arbre : titre et phrase fournis, sans surlignage ($lang)" "1|1|0" \
-        "$(grep -c '<h2 id="tree-title" class="h2">Titre essai arbre</h2>' <<< "$home")|$(grep -c '<p class="lead">Phrase essai arbre</p>' <<< "$home")|$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home" | grep -c '<mark class="todo">')"
-    tree=$(sed -n '/<section id="arbre"/,/<\/section>/p' <<< "$home")
-    expect "arbre : après les univers, avant la méthode ($lang)" "univers|arbre|methode" \
-        "$(grep -oE '<(div|section) id="(univers|arbre|methode)"' <<< "$home" | sed -E 's/.*id="([a-z]+)"/\1/' | paste -sd '|' -)"
-    # Édition masquée (15/12/2026) : sa branche n'est plus un lien.
-    expect "arbre : tronc Noorwan, branches Consulting et Solutions vers leur page, langue gardée ($lang)" "1|consulting?lang=$lang|solutions.php?lang=$lang" \
-        "$(grep -c '<span class="tree-node tree-trunk tree-at-noorwan">Noorwan</span>' <<< "$tree")|$(grep -oE 'class="tree-node tree-branch [^"]+" href="[^"]+"' <<< "$tree" | sed -E 's/.*href="([^"]+)"/\1/' | paste -sd '|' -)"
-    expect "arbre : Reserva, Inteek et Connect sous Solutions, avec ?lang= et ?via=launcher ($lang)" \
-        "https://dev.reserva.noorwan.com?lang=$lang&amp;via=launcher|https://dev.inteek.noorwan.com?lang=$lang&amp;via=launcher|https://compte.noorwan.com/home?lang=$lang&amp;via=launcher|3" \
-        "$(grep -oE 'class="tree-node tree-app [^"]+" href="[^"]+"' <<< "$tree" | sed -E 's/.*href="([^"]+)"/\1/' | paste -sd '|' -)|$(sed -n '/tree-branch-solutions/,/<\/ul>/p' <<< "$tree" | grep -c 'class="tree-node tree-app ')"
-    expect "arbre : icône de la famille commune et pastille de secours pour chaque application ($lang)" "3|3" \
-        "$(grep -cE '<img class="launcher-img" src="images/sites/(reserva|inteek|connect)\.svg\?v=[0-9]+" alt="" width="48" height="48" loading="lazy" decoding="async">' <<< "$tree")|$(grep -c 'class="launcher-dot"' <<< "$tree")"
-    if grep -qiE 'onepay|noor([^w]|$)|cerebro' <<< "$tree"; then fail "arbre : OnePay, Noor ou Cerebro présent ($lang)"; else pass "arbre : ni OnePay, ni Noor, ni Cerebro ($lang)"; fi
-    expect "arbre : dessins décoratifs, liste nommée par le titre, aucun style ni script en ligne ($lang)" "2|1|0|0" \
-        "$(grep -c '<svg class="tree-art tree-art-[a-z]*" viewBox="[0-9 ]*" width="[0-9]*" height="[0-9]*" aria-hidden="true" focusable="false">' <<< "$tree")|$(grep -c '<ul class="tree-map" aria-labelledby="tree-title">' <<< "$tree")|$(grep -ciE ' style=|<script' <<< "$tree")|$(grep -ciE '<image|xlink:href|https?://[^"]*\.(png|jpe?g|webp)' <<< "$tree")"
-done
-# Tout réglage d'adresse : l'arbre ne prend que les trois applications publiques, jamais la cinquième tuile du lanceur.
-tree_all=$(tree_home fr LAUNCHER_ONEPAY_URL=https://pay.example.invalid LAUNCHER_RESERVA_URL=https://reserva.example.invalid | sed -n '/<section id="arbre"/,/<\/section>/p')
-expect "arbre : adresses du lanceur (.env), liste fermée Reserva, Inteek, Connect" "reserva|inteek|connect|1|0" \
-    "$(grep -oE 'data-tree-app="[a-z]+"' <<< "$tree_all" | sed -E 's/.*="([a-z]+)"/\1/' | paste -sd '|' -)|$(grep -c 'href="https://reserva.example.invalid?lang=fr&amp;via=launcher"' <<< "$tree_all")|$(grep -ciE 'onepay|pay\.example' <<< "$tree_all")"
+echo "8. Adresse d'un autre site avec la langue"
 expect "with_lang : ajout, & après une requête, avant l'ancre, sans doublon" "https://a.invalid?lang=fr|https://a.invalid/?x=1&lang=fr|https://a.invalid/p?lang=fr#s|https://a.invalid?lang=en" \
     "$("$PHP" -r 'require "app/bootstrap.php"; echo implode("|", [with_lang("https://a.invalid"), with_lang("https://a.invalid/?x=1"), with_lang("https://a.invalid/p#s"), with_lang("https://a.invalid?lang=en")]);' 2>&1)"
-tree_css=$(sed -n '/Arbre des applications (accueil, 27\/11\/2026)/,/Bandeau « Un projet en tête ? »/p' public/assets/css/site.css)
-if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$tree_css"; then fail "arbre : propriété physique (left, right)"; else pass "arbre : propriétés logiques seulement"; fi
-expect "arbre : miroir en arabe, aucune animation ni transition, couleurs par variables" "1|1|0|0" \
-    "$(grep -c '^\[dir="rtl"\] \.tree-art {$' <<< "$tree_css")|$(grep -c '^\[dir="rtl"\] \.tree-node {$' <<< "$tree_css")|$(grep -cE '^\s+(animation|transition)' <<< "$tree_css")|$(grep -E '^\s+(fill|stroke|background|color):' <<< "$tree_css" | grep -v 'var(--' | grep -vc ': none;')"
-expect "arbre : écorce et houppier dans le thème sombre (deux blocs)" "2|2" "$(grep -c -- '--tree-bark: #6B6253;' public/assets/css/site.css)|$(grep -c -- '--tree-canopy: #232325;' public/assets/css/site.css)"
-rm -rf "$TREE_ROOT"
 
 echo "9. Page d'attente « Bientôt » (COMING_SOON, 01/12/2026)"
 expect "COMING_SOON : vrai si absent ou vide, faux seulement avec false" "true|true|false|false|true" \
@@ -1354,14 +1311,14 @@ expect "production : X-Robots-Tag noindex sur la page d'attente, aucun sur Conta
     "$(robots_header "$PROD_SOON_URL/?lang=fr")|$(robots_header "$PROD_SOON_URL/contact.php?lang=fr")"
 soon_css=$(sed -n '/Page d.attente « Bientôt » (COMING_SOON, 01\/12\/2026)/,$p' public/assets/css/site.css)
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$soon_css"; then fail "page d'attente : propriété physique (left, right)"; else pass "page d'attente : propriétés logiques seulement"; fi
-expect "page d'attente : point aux couleurs de Noorwan, Connect, Reserva, Inteek, jamais OnePay" "noorwan|connect|reserva|inteek|noorwan|0" \
-    "$(sed -n '/@keyframes soon-dot/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | paste -sd '|' -)|$(grep -ciE '5B34C7|onepay' <<< "$soon_css")"
+expect "page d'attente : point aux couleurs de Noorwan, Connect, Zayn" "noorwan|connect|zayn|noorwan" \
+    "$(sed -n '/@keyframes soon-dot/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | paste -sd '|' -)"
 expect "page d'attente : animation du point seulement sans mouvement réduit" "1|1|0" \
     "$(grep -c '^@media (prefers-reduced-motion: no-preference) {$' <<< "$soon_css")|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-dot ')|$(sed '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/d' <<< "$soon_css" | grep -cE '^\s+(animation|transition):')"
-expect "page d'attente : battement et onde à chaque couleur, sans clic, seulement sans mouvement réduit" "1|1|1|connect|reserva|inteek|noorwan|0" \
-    "$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -c 'soon-beat 16s')|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-ring 16s')|$(sed -n '/^.soon-dot::after {$/,/^}/p' <<< "$soon_css" | grep -c 'pointer-events: none;')|$(sed -n '/@keyframes soon-ring/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | uniq | head -4 | paste -sd '|' -)|$(sed -n '/@keyframes soon-ring/,/^}/p' <<< "$soon_css" | grep -ciE '5B34C7|onepay')"
-expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|1|2|2|2|2" \
-    "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #0F6F66;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #A85A00;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-reserva: #4FC2B2;' public/assets/css/site.css)|$(grep -c -- '--site-inteek: #F2A65A;' public/assets/css/site.css)"
+expect "page d'attente : battement et onde à chaque couleur, sans clic, seulement sans mouvement réduit" "1|1|1|connect|zayn|noorwan|connect" \
+    "$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -c 'soon-beat 12s')|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-ring 12s')|$(sed -n '/^.soon-dot::after {$/,/^}/p' <<< "$soon_css" | grep -c 'pointer-events: none;')|$(sed -n '/@keyframes soon-ring/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | uniq | head -4 | paste -sd '|' -)"
+expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|2|2|2" \
+    "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-zayn: #FF8A70;' public/assets/css/site.css)"
 expect "page d'attente : mot arabe dans la police arabe du site" 1 "$(grep -c "^.soon-word:lang(ar) {$" <<< "$soon_css")"
 expect "page d'attente : mots sur une ligne, un par ligne sous 360 px, traits cachés alors" "1|1|1" \
     "$(sed -n '/^.soon-line {$/,/^}/p' <<< "$soon_css" | grep -c 'flex-wrap: nowrap;')|$(grep -c '^@media (max-width: 359px) {$' <<< "$soon_css")|$(sed -n '/^@media (max-width: 359px) {$/,/^}/p' <<< "$soon_css" | grep -c 'display: none;')"

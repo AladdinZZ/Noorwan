@@ -362,7 +362,7 @@
     }
 })();
 
-// Installer le site sans magasin (M-132, modèle Reserva). Service worker minimal (sw.js : page hors ligne seulement)
+// Installer le site sans magasin (M-132). Service worker minimal (sw.js : page hors ligne seulement)
 // et barre « Installer l'application Noorwan » (#install-bar, app/layout/install.php), jamais une fenêtre surgissante :
 // - Android : seulement quand le navigateur propose l'installation (beforeinstallprompt, gardé par preventDefault) ;
 //   ouverte d'elle-même sur un téléphone quand la page le demande (data-auto : accueil, ?via=qr, ?via=launcher) ;

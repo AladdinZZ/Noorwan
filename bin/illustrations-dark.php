@@ -11,7 +11,7 @@ declare(strict_types=1);
 const IMG_DIR = __DIR__ . '/../public/assets/img';
 
 // Illustrations dessinées pour un fond déjà noir (section ou carte sombre) : version sombre identique.
-const DRAWN_FOR_DARK = ['connect-code', 'noor'];
+const DRAWN_FOR_DARK = ['connect-code'];
 
 // Couleur claire => couleur sombre (majuscules, six chiffres).
 const DARK_COLORS = [
