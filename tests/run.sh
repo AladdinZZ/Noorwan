@@ -608,6 +608,18 @@ expect "aucun produit confidentiel dans les fichiers texte de public/ ni dans le
 expect "liste unique des produits montrés" "connect,zayn" "$("$PHP" -r 'require "app/bootstrap.php"; echo implode(",", VISIBLE_PRODUCTS);' 2>&1)"
 
 echo "2 septdecies. Page Noorwan Connect (/connect)"
+for lang in fr en ar; do
+    expect "page Connect : aucun commentaire de travail servi, plus de rendez-vous, cours de l'enfant ($lang)" "0|0|1" \
+        "$(curl -s "$FULL_URL/connect?lang=$lang" | grep -ciE '<!--|maestro|valider')|$(curl -s "$FULL_URL/connect?lang=$lang" | grep -ciE 'rendez-vous|appointment|موعد')|$(curl -s "$FULL_URL/connect?lang=$lang" | grep -cE "$(by_lang "$lang" "Suivre les cours de votre enfant, suivre une demande" "Follow your child.{1,6}s lessons, follow a request" "متابعة دروس طفلك أو متابعة طلب")")"
+done
+# Contrôle de mise en ligne (deploy.yml) : en production, noindex sur la page d'attente seulement, jamais sur une page intérieure.
+start_site PROD_SOON_URL true APP_ENV=production
+start_site PROD_FULL_URL false APP_ENV=production
+robots_tag() { curl -s -D - -o /dev/null "$1" | grep -ci '^x-robots-tag:'; }
+expect "production : page d'attente en noindex, page intérieure et accueil complet indexables" "1|1|0|0" \
+    "$(curl -s "$PROD_SOON_URL/" | grep -c '<body class="page-soon">')|$(robots_tag "$PROD_SOON_URL/")|$(robots_tag "$PROD_SOON_URL/solutions.php")|$(robots_tag "$PROD_FULL_URL/")"
+expect "deploy.yml : accueil dispensé seulement quand la page d'attente est servie, page intérieure contrôlée" "1|1" \
+    "$(grep -c "grep -q '<body class=\"page-soon\">' <<< \"\$home\"" .github/workflows/deploy.yml)|$(grep -c 'pages="/solutions.php"' .github/workflows/deploy.yml)"
 grep -q '/connect?lang=fr</loc>' <<< "$sitemap" && pass "page Noorwan Connect dans le plan du site" || fail "page Noorwan Connect absente du plan du site"
 expect "connect.php reste servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/connect.php?lang=fr")"
 grep -q '^    RewriteRule ^connect$ connect.php \[L\]$' public/.htaccess && pass ".htaccess : /connect réécrite vers connect.php" || fail ".htaccess : réécriture de /connect absente"
