@@ -47,7 +47,7 @@ $block = static function (string $id, string $class, string $key, string $image,
 
 require ROOT_DIR . '/app/layout/header.php';
 ?>
-<!-- TEXTES PROPOSES PAR MAESTRO, A VALIDER PAR MARWAN -->
+<?php // Textes proposés par Maestro, à valider par Marwan (commentaire PHP : jamais servi aux visiteurs). ?>
 <section class="page-hero connect-hero" aria-labelledby="page-title">
     <div class="wrap">
         <p class="eyebrow eyebrow-connect"><?= t('connect.tag') ?></p>

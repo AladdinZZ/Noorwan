@@ -14,15 +14,17 @@ declare(strict_types=1);
 $bare ??= false;
 $bodyClass ??= '';
 
+// Accueil en une page (22/12/2026) : sur l'accueil, le menu mène aux sections par leurs ancres ; ailleurs, aux pages.
+$navHref = static fn (string $page): string => current_page() === 'index' ? '#' . ($page === 'index' ? 'top' : $page) : url($page);
 $navItems = [
-    ['page' => 'consulting', 'label' => 'nav.consulting', 'href' => url('consulting')],
-    ['page' => 'solutions', 'label' => 'nav.solutions', 'href' => url('solutions')],
-    ['page' => 'contact', 'label' => 'nav.contact', 'href' => url('contact')],
+    ['page' => 'consulting', 'label' => 'nav.consulting', 'href' => $navHref('consulting')],
+    ['page' => 'solutions', 'label' => 'nav.solutions', 'href' => $navHref('solutions')],
+    ['page' => 'contact', 'label' => 'nav.contact', 'href' => $navHref('contact')],
 ];
 // Volet du menu : toutes les rubriques du site, Accueil et Édition comprises (maquette « noorwan-menu », 24/11/2026) ;
 // Édition retirée tant que la section est masquée (section_hidden('edition'), 15/12/2026).
 $panelItems = array_merge(
-    [['page' => 'index', 'label' => 'nav.home', 'href' => url('index')]],
+    [['page' => 'index', 'label' => 'nav.home', 'href' => $navHref('index')]],
     array_slice($navItems, 0, 2),
     section_hidden('edition') ? [] : [['page' => 'edition', 'label' => 'nav.edition', 'href' => url('edition')]],
     array_slice($navItems, 2),

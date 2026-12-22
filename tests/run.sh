@@ -164,31 +164,44 @@ for lang in fr en ar; do
     expect "langue courante marquée ($lang)" "$lang" "$(grep -oE 'lang="[a-z]+" hreflang="[a-z]+" aria-current="true"' <<< "$header" | sed -E 's/lang="([a-z]+)".*/\1/')"
 done
 
-echo "2 sexies. Accueil (v6) : haut de page, puis un résumé par onglet avec « En savoir plus »"
+echo "2 sexies. Accueil en une page (22/12/2026)"
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")
-    hero=$(sed -n '/<section id="top" class="screen hero"/,/<\/section>/p' <<< "$home")
+    hero=$(sed -n '/<section id="top" class="band hero"/,/<\/section>/p' <<< "$home")
     expect "haut de page : sans petit titre, titre en deux temps, accroche, 2 liens, visuel ($lang)" "0|1|1|1|2|1" \
-        "$(grep -c 'class="eyebrow' <<< "$hero")|$(grep -c '<h1 id="hero-title" class="h1">' <<< "$hero")|$(grep -c 'class="h1-soft"' <<< "$hero")|$(grep -c 'class="lead"' <<< "$hero")|$(grep -c 'class="more"' <<< "$hero")|$(grep -c 'class="hero-visual"' <<< "$hero")"
+        "$(grep -c 'class="eyebrow' <<< "$hero")|$(grep -c '<h1 id="hero-title" class="h1">' <<< "$hero")|$(grep -c 'class="h1-soft"' <<< "$hero")|$(grep -c 'class="lead"' <<< "$hero")|$(grep -c 'class="more"' <<< "$hero")|$(grep -c 'class="band-figure"' <<< "$hero")"
     motto=$(by_lang "$lang" "Une vision claire." "A clear vision." "رؤية واضحة.")
     grep -qF "class=\"h1\">$motto <span" <<< "$hero" && pass "haut de page : « $motto » ($lang)" || fail "haut de page : devise ($lang)"
-    grep -q "href=\"consulting?lang=$lang\">$(by_lang "$lang" "Découvrir nos expertises" "Explore our expertise" "اكتشف خبراتنا")<" <<< "$hero" && pass "haut de page : expertises vers /consulting ($lang)" || fail "haut de page : lien des expertises ($lang)"
-    expect "trois résumés numérotés : Consulting, Solutions, Noorwan Connect ($lang)" "01|02|03" \
-        "$(grep -o '<p class="num" aria-hidden="true">0[0-9]</p>' <<< "$home" | sed -E 's/.*>(0[0-9])<.*/\1/' | paste -sd '|' -)"
+    grep -q "href=\"#consulting\">$(by_lang "$lang" "Découvrir nos expertises" "Explore our expertise" "اكتشف خبراتنا")<" <<< "$hero" && pass "haut de page : expertises vers la section Consulting ($lang)" || fail "haut de page : lien des expertises ($lang)"
+    # Ordre de la page, même gabarit partout (.band), un produit montré par bande, côtés en alternance.
+    expect "sections dans l'ordre ($lang)" "top|consulting|solutions|product-connect|product-zayn|methode|pourquoi|contact" \
+        "$(grep -oE '<(section|article) id="[a-z-]+" class="band[ "]' <<< "$home" | sed -E 's/.*id="([a-z-]+)".*/\1/' | paste -sd '|' -)"
+    expect "côté du visuel en alternance, texte seul pour Pourquoi Noorwan ($lang)" "fin|début|fin|début|fin|début|seul|fin" \
+        "$(grep -oE '<(section|article) id="[a-z-]+" class="band[^"]*"' <<< "$home" | sed -E 's/.*band-flip.*/début/; s/.*band-text.*/seul/; s/^<.*/fin/' | paste -sd '|' -)"
+    expect "chaque section : un seul titre de niveau 1 ou 2 ($lang)" "8|8" \
+        "$(sed -n '/<main/,/<\/main>/p' <<< "$home" | grep -cE '<h[12] ')|$(sed -n '/<main/,/<\/main>/p' <<< "$home" | grep -c 'class="band-inner"')"
+    expect "deux vraies captures, Connect et Zayn, et leurs fichiers ($lang)" "connect|zayn|4" \
+        "$(grep -oE '<div class="phone[^>]*><img src="assets/img/ecrans/[a-z]+-390' <<< "$home" | sed -E 's#.*ecrans/([a-z]+)-390#\1#' | paste -sd '|' -)|$(ls public/assets/img/ecrans | wc -l | tr -d ' ')"
+    expect "accueil : aucun style ni script en ligne ($lang)" "0|0" "$(grep -c ' style="\|<style' <<< "$home")|$(grep -oE '<script[^>]*>' <<< "$home" | grep -vc ' src=')"
     more=$(by_lang "$lang" "En savoir plus" "Learn more" "اعرف المزيد")
-    expect "« $more » vers chaque page ($lang)" "consulting?lang=$lang|solutions.php?lang=$lang|connect?lang=$lang" \
-        "$(sed -n '/<div id="univers">/,/^<\/div>/p' <<< "$home" | grep -oE "href=\"[^\"]+\">$more<" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)"
-    expect "ni expertises, ni produits, ni livres sur l'accueil ($lang)" "0|0|0" \
-        "$(grep -c '<ul class="expertises">' <<< "$home")|$(grep -c '<article id="product-' <<< "$home")|$(grep -c 'class="shelf"' <<< "$home")"
+    expect "« $more » vers chaque page ($lang)" "consulting?lang=$lang|solutions.php?lang=$lang|connect?lang=$lang|https://zayn.noorwan.com?lang=$lang&amp;via=launcher" \
+        "$(sed -n '/<main/,/<\/main>/p' <<< "$home" | grep -oE "href=\"[^\"]+\"[^>]*>$more[ <]" | sed -E 's/href="([^"]+)".*/\1/' | paste -sd '|' -)"
+    # Contact : le formulaire de la page Contact (même gabarit), envoyé à cette page.
+    form=$(sed -n '/<form class="contact-form"/,/<\/form>/p' <<< "$home")
+    expect "contact : même formulaire que la page Contact, envoyé à cette page, jeton signé, un seul bouton bleu ($lang)" "0|1|1|1" \
+        "$(diff <(sed 's/name="token" value="[^"]*"//' <<< "$form") <(curl -s "$FULL_URL/contact.php?lang=$lang" | sed -n '/<form class="contact-form"/,/<\/form>/p' | sed 's/name="token" value="[^"]*"//') | wc -l | tr -d ' ')|$(grep -c "action=\"contact.php?lang=$lang\"" <<< "$form")|$(grep -cE 'name="token" value="[^"]{20,}"' <<< "$form")|$(sed -n '/<main/,/<\/main>/p' <<< "$home" | grep -c 'btn-blue')"
+    # Chaque ancre interne de l'accueil a sa cible.
+    missing=""; for id in $(grep -oE 'href="#[a-z-]+"' <<< "$home" | sed -E 's/href="#(.*)"/\1/' | sort -u); do grep -q "id=\"$id\"" <<< "$home" || missing+="$id "; done
+    expect "accueil : aucune ancre morte ($lang)" "" "$missing"
     # Section « Accompagnement et édition » masquée (15/12/2026) : les anciennes ancres mènent au haut de la page Consulting.
-    expect "anciennes ancres vers la page Consulting ($lang)" "consulting|consulting|consulting" \
+    expect "anciennes ancres de l'Édition vers la page Consulting ($lang)" "consulting|consulting" \
         "$(grep -oE 'id="(consulting|edition-univers|edition)"[^>]* data-hash-redirect="[^"]+"' <<< "$home" | sed -E "s/.*data-hash-redirect=\"([^?]+)\?lang=$lang([^\"]*)\"/\1\2/" | paste -sd '|' -)"
     nav=$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home")
     # Noorwan Connect quitte le menu (20/11/2026) : produit de Solutions, sa page reste dans le pied de page.
-    expect "menu : Consulting, Solutions, Contact, chacun sa page ($lang)" "consulting?lang=$lang|solutions.php?lang=$lang|contact.php?lang=$lang" \
+    expect "menu de l'accueil : ancres Consulting, Solutions, Contact ($lang)" "#consulting|#solutions|#contact" \
         "$(grep -oE 'href="[^"]+"' <<< "$nav" | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
     # Volet du menu (charte commune, 24/11/2026) : toutes les rubriques ; Édition retirée tant qu'elle est masquée (15/12/2026).
-    expect "volet du menu : Accueil, Consulting, Solutions, Contact, sans Édition ($lang)" "./?lang=$lang|consulting?lang=$lang|solutions.php?lang=$lang|contact.php?lang=$lang" \
+    expect "volet du menu : Accueil, Consulting, Solutions, Contact, sans Édition, par ancres ($lang)" "#top|#consulting|#solutions|#contact" \
         "$(sed -n '/<nav id="nav-mobile"/,/<\/nav>/p' <<< "$home" | grep -oE 'href="[^"]+"' | sed -E 's/href="([^"]+)"/\1/' | paste -sd '|' -)"
     footer=$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$home")
     expect "pied de page : trois colonnes, aucun lien vers l'Édition ($lang)" "1|0" \
@@ -196,7 +209,6 @@ for lang in fr en ar; do
     # Le titre de la section Solutions de l'accueil (15/12/2026).
     grep -q "<h2 id=\"solutions-title\" class=\"h2\">$(by_lang "$lang" "Des logiciels pour tous" "Software for everyone" "برمجيات للجميع")</h2>" <<< "$home" \
         && pass "accueil : titre « Des logiciels pour tous » ($lang)" || fail "accueil : titre de la section Solutions ($lang)"
-    grep -q 'id="contact" class="screen screen-mist cta"' <<< "$home" && pass "bandeau contact en bas de l'accueil ($lang)" || fail "bandeau contact ($lang)"
     expect "accueil : plus d'arbre des applications, aucun texte à fournir ($lang)" "0|0|0" \
         "$(grep -c 'id="arbre"\|class="tree' <<< "$home")|$(grep -c '<mark class="todo">' <<< "$home")|$(grep -c 'FOURNIR' <<< "$home")"
     why=$(sed -n '/aria-labelledby="why-title"/,/<\/section>/p' <<< "$home")
@@ -258,26 +270,25 @@ expect "couverture_belles_manieres.webp servie" 200 "$(curl -s -o /dev/null -w '
 echo "2 nonies. Solutions : un produit par ligne, seulement ceux de VISIBLE_PRODUCTS (Connect, Zayn)"
 grep -q '/solutions.php?lang=fr</loc>' <<< "$sitemap" && pass "page Solutions dans le plan du site" || fail "page Solutions absente du plan du site"
 for lang in fr en ar; do
-    home=$(curl -s "$FULL_URL/?lang=$lang")
-    nav=$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home")
+    nav=$(curl -s "$FULL_URL/contact.php?lang=$lang" | sed -n '/<nav class="nav-desktop"/,/<\/nav>/p')
     grep -q "href=\"solutions.php?lang=$lang\">$(by_lang "$lang" "Solutions" "Solutions" "الحلول")<" <<< "$nav" && pass "menu : Solutions mène à solutions.php ($lang)" || fail "menu : lien Solutions ($lang)"
     for page in solutions.php; do
         html=$(curl -s "$BASE_URL/$page?lang=$lang")
         # Décision de Marwan du 22/12/2026 : Connect et Zayn seulement, plus aucune pastille « Confidentiel ».
         expect "lignes Connect et Zayn seulement, aucune confidentielle (${page:-index}, $lang)" "connect|zayn|0" \
-            "$(grep -oE '<article id="product-[a-z]+" class="product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")"
+            "$(grep -oE '<article id="product-[a-z]+" class="band product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")"
         # Logo officiel de chaque solution : nom en minuscules, point à la couleur du site, nom lisible par les lecteurs d'écran.
         expect "logos officiels connect. et zayn. (${page:-index}, $lang)" "connect|zayn" \
             "$(grep -oE '<span class="product-logo product-logo-([a-z]+)" dir="ltr" aria-hidden="true">([a-z]+)<span class="product-logo-dot">\.</span></span><span class="visually-hidden">[A-Za-z]+</span>' <<< "$html" | sed -E 's/.*product-logo-([a-z]+)".*>([a-z]+)<span class="product-logo-dot.*/\1 \2/' | awk '$1 == $2 { print $1 }' | paste -sd '|' -)"
         zayn=$(sed -n '/id="product-zayn"/,/<\/article>/p' <<< "$html")
         expect "ligne Zayn : catégorie, texte, lien vers son site avec ?lang= et ?via=launcher, jamais une illustration (${page:-index}, $lang)" "1|1|1|0" \
-            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, du CM1 à la 3e, pour les élèves de Djibouti." "The online school, from CM1 to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c '<picture>' <<< "$zayn")"
+            "$(grep -c "<p class=\"eyebrow eyebrow-sol product-cat\">$(by_lang "$lang" "Éducation" "Education" "التعليم")</p>" <<< "$zayn")|$(grep -cF "<p class=\"product-text\">$(by_lang "$lang" "L&apos;école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti." "The online school, from 4e année to 3e, for pupils in Djibouti." "المدرسة الإلكترونية، من السنة الرابعة (4e année) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.")</p>" <<< "$zayn")|$(grep -c "href=\"https://zayn.noorwan.com?lang=$lang&amp;via=launcher\" rel=\"noopener\"" <<< "$zayn")|$(grep -c '<picture>' <<< "$zayn")"
         grep -q '\.product-logo-zayn \.product-logo-dot' public/assets/css/site.css && grep -q -- '--site-zayn: #C2412D;' public/assets/css/site.css \
             && pass "point de Zayn à sa couleur #C2412D (${page:-index}, $lang)" || fail "couleur du point de Zayn (${page:-index}, $lang)"
         # Carte de chaque produit à la couleur de son site (demande de Marwan du 20/12/2026) : classe product-row-<clé>, couleur
         # de la charte en clair et en sombre (--card-<clé>) ; le bleu de Connect est le même dans ses deux thèmes (trois fois).
         expect "cartes à la couleur de leur site : Connect, Zayn (${page:-index}, $lang)" "connect|zayn|3|2|1|2" \
-            "$(grep -oE '<article id="product-[a-z]+" class="product-row product-row-[a-z]+' <<< "$html" | sed -E 's/.*product-row-([a-z]+)$/\1/' | paste -sd '|' -)|$(grep -c -- '--card-connect: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--card-connect-text: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #FF8A70;' public/assets/css/site.css)"
+            "$(grep -oE '<article id="product-[a-z]+" class="band product-row product-row-[a-z]+' <<< "$html" | sed -E 's/.*product-row-([a-z]+)$/\1/' | paste -sd '|' -)|$(grep -c -- '--card-connect: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--card-connect-text: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--card-zayn: #FF8A70;' public/assets/css/site.css)"
         # Noorwan Connect, produit de Solutions (20/11/2026) : même gabarit de ligne, nom en lettres latines, introduction de /connect,
         # catégorie « Numérique » (décision de Marwan, 20/11/2026), « En savoir plus » vers sa page, illustration du haut de sa page.
         card=$(sed -n '/id="product-connect"/,/<\/article>/p' <<< "$html")
@@ -597,6 +608,18 @@ expect "aucun produit confidentiel dans les fichiers texte de public/ ni dans le
 expect "liste unique des produits montrés" "connect,zayn" "$("$PHP" -r 'require "app/bootstrap.php"; echo implode(",", VISIBLE_PRODUCTS);' 2>&1)"
 
 echo "2 septdecies. Page Noorwan Connect (/connect)"
+for lang in fr en ar; do
+    expect "page Connect : aucun commentaire de travail servi, plus de rendez-vous, cours de l'enfant ($lang)" "0|0|1" \
+        "$(curl -s "$FULL_URL/connect?lang=$lang" | grep -ciE '<!--|maestro|valider')|$(curl -s "$FULL_URL/connect?lang=$lang" | grep -ciE 'rendez-vous|appointment|موعد')|$(curl -s "$FULL_URL/connect?lang=$lang" | grep -cE "$(by_lang "$lang" "Suivre les cours de votre enfant, suivre une demande" "Follow your child.{1,6}s lessons, follow a request" "متابعة دروس طفلك أو متابعة طلب")")"
+done
+# Contrôle de mise en ligne (deploy.yml) : en production, noindex sur la page d'attente seulement, jamais sur une page intérieure.
+start_site PROD_SOON_URL true APP_ENV=production
+start_site PROD_FULL_URL false APP_ENV=production
+robots_tag() { curl -s -D - -o /dev/null "$1" | grep -ci '^x-robots-tag:'; }
+expect "production : page d'attente en noindex, page intérieure et accueil complet indexables" "1|1|0|0" \
+    "$(curl -s "$PROD_SOON_URL/" | grep -c '<body class="page-soon">')|$(robots_tag "$PROD_SOON_URL/")|$(robots_tag "$PROD_SOON_URL/solutions.php")|$(robots_tag "$PROD_FULL_URL/")"
+expect "deploy.yml : accueil dispensé seulement quand la page d'attente est servie, page intérieure contrôlée" "1|1" \
+    "$(grep -c "grep -q '<body class=\"page-soon\">' <<< \"\$home\"" .github/workflows/deploy.yml)|$(grep -c 'pages="/solutions.php"' .github/workflows/deploy.yml)"
 grep -q '/connect?lang=fr</loc>' <<< "$sitemap" && pass "page Noorwan Connect dans le plan du site" || fail "page Noorwan Connect absente du plan du site"
 expect "connect.php reste servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/connect.php?lang=fr")"
 grep -q '^    RewriteRule ^connect$ connect.php \[L\]$' public/.htaccess && pass ".htaccess : /connect réécrite vers connect.php" || fail ".htaccess : réécriture de /connect absente"
@@ -759,7 +782,7 @@ for base in hero universe-consulting universe-solutions universe-edition step-fi
 done
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")
-    expect "accueil : sept illustrations décoratives ($lang)" 7 "$(grep -cE '<img class="illus" src="assets/img/(hero|universe-(consulting|solutions)|connect-hero|step-(field|build|improve))\.svg" alt=""' <<< "$home")"
+    expect "accueil : six illustrations décoratives ($lang)" 6 "$(grep -cE '<img class="illus" src="assets/img/(hero|universe-(consulting|solutions)|step-(field|build|improve))\.svg" alt=""' <<< "$home")"
     expect "méthode : trois étapes ($lang)" 3 "$(sed -n '/id="methode"/,/<\/section>/p' <<< "$home" | grep -c '<span class="method-num"')"
     # Photo de contact (v7) : bandeau de l'accueil (chargée à la demande), texte alternatif traduit.
     # Depuis le 21/11/2026, la page Contact la porte en fond de son en-tête (contrôlé avec les photos d'en-tête).
@@ -780,13 +803,10 @@ for id in strategy marketing ecommerce web training; do
     expect "expertises/$id-dark.svg : trait, accent et pastille sombres" "1|1|1|0" \
         "$(grep -c '#CDB98A' "public/assets/img/expertises/$id-dark.svg")|$(grep -c '#E6D3A3' "public/assets/img/expertises/$id-dark.svg")|$(grep -c 'fill="#2A2A2C"' "public/assets/img/expertises/$id-dark.svg")|$(grep -ciE '#(A8915F|6F5B2E|F3EEE3)' "public/assets/img/expertises/$id-dark.svg")"
 done
-# Bandes des produits (pleine largeur, 20/12/2026) : une colonne au téléphone, deux dès 900 px, capture côté fin une bande
-# sur deux, par l'ordre de la grille (aucun left ni right : juste en arabe sans feuille séparée).
-rows900=$(sed -n '/^@media (min-width: 900px) {$/,/^}$/p' public/assets/css/site.css)
-grep -q '^    \.product-row:nth-child(even) \.product-row-visual {$' <<< "$rows900" && grep -q '^        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);$' <<< "$(sed -n '/^    \.product-row-inner {$/,/^    }$/p' <<< "$rows900")" \
-    && pass "bandes des produits : deux colonnes dès 900 px, capture en alternance" || fail "alternance des bandes des produits"
-expect "bandes des produits : pleine largeur, contenu dans .product-row-inner" "1|1" \
-    "$(sed -n '/^\.product-rows {$/,/^}$/p' public/assets/css/site.css | grep -c '^    width: 100%;$')|$(grep -c '^\.product-row-inner {$' public/assets/css/site.css)"
+# Gabarit commun des sections (22/12/2026) : une colonne au téléphone, deux égales dès 900 px, visuel côté début avec .band-flip.
+band_css=$(sed -n "/Gabarit commun d'une section/,/Page Connect : l'illustration ferme/p" public/assets/css/site.css)
+expect "gabarit .band : deux colonnes dès 900 px, visuel en alternance, contenu de 1120 px, propriétés logiques" "1|1|1|1|0" \
+    "$(grep -c '@media (min-width: 900px)' <<< "$band_css")|$(grep -c 'grid-template-columns: repeat(2, minmax(0, 1fr));' <<< "$band_css")|$(grep -A1 '\.band-flip \.band-visual {' <<< "$band_css" | grep -c 'order: -1;')|$(grep -c -- '--content: 1120px;' public/assets/css/site.css)|$(grep -cE '(margin|padding|border)-(left|right)|[^-](left|right):|text-align: (left|right)' <<< "$band_css")"
 expect "lignes des produits : propriétés logiques seulement" 0 "$(sed -n '/Produits de Solutions : une bande pleine largeur par produit/,/^\.badge-confidential {$/p' public/assets/css/site.css | grep -cE '(margin|padding|border)-(left|right)|[^-](left|right):|text-align: (left|right)')"
 if grep -qE '\.(products|product|glyph|product-dark|product-light|inteek-visual)( |,|\{|:)' public/assets/css/site.css; then fail "anciens styles de la grille des produits encore présents"; else pass "anciens styles de la grille des produits retirés"; fi
 if grep -qE '\[dir="rtl"\][^{]*\.expertise-icon' public/assets/css/site.css; then fail "pictogrammes des expertises retournés en arabe"; else pass "pictogrammes des expertises sans miroir en arabe"; fi
@@ -878,7 +898,7 @@ for lang in fr en ar; do
     done
     home=$(curl -s "$FULL_URL/?lang=$lang")
     expect "accueil : aucun onglet actif dans la barre, « Accueil » actif dans le volet ($lang)" "0|1" \
-        "$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home" | grep -c 'aria-current="page"')|$(sed -n '/<nav id="nav-mobile"/,/<\/nav>/p' <<< "$home" | grep -c "href=\"./?lang=$lang\" aria-current=\"page\"")"
+        "$(sed -n '/<nav class="nav-desktop"/,/<\/nav>/p' <<< "$home" | grep -c 'aria-current="page"')|$(sed -n '/<nav id="nav-mobile"/,/<\/nav>/p' <<< "$home" | grep -c "href=\"#top\" aria-current=\"page\"")"
     expect "titre « Une même exigence, quel que soit le projet » ($lang)" 1 "$(grep -c "id=\"why-title\" class=\"h2\">$(by_lang "$lang" "Une même exigence, quel que soit le projet" "One standard, whatever the project" "معيار واحد، أيًّا كان المشروع")<" <<< "$home")"
     for page in "" consulting; do
         if curl -s "$BASE_URL/$page?lang=$lang" | grep -qiE 'trois (métiers|univers)|three (trades|areas|worlds)|ثلاث مهن|ثلاثة مجالات'; then fail "« trois métiers » ou « trois univers » encore sur /$page ($lang)"; else pass "ni « trois métiers » ni « trois univers » sur /$page ($lang)"; fi
@@ -890,7 +910,7 @@ for lang in fr en ar; do
     # Visuels de Solutions (20/12/2026) : de vraies captures d'écran, jamais une illustration ni un miroir. Une bande sans
     # capture déposée n'a que son texte (product-row-text), sans place vide.
     expect "Solutions : aucune illustration ni miroir, bandes sans capture en texte seul ($lang)" "0|0|$(for k in connect zayn; do [[ -f public/assets/img/ecrans/$k-390.webp && -f public/assets/img/ecrans/$k-780.webp ]] || echo x; done | wc -l | tr -d ' ')" \
-        "$(sed -n '/<section class="products-section/,/<\/section>/p' <<< "$html" | grep -c '<picture>\|\.svg')|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="product-row product-row-[a-z]* product-row-text"' <<< "$html")"
+        "$(sed -n '/<section class="products-section/,/<\/section>/p' <<< "$html" | grep -c '<picture>\|\.svg')|$(grep -c 'mirror-rtl' <<< "$html")|$(grep -c 'class="band product-row product-row-[a-z]* band-text"' <<< "$html")"
 done
 if "$PHP" -r 'exit(function_exists("imagewebp") ? 0 : 1);'; then
     SCREEN_DIR=$(mktemp -d)
@@ -901,13 +921,13 @@ if "$PHP" -r 'exit(function_exists("imagewebp") ? 0 : 1);'; then
     for lang in fr en ar; do
         html=$(screen_render "$SCREEN_DIR" "$lang")
         alt=$(by_lang "$lang" "Capture d&apos;écran de Zayn sur un téléphone : son accueil." "Screenshot of Zayn on a phone: its home page." "لقطة شاشة لتطبيق")
-        img='<div class="product-row-visual"><div class="phone"><img src="assets/img/ecrans/zayn-390.webp" srcset="assets/img/ecrans/zayn-390.webp 390w, assets/img/ecrans/zayn-780.webp 780w" sizes="(min-width: 900px) 300px, 260px" alt="'
+        img='<div class="band-visual"><div class="phone"><img src="assets/img/ecrans/zayn-390.webp" srcset="assets/img/ecrans/zayn-390.webp 390w, assets/img/ecrans/zayn-780.webp 780w" sizes="(min-width: 900px) 300px, 260px" alt="'
         expect "Solutions avec captures : deux téléphones, srcset, alt traduit, dimensions, aucune bande en texte seul ($lang)" "2|1|2|0" \
-            "$(grep -c '<div class="phone"><img' <<< "$html")|$(grep -F "$img" <<< "$html" | grep -cF "$alt")|$(grep -c 'width="390" height="844" loading="lazy" decoding="async"></div>' <<< "$html")|$(grep -c 'product-row-text' <<< "$html")"
+            "$(grep -c '<div class="phone"><img' <<< "$html")|$(grep -F "$img" <<< "$html" | grep -cF "$alt")|$(grep -c 'width="390" height="844" loading="lazy" decoding="async"></div>' <<< "$html")|$(grep -c 'band-text' <<< "$html")"
     done
     rm -f "$SCREEN_DIR/connect-780.webp"
     expect "une seule largeur de capture déposée : bande Connect en texte seul" "1|1" \
-        "$(screen_render "$SCREEN_DIR" fr | grep -c 'class="product-row product-row-connect product-row-text"')|$(screen_render "$SCREEN_DIR" fr | grep -c '<div class="phone">')"
+        "$(screen_render "$SCREEN_DIR" fr | grep -c 'class="band product-row product-row-connect band-text"')|$(screen_render "$SCREEN_DIR" fr | grep -c '<div class="phone">')"
     rm -rf "$SCREEN_DIR"
 else
     pass "GD sans WebP : contrôle des captures avec images d'essai ignoré"
@@ -923,7 +943,7 @@ expect "« À FOURNIR » dans lang/ : texte alternatif de la photo d'en-tête re
 expect "« À FOURNIR » dans lang/ : rien d'autre" 3 "$(cat lang/*.php | grep -c 'À FOURNIR')"
 for lang in fr en ar; do
     expect "texte alternatif de la photo d'en-tête de Solutions écrit ($lang)" 1 \
-        "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : deux personnes assemblent des écrans d\\'application et des modules reliés entre eux." "Illustration: two people assemble app screens and connected modules." "رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.")'," "lang/$lang.php")"
+        "$(grep -cF "'hero_alt' => '$(by_lang "$lang" "Illustration : des cubes bleus et transparents assemblés autour d\\'un cube lumineux, reliés à trois pictogrammes." "Illustration: blue and transparent cubes assembled around a glowing cube, connected to three icons." "رسم توضيحي: مكعبات زرقاء وشفافة مجمّعة حول مكعب مضيء ومتصلة بثلاثة رموز.")'," "lang/$lang.php")"
 done
 for lang in fr en ar; do
     home=$(curl -s "$FULL_URL/?lang=$lang")
@@ -936,8 +956,8 @@ for lang in fr en ar; do
     expect "accueil : plus de phrase qui nomme conseil, logiciel et édition ($lang)" 0 "$(grep -cE "$removed" <<< "$home")"
     expect "méthode : plus de paragraphe d'introduction ($lang)" 0 "$(sed -n '/id="methode"/,/<\/section>/p' <<< "$home" | grep -c '<p class="lead">')"
     # Ordre du document = ordre sur téléphone : titre, puis photo.
-    expect "bandeau de contact : titre puis photo ($lang)" "cta-title|cta-visual" \
-        "$(sed -n '/class="screen screen-mist cta"/,/<\/section>/p' <<< "$home" | grep -oE 'id="cta-title"|class="cta-visual"' | sed -E 's/(id|class)="([^"]+)"/\2/' | paste -sd '|' -)"
+    expect "bandeau de contact : titre puis photo ($lang)" "contact-title|cta-visual" \
+        "$(sed -n '/id="contact" class="band/,/<\/section>/p' <<< "$home" | grep -oE 'id="contact-title"|class="cta-visual"' | sed -E 's/(id|class)="([^"]+)"/\2/' | paste -sd '|' -)"
 done
 sed -n '/@media (min-width: 768px) {/,/^}/p' public/assets/css/site.css | grep -A3 '\.wrap-photo > \.cta-visual' | grep -q 'order: -1' \
     && pass "à partir de 768 px, la photo repasse au-dessus du titre" || fail "ordre de la photo sur grand écran"
@@ -1293,7 +1313,7 @@ for lang in fr en ar; do
     if grep -qiE '#5B34C7|onepay|noor([^w]|$)|cerebro' <<< "$(without_launcher <<< "$soon")"; then fail "page d'attente : OnePay, Noor ou Cerebro hors du lanceur ($lang)"; else pass "page d'attente : ni OnePay, ni Noor, ni Cerebro hors du lanceur ($lang)"; fi
     full=$(curl -s "$FULL_URL/?lang=$lang")
     expect "COMING_SOON=false : accueil complet, sans page d'attente ($lang)" "1|0|1" \
-        "$(grep -c '<section id="top" class="screen hero"' <<< "$full")|$(grep -c 'class="soon' <<< "$full")|$(grep -c 'class="menu-toggle"' <<< "$full")"
+        "$(grep -c '<section id="top" class="band hero"' <<< "$full")|$(grep -c 'class="soon' <<< "$full")|$(grep -c 'class="menu-toggle"' <<< "$full")"
     for page in contact.php connect edition.php mentions-legales.php; do
         html=$(curl -s "$SOON_URL/$page?lang=$lang")
         expect "page d'attente : /$page joignable, en-tête complet ($lang)" "200|1|0" \
@@ -1347,7 +1367,7 @@ expect "PREVIEW_TOKEN trop court ou vide : aperçu fermé" "0|0" \
     "$(curl -si "$PREVIEW_SHORT_URL/?apercu=court" | set_cookie | grep -c .)|$(curl -si "$SOON_URL/?apercu=x" | set_cookie | grep -c .)"
 shown=$(curl -s -b "$cookie" "$PREVIEW_URL/?lang=fr")
 expect "avec le cookie : accueil complet, bandeau « Aperçu » et « Quitter l'aperçu » sans le jeton" "1|0|1|1|0" \
-    "$(grep -c '<section id="top" class="screen hero"' <<< "$shown")|$(grep -c 'class="soon' <<< "$shown")|$(grep -c '<p class="preview-bar" role="status"><span class="preview-label">Aperçu</span> <a class="preview-leave" href="./?lang=fr&amp;apercu=fin">Quitter l&apos;aperçu</a></p>' <<< "$shown")|$(grep -c '<meta name="robots"' <<< "$shown")|$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$shown")"
+    "$(grep -c '<section id="top" class="band hero"' <<< "$shown")|$(grep -c 'class="soon' <<< "$shown")|$(grep -c '<p class="preview-bar" role="status"><span class="preview-label">Aperçu</span> <a class="preview-leave" href="./?lang=fr&amp;apercu=fin">Quitter l&apos;aperçu</a></p>' <<< "$shown")|$(grep -c '<meta name="robots"' <<< "$shown")|$(grep -c "$PREVIEW_TEST_TOKEN" <<< "$shown")"
 expect "avec le cookie : hors des moteurs, jamais en cache" "X-Robots-Tag: noindex|Cache-Control: private, no-store" \
     "$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^X-Robots-Tag:' | tr -d '\r')|$(curl -sI -b "$cookie" "$PREVIEW_URL/?lang=fr" | grep -i '^Cache-Control:' | tr -d '\r')"
 expect "avec le cookie : bandeau aussi sur les autres pages" 1 "$(curl -s -b "$cookie" "$PREVIEW_URL/contact.php?lang=fr" | grep -c 'class="preview-bar"')"

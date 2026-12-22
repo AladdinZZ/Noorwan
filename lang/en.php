@@ -147,7 +147,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Digital', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Human resources', 'name' => 'Inteek', 'text' => 'From hiring to team management, HR made simple.', 'confidential' => false],
-            'zayn' => ['cat' => 'Education', 'name' => 'Zayn', 'text' => 'The online school, from CM1 to 3e, for pupils in Djibouti.', 'confidential' => false],
+            'zayn' => ['cat' => 'Education', 'name' => 'Zayn', 'text' => 'The online school, from 4e année to 3e, for pupils in Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Coming soon',
         'soon' => ['Real estate', 'Shopping'],
@@ -243,7 +243,7 @@ return [
         'already' => 'I already have an account',
         'personal_tag' => 'For individuals',
         'personal_h' => 'Sign in everywhere with the same account',
-        'personal_text' => 'Book an appointment, follow a request: on every website of the group, "Continue with Noorwan" lets you in without creating a new account.',
+        'personal_text' => 'Follow your child\'s lessons, follow a request: on every website of the group, "Continue with Noorwan" lets you in without creating a new account.',
         'personal_points' => [
             ['title' => 'One tap to sign in', 'text' => 'Already signed in on your phone? You enter another website of the group without typing a code again.'],
             ['title' => 'Your details in one place', 'text' => 'Your name, number and language are changed once, in your account, for every website.'],
@@ -296,7 +296,7 @@ return [
     // Solutions page: TEXTES A VALIDER PAR MARWAN. Title comes from the home page (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
-        'hero_alt' => 'Illustration: two people assemble app screens and connected modules.',
+        'hero_alt' => 'Illustration: blue and transparent cubes assembled around a glowing cube, connected to three icons.',
         // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026).
         'screen_alt' => [
             'connect' => 'Screenshot of Connect on a phone: its presentation page.',

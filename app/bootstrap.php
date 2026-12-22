@@ -157,7 +157,10 @@ function app_screen(string $key): string
         return '';
     }
 
-    return '<div class="phone"><img src="assets/img/ecrans/' . e($key) . '-' . min(SCREEN_SHOT_WIDTHS) . '.webp" srcset="' . e(implode(', ', $sources)) . '"'
+    // Capture recadrée en hauteur : le cadre de téléphone reste ouvert en bas (.phone-cut).
+    $class = $size[1] < 2 * $size[0] ? 'phone phone-cut' : 'phone';
+
+    return '<div class="' . $class . '"><img src="assets/img/ecrans/' . e($key) . '-' . min(SCREEN_SHOT_WIDTHS) . '.webp" srcset="' . e(implode(', ', $sources)) . '"'
         . ' sizes="(min-width: 900px) 300px, 260px" alt="' . t('solutions.screen_alt.' . $key) . '" width="' . $size[0] . '" height="' . $size[1]
         . '" loading="lazy" decoding="async"></div>';
 }

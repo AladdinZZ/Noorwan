@@ -147,7 +147,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'Numérique', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'Ressources humaines', 'name' => 'Inteek', 'text' => 'Du recrutement à la gestion des équipes, les RH simplifiées.', 'confidential' => false],
-            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne, du CM1 à la 3e, pour les élèves de Djibouti.', 'confidential' => false],
+            'zayn' => ['cat' => 'Éducation', 'name' => 'Zayn', 'text' => 'L\'école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti.', 'confidential' => false],
         ],
         'soon_label' => 'Bientôt',
         'soon' => ['Immobilier', 'Shopping'],
@@ -243,7 +243,7 @@ return [
         'already' => 'J\'ai déjà un compte',
         'personal_tag' => 'Pour les particuliers',
         'personal_h' => 'Entrez partout avec le même compte',
-        'personal_text' => 'Prendre un rendez-vous, suivre une demande : sur chaque site du groupe, « Continuer avec Noorwan » vous fait entrer sans créer de nouveau compte.',
+        'personal_text' => 'Suivre les cours de votre enfant, suivre une demande : sur chaque site du groupe, « Continuer avec Noorwan » vous fait entrer sans créer de nouveau compte.',
         'personal_points' => [
             ['title' => 'Un geste pour entrer', 'text' => 'Déjà connecté sur votre téléphone ? Vous entrez dans un autre site du groupe sans ressaisir de code.'],
             ['title' => 'Vos informations à un seul endroit', 'text' => 'Votre nom, votre numéro et votre langue se changent une fois, dans votre compte, pour tous les sites.'],
@@ -296,7 +296,7 @@ return [
     // Page Solutions : TEXTES A VALIDER PAR MARWAN. Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
-        'hero_alt' => 'Illustration : deux personnes assemblent des écrans d\'application et des modules reliés entre eux.',
+        'hero_alt' => 'Illustration : des cubes bleus et transparents assemblés autour d\'un cube lumineux, reliés à trois pictogrammes.',
         // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026).
         'screen_alt' => [
             'connect' => 'Capture d\'écran de Connect sur un téléphone : sa page de présentation.',

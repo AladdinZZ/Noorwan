@@ -577,3 +577,14 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
   - univers Solutions (accueil) : « Des logiciels pour les tâches qui reviennent chaque jour. Sur téléphone d'abord, en trois langues. » (EN « Software for the tasks that come back every day. Phone first, in three languages. », AR « برمجيات للمهام التي تتكرر كل يوم. للهاتف أولًا، بثلاث لغات. ») : la liste des métiers est retirée ;
   - description de la page Solutions pour les moteurs : « Des logiciels pour les entreprises, conçus pour le téléphone d'abord et disponibles en trois langues. » (de même en anglais et en arabe).
 - Textes juridiques : aucun produit n'y est nommé, rien changé.
+
+## État du site au 22/12/2026 (accueil en une page, branche `feat/accueil-une-page`, à relire avant fusion)
+
+- Ordre de l'accueil : « Une vision claire. Des étapes concrètes. » · 01 Consulting · 02 Solutions · Connect · Zayn · De l'idée à l'action · Pourquoi Noorwan · Un projet en tête ? (avec le formulaire de la page Contact). Aucun texte nouveau : tous viennent de `lang/*.php`.
+- Connect n'a plus qu'une présentation sur l'accueil (sa bande) ; « Un seul compte pour tous les services Noorwan » reste sur `/connect`.
+- Visuels : dessins existants pour le haut de page, Consulting, Solutions et la méthode ; vraies captures pour Connect et Zayn ; photo de réunion pour le contact ; aucun pour « Pourquoi Noorwan ».
+- **À fournir par Marwan** : la mention de la version d'essai de Zayn (« Bêta »), en français, anglais et arabe ; aucun texte validé n'existe, rien n'est affiché.
+- L'accueil public reste la page d'attente (`COMING_SOON`).
+- Page `/connect`, « Pour les particuliers » : « Suivre les cours de votre enfant, suivre une demande » remplace « Prendre un rendez-vous, suivre une demande » (texte donné par Maestro ; EN « Follow your child's lessons, follow a request », AR « متابعة دروس طفلك أو متابعة طلب », traductions à relire).
+- Zayn : « L'école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti. » (EN « from 4e année to 3e », AR « من السنة الرابعة (4e année) إلى السنة الثالثة (3e) », à relire). Décision de Marwan du 22/12/2026 : le CM1 s'appelle 4e année ; remplace « du CM1 à la 3e ».
+- Texte de remplacement de l'image de Solutions : il décrit maintenant ce qu'elle montre (des cubes reliés à trois pictogrammes), dans les trois langues.

@@ -24,6 +24,7 @@ from playwright.sync_api import sync_playwright
 
 # Pages publiques seulement, celles des produits montrés (VISIBLE_PRODUCTS, app/bootstrap.php).
 PAGES = {
+    # Connect : à recadrer au-dessus de la phrase qui nomme d'autres produits tant qu'ils sont confidentiels (390 x 530).
     'connect': 'https://compte.noorwan.com/?lang=fr',
     'zayn': 'https://zayn.noorwan.com/?lang=fr',
 }

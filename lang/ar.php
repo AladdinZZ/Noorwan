@@ -155,7 +155,7 @@ return [
             'reserva' => ['cat' => 'eBusiness', 'name' => 'Reserva', 'text' => '', 'confidential' => true],
             'connect' => ['cat' => 'رقمي', 'name' => 'Connect', 'text' => '', 'confidential' => false],
             'inteek' => ['cat' => 'الموارد البشرية', 'name' => 'Inteek', 'text' => 'من التوظيف إلى إدارة الفرق، موارد بشرية مبسطة.', 'confidential' => false],
-            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية، من الرابعة ابتدائي (CM1) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.', 'confidential' => false],
+            'zayn' => ['cat' => 'التعليم', 'name' => 'Zayn', 'text' => 'المدرسة الإلكترونية، من السنة الرابعة (4e année) إلى السنة الثالثة (3e)، لتلاميذ جيبوتي.', 'confidential' => false],
         ],
         'soon_label' => 'قريبًا',
         'soon' => ['العقارات', 'التسوق'],
@@ -256,7 +256,7 @@ return [
         'already' => 'لديّ حساب بالفعل',
         'personal_tag' => 'للأفراد',
         'personal_h' => 'ادخل إلى كل المواقع بالحساب نفسه',
-        'personal_text' => "حجز موعد أو متابعة طلب: في كل موقع من مواقع المجموعة، يتيح لك زر «المتابعة باستخدام \u{2066}Noorwan\u{2069}» الدخول دون إنشاء حساب جديد.",
+        'personal_text' => "متابعة دروس طفلك أو متابعة طلب: في كل موقع من مواقع المجموعة، يتيح لك زر «المتابعة باستخدام \u{2066}Noorwan\u{2069}» الدخول دون إنشاء حساب جديد.",
         'personal_points' => [
             ['title' => 'دخول بلمسة واحدة', 'text' => 'أنت متصل على هاتفك؟ تدخل إلى موقع آخر من مواقع المجموعة دون إعادة إدخال الرمز.'],
             ['title' => 'معلوماتك في مكان واحد', 'text' => 'اسمك ورقمك ولغتك تُعدَّل مرة واحدة في حسابك، لجميع المواقع.'],
@@ -310,7 +310,7 @@ return [
     // Le titre est celui de l'accueil (home.sol_h).
     'solutions' => [
         // Texte alternatif de la photo d'en-tête (solutions-hero), à écrire quand Marwan dépose l'image.
-        'hero_alt' => 'رسم توضيحي: شخصان يجمّعان شاشات تطبيقات ووحدات مترابطة.',
+        'hero_alt' => 'رسم توضيحي: مكعبات زرقاء وشفافة مجمّعة حول مكعب مضيء ومتصلة بثلاثة رموز.',
         // Textes alternatifs des captures d'écran des applications (assets/img/ecrans, 20/12/2026). À relire.
         'screen_alt' => [
             'connect' => "لقطة شاشة لتطبيق \u{2066}Connect\u{2069} على هاتف: صفحة التعريف به.",

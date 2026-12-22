@@ -138,11 +138,25 @@ jobs:
             echo "$SITE_URL$path : HTTP $code"
             test "$code" = "200"
           done
-          # Production : le site doit rester indexable. Un X-Robots-Tag signale un .env sans APP_ENV=production.
-          if curl -sI "$SITE_URL/" | grep -qi '^x-robots-tag:'; then
-            echo "::error::En-tête X-Robots-Tag présent sur $SITE_URL : APP_ENV doit valoir production."
-            exit 1
+          # Production : le site doit rester indexable. Un X-Robots-Tag sur une page intérieure signale un .env sans
+          # APP_ENV=production. L'accueil fait exception tant qu'il sert la page d'attente (COMING_SOON), qui se tient
+          # elle-même hors des moteurs ; dès que l'accueil complet est servi, il est contrôlé comme les autres.
+          pages="/solutions.php"
+          home=$(curl -s "$SITE_URL/")
+          if grep -q '<body class="page-soon">' <<< "$home"; then
+            echo "Page d'attente servie : noindex attendu sur l'accueil."
+          else
+            pages="/ $pages"
           fi
+          for path in $pages; do
+            headers=$(curl -s -D - -o /dev/null "$SITE_URL$path")
+            grep -qE '^HTTP/[0-9.]+ 200' <<< "$headers" || { echo "::error::$SITE_URL$path ne répond pas 200."; exit 1; }
+            if grep -qi '^x-robots-tag:' <<< "$headers"; then
+              echo "::error::En-tête X-Robots-Tag présent sur $SITE_URL$path : APP_ENV doit valoir production."
+              exit 1
+            fi
+            echo "$SITE_URL$path : indexable"
+          done
           # Une seule adresse publique : www renvoie en 301 vers noorwan.com.
           www=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' https://www.noorwan.com/)
           echo "https://www.noorwan.com/ : $www"
