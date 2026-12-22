@@ -585,3 +585,6 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
 - Visuels : dessins existants pour le haut de page, Consulting, Solutions et la méthode ; vraies captures pour Connect et Zayn ; photo de réunion pour le contact ; aucun pour « Pourquoi Noorwan ».
 - **À fournir par Marwan** : la mention de la version d'essai de Zayn (« Bêta »), en français, anglais et arabe ; aucun texte validé n'existe, rien n'est affiché.
 - L'accueil public reste la page d'attente (`COMING_SOON`).
+- Page `/connect`, « Pour les particuliers » : « Suivre les cours de votre enfant, suivre une demande » remplace « Prendre un rendez-vous, suivre une demande » (texte donné par Maestro ; EN « Follow your child's lessons, follow a request », AR « متابعة دروس طفلك أو متابعة طلب », traductions à relire).
+- Zayn : « L'école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti. » (EN « from 4e année to 3e », AR « من السنة الرابعة (4e année) إلى السنة الثالثة (3e) », à relire). Décision de Marwan du 22/12/2026 : le CM1 s'appelle 4e année ; remplace « du CM1 à la 3e ».
+- Texte de remplacement de l'image de Solutions : il décrit maintenant ce qu'elle montre (des cubes reliés à trois pictogrammes), dans les trois langues.

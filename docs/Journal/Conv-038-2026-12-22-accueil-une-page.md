@@ -10,6 +10,8 @@ Branche : `feat/accueil-une-page` (repartie de `fix/seuls-connect-et-zayn`). Dem
 - Menu par ancres sur l'accueil ; le retour arrière ne rouvre plus le volet après une ancre.
 - Écarts à la charte commune corrigés : marge de 20 px au téléphone (16), contenu de 1080 px (1120), coins de 20 et 24 px des visuels (28), ombre portée du téléphone, pastille « Bientôt » de `/connect` en tirets (fond doux).
 - Images du manifeste refaites d'après le nouvel accueil.
+- Ajouts demandés par Maestro : commentaire de travail de `/connect` plus servi, « Prendre un rendez-vous » remplacé, contrôle de mise en ligne (`deploy.yml`) qui accepte `noindex` sur l'accueil seulement quand la page d'attente est servie et contrôle `/solutions.php`.
+- Zayn « de la 4e année à la 3e » et texte de remplacement de l'image de Solutions corrigé, dans les trois langues.
 
 ## Page de Gemini
 
@@ -20,7 +22,6 @@ Branche : `feat/accueil-une-page` (repartie de `fix/seuls-connect-et-zayn`). Dem
 ## Écarts laissés
 
 - Photos sous le texte en tête de Consulting, Solutions et Contact (la charte commune l'évite) : hors de l'accueil.
-- `solutions.hero_alt` décrit deux personnes ; l'image montre des cubes : texte à corriger par Marwan.
 
 ## Contrôles
 
