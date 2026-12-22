@@ -321,6 +321,33 @@ function launcher_sites(): array
     return array_values(array_filter($sites, static fn (array $item): bool => $item['current'] || product_visible($item['key'])));
 }
 
+/**
+ * Produits montrés sous « Bientôt » (page d'attente, demande de Marwan du 22/12/2026) : Zayn, puis Connect, parmi les
+ * seuls produits de VISIBLE_PRODUCTS. Connect : sa racine, qui se présente à un visiteur, dans la langue de la page.
+ */
+function coming_soon_products(): array
+{
+    $urls = array_column(launcher_sites(), 'url', 'key');
+    $items = [];
+    foreach (['zayn', 'connect'] as $key) {
+        if (!product_visible($key) || !isset($urls[$key])) {
+            continue;
+        }
+        $url = $key === 'connect' ? (string) preg_replace('#^(https://[^/]+).*$#', '$1/', $urls[$key]) : $urls[$key];
+        $items[] = ['key' => $key, 'name' => $key, 'url' => with_origin(with_lang($url), 'launcher')];
+    }
+
+    return $items;
+}
+
+/**
+ * Année de la ligne légale : la société naît en janvier 2027 (M-178), le site n'affiche donc jamais une année d'avant.
+ */
+function copyright_year(): int
+{
+    return max(2027, (int) date('Y'));
+}
+
 // Sections masquées pour l'instant (demande de Marwan du 15/12/2026) : le code, les textes et les pages restent dans le
 // dépôt, rien n'est rendu ni lié. « edition » : la section « Accompagnement et édition » de la page Consulting n'est pas
 // rendue, l'Édition quitte le volet du menu, le pied de page et le plan du site (décision de

@@ -1078,7 +1078,7 @@ for page in index.php consulting.php solutions.php edition.php connect.php conta
             "$(grep -c '<div id="menu-panel" class="panel-layer panel-start" data-panel>' <<< "$html")|$(grep -c '<div id="launcher-panel" class="panel-layer panel-end panel-launcher" data-panel>' <<< "$html")|$(grep -c '<div id="connect-panel" class="panel-layer panel-end" data-panel>' <<< "$html")|$(grep -c '<a class="panel-scrim" href="#" tabindex="-1" aria-hidden="true" data-panel-close></a>' <<< "$html")|$(grep -c "<a class=\"panel-close\" href=\"#\" data-panel-close><span class=\"visually-hidden\">$(by_lang "$lang" "Fermer" "Close" "إغلاق")</span>" <<< "$html")|$(grep -c 'role="dialog" aria-modal="true"' <<< "$html")"
         footer=$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' <<< "$html")
         expect "pied de page : logo et phrase, trois colonnes (Édition masquée), ligne légale (${page%.php}, $lang)" "1|1|3|1|1" \
-            "$(grep -c '<div class="footer-brand">' <<< "$footer")|$(grep -c "<p class=\"footer-tagline\">$(by_lang "$lang" "Des idées pour des solutions concrètes." "Ideas for concrete solutions." "أفكار من أجل حلول ملموسة.")</p>" <<< "$footer")|$(grep -c '<p class="footer-h">' <<< "$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$footer")")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(date +%Y) Noorwan SARL</p>" <<< "$footer")|$(grep -c "href=\"confidentialite.php?lang=$lang\"" <<< "$footer")"
+            "$(grep -c '<div class="footer-brand">' <<< "$footer")|$(grep -c "<p class=\"footer-tagline\">$(by_lang "$lang" "Des idées pour des solutions concrètes." "Ideas for concrete solutions." "أفكار من أجل حلول ملموسة.")</p>" <<< "$footer")|$(grep -c '<p class="footer-h">' <<< "$(sed -n '/<nav class="footer-cols"/,/<\/nav>/p' <<< "$footer")")|$(grep -c "<p class=\"footer-copy\" dir=\"ltr\">© $(y=$(date +%Y); echo $((y > 2027 ? y : 2027))) Noorwan SARL</p>" <<< "$footer")|$(grep -c "href=\"confidentialite.php?lang=$lang\"" <<< "$footer")"
         rendered=$(full "$page" "$lang")
         if grep -qE 'Noorwan( |&nbsp;|'$'\xc2\xa0'')Connect|Compte Noorwan|Noorwan Account|Continuer avec Noorwan Connect' <<< "$(sed -e 's/<[^>]*>//g' <<< "$rendered")"; then
             fail "texte « Noorwan Connect » ou « Compte Noorwan » affiché (${page%.php}, $lang)"
@@ -1302,12 +1302,14 @@ for lang in fr en ar; do
         "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+">' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)">/\1:\2/' | paste -sd '|' -)|$(grep -cE ' hidden[ >=]' <<< "$words")"
     expect "page d'attente : Bientôt, Coming soon, قريبًا, deux traits décoratifs, aucun signe entre eux ($lang)" "1|1|1|3|2|0" \
         "$(grep -c 'lang="fr" dir="ltr">Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr">Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl">قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")|$(grep -c '<span class="soon-sep" aria-hidden="true"></span>' <<< "$words")|$(grep -cE '·|—|–| - ' <<< "$words")"
-    expect "page d'attente : ni en-tête, ni lanceur, ni volets, ni lien d'évitement ($lang)" "0|0|0|0|0|0|0|0" \
-        "$(grep -c '<header' <<< "$soon")|$(grep -c 'lang-menu' <<< "$soon")|$(grep -c 'theme-toggle' <<< "$soon")|$(grep -c 'launcher' <<< "$soon")|$(grep -c 'class="menu-toggle"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c 'data-panel' <<< "$soon")|$(grep -c 'skip-link' <<< "$soon")"
-    expect "page d'attente : ni « © », ni Noorwan SARL, ni liens légaux, ni pied sans Tag Manager ($lang)" "0|0|0|0" \
-        "$(grep -c '©' <<< "$soon")|$(grep -c 'SARL' <<< "$soon")|$(grep -cE 'mentions-legales|confidentialite|cookies\.php' <<< "$soon")|$(grep -c '<footer' <<< "$soon")"
-    expect "page d'attente : aucun lien vers les autres pages du site, sauf les légales ($lang)" 0 \
-        "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect|contact\.php)[?#"]')"
+    expect "page d'attente : en-tête réduit à la langue, au thème et à la grille, sans menu, connexion ni autre volet ($lang)" "1|1|1|1|0|0|1|noorwan connect zayn" \
+        "$(grep -c '<header' <<< "$soon")|$(grep -c '<details class="lang-menu"' <<< "$soon")|$(grep -c '<button class="theme-toggle' <<< "$soon")|$(grep -c '<a class="launcher-toggle"' <<< "$soon")|$(grep -cE 'class="(menu-toggle|nav-desktop)"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c ' data-panel>' <<< "$soon")|$(grep -oE 'data-launcher-site="[a-z]+"' <<< "$soon" | cut -d'"' -f2 | paste -sd ' ' -)"
+    expect "page d'attente : pied du groupe, Contact seul, ligne légale 2027 et liens légaux, sans colonnes ($lang)" "1|1|1|1|1|0" \
+        "$(grep -c '<footer class="site-footer">' <<< "$soon")|$(grep -c "<p class=\"footer-contact\"><a href=\"contact.php?lang=$lang\">" <<< "$soon")|$(grep -cE '© 20[2-9][0-9] Noorwan SARL' <<< "$soon")|$(grep -c 'mentions-legales.php' <<< "$soon")|$(grep -c 'confidentialite.php' <<< "$soon")|$(grep -c 'footer-cols' <<< "$soon")"
+    expect "page d'attente : Zayn puis Connect sous les mots, logo au point de sa couleur et phrase ($lang)" "zayn connect|1|1" \
+        "$(grep -oE 'product-logo product-logo-[a-z]+' <<< "$soon" | sed 's/.*logo-//' | paste -sd ' ' -)|$(grep -c "$(by_lang "$lang" "Votre prof en poche" "Your teacher in your pocket" "معلّمك في جيبك")" <<< "$soon")|$(grep -c "$(by_lang "$lang" "Chez Noorwan, avec le même compte" "Everywhere at Noorwan, with the same account" "في كل مواقع Noorwan، بالحساب نفسه")" <<< "$soon")"
+    expect "page d'attente : aucun lien vers les autres pages du site, sauf Contact et les légales ($lang)" 0 \
+        "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect)[?#"]')"
     expect "page d'attente : ni texte à fournir, ni style ni script en ligne, barre d'installation ouverte d'elle-même ($lang)" "0|0|0|1" \
         "$(grep -cE 'FOURNIR|<mark class="todo">' <<< "$soon")|$(grep -c ' style=' <<< "$soon")|$(grep '<script' <<< "$soon" | grep -vc ' src=')|$(grep -c '<section id="install-bar" class="install-bar" aria-labelledby="install-bar-title" data-auto="1" hidden>' <<< "$soon")"
     if grep -qiE '#5B34C7|onepay|noor([^w]|$)|cerebro' <<< "$(without_launcher <<< "$soon")"; then fail "page d'attente : OnePay, Noor ou Cerebro hors du lanceur ($lang)"; else pass "page d'attente : ni OnePay, ni Noor, ni Cerebro hors du lanceur ($lang)"; fi
@@ -1322,8 +1324,8 @@ for lang in fr en ar; do
 done
 # Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
 soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
-expect "page d'attente avec Tag Manager : bandeau, volet, petit « Gérer les cookies » seul dans le pied, sans texte légal" "1|1|1|0|0" \
-    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<footer class="soon-foot">/,/<\/footer>/p' <<< "$soon_gtm" | grep -c '<a class="soon-foot-link" href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')|$(grep -c '©' <<< "$soon_gtm")|$(grep -c 'SARL' <<< "$soon_gtm")"
+expect "page d'attente avec Tag Manager : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
+    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' <<< "$soon_gtm" | grep -c '<a href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')"
 # Production : X-Robots-Tag noindex sur la page d'attente seulement (les autres pages restent indexables).
 start_site PROD_SOON_URL true APP_ENV=production
 robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
