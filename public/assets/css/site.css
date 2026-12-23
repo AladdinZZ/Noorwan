@@ -3045,49 +3045,16 @@ main:focus {
     pointer-events: none;
 }
 
-/* Les trois mots sur une ligne ; sous 360 px, un mot par ligne, centré. Trait fin entre deux mots, jamais de signe. */
+/* Signature du groupe sous le logo, sur une ligne. */
 .soon-line {
-    display: flex;
-    flex-wrap: nowrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.7em;
     margin: 0;
     color: var(--text);
-    font-size: clamp(18px, 5vw, 26px);
-    line-height: 1.5;
+    font-size: clamp(20px, 5.6vw, 30px);
+    letter-spacing: -0.01em;
+    line-height: 1.4;
 }
 
-.soon-word {
-    white-space: nowrap;
-}
-
-/* Trait fin entre deux mots : un élément à part, juste quel que soit le sens d'écriture du mot voisin. */
-.soon-sep {
-    flex: none;
-    width: 1px;
-    height: 1em;
-    background: var(--line-2);
-}
-
-/* Le mot arabe garde la police arabe du site, quelle que soit la langue de la page. */
-.soon-word:lang(ar) {
-    font-family: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Geeza Pro', sans-serif;
-    letter-spacing: 0;
-}
-
-@media (max-width: 359px) {
-    .soon-line {
-        flex-direction: column;
-        gap: 4px;
-    }
-
-    .soon-sep {
-        display: none;
-    }
-}
-
-/* Les deux produits publics sous les trois mots : logo du produit (point à sa couleur), phrase dessous ; l'un sous
+/* Les deux produits publics sous la signature : logo du produit (point à sa couleur), phrase dessous ; l'un sous
    l'autre au téléphone, côte à côte dès 640 px. */
 .soon-products {
     display: grid;
@@ -3130,20 +3097,19 @@ main:focus {
     }
 }
 
+/* Pied réduit à la ligne légale : ni trait ni grande marge au-dessus d'elle. */
+.page-soon .site-footer {
+    padding-block: 16px;
+}
+
+.page-soon .footer-bottom {
+    padding-block-start: 0;
+    border-block-start: 0;
+}
+
 /* En-tête réduit : les trois outils en fin de ligne. */
 .page-soon .header-tools {
     margin-inline-start: auto;
-}
-
-.footer-contact {
-    margin: 0 0 28px;
-}
-
-.footer-contact a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    color: var(--ink);
 }
 
 @media (prefers-reduced-motion: no-preference) {

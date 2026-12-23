@@ -94,11 +94,11 @@ return [
         'privacy' => 'الخصوصية',
         'cookies' => 'ملفات تعريف الارتباط',
     ],
-    // Page d'attente à la place de l'accueil (COMING_SOON, demande de Marwan du 01/12/2026). Le mot de chaque langue
-    // tourne sous le logo, quelle que soit la langue de la page (coming_soon_words()).
+    // Page d'attente à la place de l'accueil (COMING_SOON, demande de Marwan du 01/12/2026). La signature du
+    // groupe (« line ») est la même dans les trois langues (demande de Marwan du 23/12/2026).
     'soon' => [
-        'title' => 'قريبًا | Noorwan',
-        'word' => 'قريبًا',
+        'title' => 'Noorwan | Connecting Solutions',
+        'line' => 'Connecting Solutions',
         'zayn' => 'معلّمك في جيبك',
         'connect' => 'في كل مواقع Noorwan، بالحساب نفسه',
     ],

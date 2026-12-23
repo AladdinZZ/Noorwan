@@ -1285,7 +1285,7 @@ echo "8. Adresse d'un autre site avec la langue"
 expect "with_lang : ajout, & après une requête, avant l'ancre, sans doublon" "https://a.invalid?lang=fr|https://a.invalid/?x=1&lang=fr|https://a.invalid/p?lang=fr#s|https://a.invalid?lang=en" \
     "$("$PHP" -r 'require "app/bootstrap.php"; echo implode("|", [with_lang("https://a.invalid"), with_lang("https://a.invalid/?x=1"), with_lang("https://a.invalid/p#s"), with_lang("https://a.invalid?lang=en")]);' 2>&1)"
 
-echo "9. Page d'attente « Bientôt » (COMING_SOON, 01/12/2026)"
+echo "9. Page d'attente (COMING_SOON, 01/12/2026)"
 expect "COMING_SOON : vrai si absent ou vide, faux seulement avec false" "true|true|false|false|true" \
     "$(for value in "" true false FALSE 0; do env COMING_SOON="$value" "$PHP" -r 'require "app/bootstrap.php"; echo COMING_SOON ? "true" : "false";'; echo; done | paste -sd '|' -)"
 expect ".env.example : COMING_SOON=true" 1 "$(grep -c '^COMING_SOON=true$' .env.example)"
@@ -1293,22 +1293,18 @@ for lang in fr en ar; do
     soon=$(curl -s "$SOON_URL/?lang=$lang")
     expect "page d'attente servie ($lang)" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/?lang=$lang")"
     expect "page d'attente : titre, balise robots noindex, classe du corps ($lang)" "1|1|1" \
-        "$(grep -c "<title>$(by_lang "$lang" "Bientôt | Noorwan" "Coming soon | Noorwan" "قريبًا | Noorwan")</title>" <<< "$soon")|$(grep -c '<meta name="robots" content="noindex">' <<< "$soon")|$(grep -c '<body class="page-soon">' <<< "$soon")"
+        "$(grep -c "<title>$(by_lang "$lang" "Noorwan | Connecting Solutions" "Noorwan | Connecting Solutions" "Noorwan | Connecting Solutions")</title>" <<< "$soon")|$(grep -c '<meta name="robots" content="noindex">' <<< "$soon")|$(grep -c '<body class="page-soon">' <<< "$soon")"
     expect "page d'attente : logo de la charte au centre, point animé ($lang)" 1 \
         "$(grep -c '<h1 id="soon-title" class="soon-logo" dir="ltr" translate="no">noorwan<span class="soon-dot">.</span></h1>' <<< "$soon")"
-    words=$(sed -n '/<p class="soon-line">/,/<\/p>/p' <<< "$soon")
-    expect "page d'attente : les trois mots ensemble, langue de la page d'abord, aucun caché ($lang)" \
-        "$(by_lang "$lang" "fr:ltr|en:ltr|ar:rtl" "en:ltr|fr:ltr|ar:rtl" "ar:rtl|fr:ltr|en:ltr")|0" \
-        "$(grep -oE '<span class="soon-word" lang="[a-z]+" dir="[a-z]+">' <<< "$words" | sed -E 's/.*lang="([a-z]+)" dir="([a-z]+)">/\1:\2/' | paste -sd '|' -)|$(grep -cE ' hidden[ >=]' <<< "$words")"
-    expect "page d'attente : Bientôt, Coming soon, قريبًا, deux traits décoratifs, aucun signe entre eux ($lang)" "1|1|1|3|2|0" \
-        "$(grep -c 'lang="fr" dir="ltr">Bientôt</span>' <<< "$words")|$(grep -c 'lang="en" dir="ltr">Coming soon</span>' <<< "$words")|$(grep -c 'lang="ar" dir="rtl">قريبًا</span>' <<< "$words")|$(grep -c 'class="soon-word"' <<< "$words")|$(grep -c '<span class="soon-sep" aria-hidden="true"></span>' <<< "$words")|$(grep -cE '·|—|–| - ' <<< "$words")"
+    expect "page d'attente : signature du groupe, plus aucun « Bientôt » ($lang)" "1|0" \
+        "$(grep -c '<p class="soon-line" lang="en" dir="ltr" translate="no">Connecting Solutions</p>' <<< "$soon")|$(grep -cE 'Bientôt|Coming soon|قريبًا|soon-word' <<< "$soon")"
     expect "page d'attente : en-tête réduit à la langue, au thème et à la grille, sans menu, connexion ni autre volet ($lang)" "1|1|1|1|0|0|1|noorwan connect zayn" \
         "$(grep -c '<header' <<< "$soon")|$(grep -c '<details class="lang-menu"' <<< "$soon")|$(grep -c '<button class="theme-toggle' <<< "$soon")|$(grep -c '<a class="launcher-toggle"' <<< "$soon")|$(grep -cE 'class="(menu-toggle|nav-desktop)"' <<< "$soon")|$(grep -c 'class="account-toggle"' <<< "$soon")|$(grep -c ' data-panel>' <<< "$soon")|$(grep -oE 'data-launcher-site="[a-z]+"' <<< "$soon" | cut -d'"' -f2 | paste -sd ' ' -)"
-    expect "page d'attente : pied du groupe, Contact seul, ligne légale 2027 et liens légaux, sans colonnes ($lang)" "1|1|1|1|1|0" \
-        "$(grep -c '<footer class="site-footer">' <<< "$soon")|$(grep -c "<p class=\"footer-contact\"><a href=\"contact.php?lang=$lang\">" <<< "$soon")|$(grep -cE '© 20[2-9][0-9] Noorwan SARL' <<< "$soon")|$(grep -c 'mentions-legales.php' <<< "$soon")|$(grep -c 'confidentialite.php' <<< "$soon")|$(grep -c 'footer-cols' <<< "$soon")"
-    expect "page d'attente : Zayn puis Connect sous les mots, logo au point de sa couleur et phrase ($lang)" "zayn connect|1|1" \
+    expect "page d'attente : pied réduit à la ligne légale, sans logo, phrase, Contact ni colonnes ($lang)" "1|0|1|1|1|0" \
+        "$(grep -c '<footer class="site-footer">' <<< "$soon")|$(grep -cE 'footer-(brand|tagline|contact)|contact\.php' <<< "$soon")|$(grep -cE '© 20[2-9][0-9] Noorwan SARL' <<< "$soon")|$(grep -c 'mentions-legales.php' <<< "$soon")|$(grep -c 'confidentialite.php' <<< "$soon")|$(grep -c 'footer-cols' <<< "$soon")"
+    expect "page d'attente : Zayn puis Connect sous la signature, logo au point de sa couleur et phrase ($lang)" "zayn connect|1|1" \
         "$(grep -oE 'product-logo product-logo-[a-z]+' <<< "$soon" | sed 's/.*logo-//' | paste -sd ' ' -)|$(grep -c "$(by_lang "$lang" "Votre prof en poche" "Your teacher in your pocket" "معلّمك في جيبك")" <<< "$soon")|$(grep -c "$(by_lang "$lang" "Chez Noorwan, avec le même compte" "Everywhere at Noorwan, with the same account" "في كل مواقع Noorwan، بالحساب نفسه")" <<< "$soon")"
-    expect "page d'attente : aucun lien vers les autres pages du site, sauf Contact et les légales ($lang)" 0 \
+    expect "page d'attente : aucun lien vers les autres pages du site, sauf les légales ($lang)" 0 \
         "$(without_launcher <<< "$soon" | grep -cE 'href="(\./)?(consulting|solutions\.php|edition\.php|connect)[?#"]')"
     expect "page d'attente : ni texte à fournir, ni style ni script en ligne, barre d'installation ouverte d'elle-même ($lang)" "0|0|0|1" \
         "$(grep -cE 'FOURNIR|<mark class="todo">' <<< "$soon")|$(grep -c ' style=' <<< "$soon")|$(grep '<script' <<< "$soon" | grep -vc ' src=')|$(grep -c '<section id="install-bar" class="install-bar" aria-labelledby="install-bar-title" data-auto="1" hidden>' <<< "$soon")"
@@ -1341,9 +1337,6 @@ expect "page d'attente : battement et onde à chaque couleur, sans clic, seuleme
     "$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -c 'soon-beat 12s')|$(sed -n '/^@media (prefers-reduced-motion: no-preference) {$/,/^}/p' <<< "$soon_css" | grep -cE '^\s+animation: soon-ring 12s')|$(sed -n '/^.soon-dot::after {$/,/^}/p' <<< "$soon_css" | grep -c 'pointer-events: none;')|$(sed -n '/@keyframes soon-ring/,/^}/p' <<< "$soon_css" | grep -oE 'var\(--site-[a-z]+\)' | sed -E 's/var\(--site-([a-z]+)\)/\1/' | uniq | head -4 | paste -sd '|' -)"
 expect "page d'attente : couleurs des sites, claires et sombres (deux blocs sombres)" "1|1|1|2|2|2" \
     "$(grep -c -- '--site-noorwan: #0071E3;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #248A3D;' public/assets/css/site.css)|$(grep -c -- '--site-zayn: #C2412D;' public/assets/css/site.css)|$(grep -c -- '--site-noorwan: #2997FF;' public/assets/css/site.css)|$(grep -c -- '--site-connect: #30D158;' public/assets/css/site.css)|$(grep -c -- '--site-zayn: #FF8A70;' public/assets/css/site.css)"
-expect "page d'attente : mot arabe dans la police arabe du site" 1 "$(grep -c "^.soon-word:lang(ar) {$" <<< "$soon_css")"
-expect "page d'attente : mots sur une ligne, un par ligne sous 360 px, traits cachés alors" "1|1|1" \
-    "$(sed -n '/^.soon-line {$/,/^}/p' <<< "$soon_css" | grep -c 'flex-wrap: nowrap;')|$(grep -c '^@media (max-width: 359px) {$' <<< "$soon_css")|$(sed -n '/^@media (max-width: 359px) {$/,/^}/p' <<< "$soon_css" | grep -c 'display: none;')"
 expect "site.js : plus de rotation des mots" 0 "$(grep -c 'soon-word' public/assets/js/site.js)"
 
 
@@ -1382,7 +1375,7 @@ expect "?apercu=fin : cookie retiré, retour à l'accueil" "303|1" \
 expect "COMING_SOON=false : jamais de bandeau d'aperçu" 0 \
     "$(env COMING_SOON=false PREVIEW_TOKEN="$PREVIEW_TEST_TOKEN" "$PHP" -r '$_GET["lang"] = "fr"; $_COOKIE["nw_preview"] = substr(getenv("C"), 11); require "public/index.php";' C="$cookie" 2>&1 | grep -c 'preview-bar')"
 expect "comparaison du jeton par hash_equals, jeton jamais journalisé" "2|0" \
-    "$(grep -c 'hash_equals' <<< "$(sed -n '/^function preview_active/,/^function coming_soon_words/p' app/bootstrap.php)")|$(grep -cE 'error_log|file_put_contents' <<< "$(sed -n '/^function preview_token/,/^function coming_soon_words/p' app/bootstrap.php)")"
+    "$(grep -c 'hash_equals' <<< "$(sed -n '/^function preview_active/,/^const VISIBLE_PRODUCTS/p' app/bootstrap.php)")|$(grep -cE 'error_log|file_put_contents' <<< "$(sed -n '/^function preview_token/,/^const VISIBLE_PRODUCTS/p' app/bootstrap.php)")"
 
 echo "11. Espace « Partenaires » (01/12/2026)"
 PARTNER_DIR=public/partenaires/Abdoulkalek

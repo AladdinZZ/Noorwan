@@ -246,25 +246,6 @@ function preview_handle(): void
     exit;
 }
 
-/**
- * Mot « Bientôt » de chaque langue du site (lang/*.php, soon.word), la langue de la page d'abord.
- *
- * @return list<array{lang: string, dir: string, word: string}>
- */
-function coming_soon_words(): array
-{
-    $codes = array_unique(array_merge([lang()], array_keys(LANGS)));
-    $words = [];
-    foreach ($codes as $code) {
-        $word = strings($code)['soon']['word'] ?? null;
-        if (is_string($word) && $word !== '') {
-            $words[] = ['lang' => $code, 'dir' => LANGS[$code]['dir'], 'word' => $word];
-        }
-    }
-
-    return $words;
-}
-
 // Produits montrés sur le site (décision de Marwan du 22/12/2026 : « il n'y a que Zayn qui doit être présenté et Connect et
 // rien d'autre, tout le reste est confidentiel pour l'instant »). Seule liste lue par la page Solutions et par le lanceur
 // des sites : une clé absente n'est rendue nulle part, dans aucune langue. Pour rouvrir un produit : l'ajouter ici, remettre
