@@ -94,6 +94,8 @@ return [
         'line' => 'Connecting Solutions',
         'zayn' => 'Votre prof en poche',
         'connect' => 'Chez Noorwan, avec le même compte',
+        'open' => 'Ouvrir',
+        'contact' => 'Nous contacter',
     ],
     // Bandeau de l'aperçu du site (PREVIEW_TOKEN, demande de Marwan du 01/12/2026).
     // Liste des partenaires (/partenaires/, hors des moteurs, demande de Marwan du 01/12/2026).

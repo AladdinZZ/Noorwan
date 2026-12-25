@@ -101,6 +101,8 @@ return [
         'line' => 'Connecting Solutions',
         'zayn' => 'معلّمك في جيبك',
         'connect' => 'في كل مواقع Noorwan، بالحساب نفسه',
+        'open' => 'افتح',
+        'contact' => 'اتصل بنا',
     ],
     // Bandeau de l'aperçu du site (PREVIEW_TOKEN) : à relire par un arabophone.
     // Liste des partenaires (/partenaires/) : à relire par un arabophone.
