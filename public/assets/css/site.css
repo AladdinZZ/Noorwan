@@ -3055,7 +3055,8 @@ main:focus {
 }
 
 /* Les deux produits publics sous la signature : logo du produit (point à sa couleur), phrase dessous ; l'un sous
-   l'autre au téléphone, côte à côte dès 640 px. */
+   l'autre au téléphone, côte à côte dès 640 px. Au survol et au clavier (25/12/2026) : la capsule se lève, son trait prend la
+   couleur du produit et « Ouvrir Zayn » arrive avec sa flèche ; aucun soulignement. */
 .soon-products {
     display: grid;
     gap: 8px;
@@ -3068,11 +3069,24 @@ main:focus {
 
 .soon-product {
     display: grid;
+    align-content: start;
     justify-items: center;
     gap: 6px;
-    padding: 12px 16px;
+    height: 100%;
+    padding: 24px 20px 20px;
+    border: 1px solid var(--line-2);
+    border-radius: 24px;
+    background: transparent;
     color: var(--text);
     text-decoration: none;
+}
+
+.soon-product-zayn {
+    --product: var(--site-zayn);
+}
+
+.soon-product-connect {
+    --product: var(--site-connect);
 }
 
 .soon-product .product-logo {
@@ -3085,9 +3099,48 @@ main:focus {
     text-wrap: balance;
 }
 
-.soon-product:hover .soon-product-line {
-    text-decoration: underline;
-    text-underline-offset: 4px;
+/* « Ouvrir Zayn » : la place est gardée au repos, rien ne bouge autour ; la flèche porte la couleur du produit. */
+.soon-product-go {
+    display: inline-flex;
+    align-items: center;
+    align-self: end;
+    gap: 8px;
+    margin-block-start: 6px;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.soon-product-go svg {
+    color: var(--product);
+}
+
+[dir='rtl'] .soon-product-go svg {
+    transform: scaleX(-1);
+}
+
+.soon-product:hover,
+.soon-product:focus-visible {
+    border-color: var(--product);
+    background: var(--paper);
+    box-shadow: 0 14px 32px -18px var(--product);
+    color: var(--text);
+    text-decoration: none;
+}
+
+@media (hover: hover) {
+    .soon-product-go {
+        opacity: 0;
+    }
+
+    .soon-product:hover .soon-product-go,
+    .soon-product:focus-visible .soon-product-go {
+        opacity: 1;
+    }
+}
+
+.soon-contact {
+    margin: 12px 0 0;
 }
 
 @media (min-width: 640px) {
@@ -3113,12 +3166,59 @@ main:focus {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+    .soon-product {
+        transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .soon-product:hover,
+    .soon-product:focus-visible {
+        transform: translateY(-4px);
+    }
+
+    .soon-product-go,
+    .soon-product-go svg {
+        transition: opacity 0.22s ease, translate 0.22s ease;
+    }
+
     .soon-dot {
         animation: soon-dot 12s ease-in-out infinite, soon-beat 12s linear infinite;
     }
 
     .soon-dot::after {
         animation: soon-ring 12s linear infinite;
+    }
+
+    /* Au repos, logo et phrase sont centrés dans la capsule ; au survol ils montent, « Ouvrir » arrive du bas et sa flèche
+       du début de la ligne. Sans mouvement demandé, « Ouvrir » paraît seulement. */
+    @media (hover: hover) {
+        .soon-product .product-logo,
+        .soon-product-line {
+            translate: 0 16px;
+            transition: translate 0.22s ease;
+        }
+
+        .soon-product-go {
+            translate: 0 8px;
+        }
+
+        .soon-product-go svg {
+            translate: -10px 0;
+        }
+
+        [dir='rtl'] .soon-product-go svg {
+            translate: 10px 0;
+        }
+
+        .soon-product:hover .product-logo,
+        .soon-product:focus-visible .product-logo,
+        .soon-product:hover .soon-product-line,
+        .soon-product:focus-visible .soon-product-line,
+        .soon-product:hover .soon-product-go,
+        .soon-product:focus-visible .soon-product-go,
+        .soon-product:hover .soon-product-go svg,
+        .soon-product:focus-visible .soon-product-go svg {
+            translate: 0 0;
+        }
     }
 }
 
