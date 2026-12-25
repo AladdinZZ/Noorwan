@@ -127,7 +127,8 @@ expect "robots.txt en texte" "text/plain; charset=utf-8" "$(curl -s -o /dev/null
 # Contenu de production, calculé hors serveur : autorise tout et indique le plan du site.
 robots_prod=$("$PHP" -r 'require "app/bootstrap.php"; require "app/seo.php"; echo robots_txt(true);' 2>&1)
 if [[ "$robots_prod" == $'User-agent: *\nAllow: /\n\nSitemap: '*'/sitemap.xml' ]]; then pass "robots.txt de production"; else fail "robots.txt de production : $robots_prod"; fi
-sitemap=$(curl -s "$BASE_URL/sitemap.xml")
+# Site complet (COMING_SOON=false) : pendant l'attente, les pages du futur site en sont absentes (contrôlé plus bas).
+sitemap=$(curl -s "$FULL_URL/sitemap.xml")
 expect "sitemap.xml : 8 pages x 3 langues (Édition masquée)" 24 "$(grep -c '<loc>' <<< "$sitemap")"
 expect "sitemap.xml : 4 versions par adresse (fr, en, ar, x-default)" 96 "$(grep -c 'hreflang=' <<< "$sitemap")"
 if command -v xmllint >/dev/null; then
@@ -273,7 +274,7 @@ for lang in fr en ar; do
     nav=$(curl -s "$FULL_URL/contact.php?lang=$lang" | sed -n '/<nav class="nav-desktop"/,/<\/nav>/p')
     grep -q "href=\"solutions.php?lang=$lang\">$(by_lang "$lang" "Solutions" "Solutions" "الحلول")<" <<< "$nav" && pass "menu : Solutions mène à solutions.php ($lang)" || fail "menu : lien Solutions ($lang)"
     for page in solutions.php; do
-        html=$(curl -s "$BASE_URL/$page?lang=$lang")
+        html=$(curl -s "$FULL_URL/$page?lang=$lang")
         # Décision de Marwan du 22/12/2026 : Connect et Zayn seulement, plus aucune pastille « Confidentiel ».
         expect "lignes Connect et Zayn seulement, aucune confidentielle (${page:-index}, $lang)" "connect|zayn|0" \
             "$(grep -oE '<article id="product-[a-z]+" class="band product-row[ "]' <<< "$html" | sed -E 's/<article id="product-([a-z]+)".*/\1/' | paste -sd '|' -)|$(grep -c 'class="badge-confidential"' <<< "$html")"
@@ -299,7 +300,7 @@ for lang in fr en ar; do
         expect "ligne « Bientôt » des produits à venir masquée (${page:-index}, $lang)" 0 "$(grep -c 'soon-row\|soon-label' <<< "$html")"
     done
 
-    page=$(curl -s "$BASE_URL/solutions.php?lang=$lang")
+    page=$(curl -s "$FULL_URL/solutions.php?lang=$lang")
     grep -q '<!-- TEXTES A VALIDER PAR MARWAN -->' <<< "$page" && pass "page Solutions : textes marqués à valider ($lang)" || fail "page Solutions : commentaire de validation absent ($lang)"
     grep -q "<h1 id=\"page-title\" class=\"h1 h1-page\">$(by_lang "$lang" "Des logiciels pour tous" "Software for everyone" "برمجيات للجميع")</h1>" <<< "$page" \
         && pass "page Solutions : titre ($lang)" || fail "page Solutions : titre ($lang)"
@@ -315,13 +316,13 @@ for lang in fr en ar; do
     # Ni prix ni chiffres de clients : aucun montant ni symbole monétaire sur la page.
     if sed -n '/<main/,/<\/main>/p' <<< "$page" | grep -qiE '[0-9] ?(€|\$|FDJ|USD|EUR)|€|prix|price|clients'; then fail "page Solutions : prix ou clients cités ($lang)"; else pass "page Solutions : ni prix ni clients ($lang)"; fi
 done
-grep -q '<option value="solutions" selected>' <<< "$(curl -s "$BASE_URL/contact.php?lang=fr&universe=solutions")" && pass "formulaire : univers Solutions présélectionné" || fail "formulaire : univers Solutions non présélectionné"
+grep -q '<option value="solutions" selected>' <<< "$(curl -s "$FULL_URL/contact.php?lang=fr&universe=solutions")" && pass "formulaire : univers Solutions présélectionné" || fail "formulaire : univers Solutions non présélectionné"
 
 echo "2 decies. Date de mise à jour des pages légales"
 for page in mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        date=$(by_lang "$lang" "Dernière mise à jour : 26 novembre 2026" "Last updated: 26 November 2026" "آخر تحديث: 26 نوفمبر 2026")
-        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 26/11/2026" || fail "$page ($lang) : date de mise à jour"
+        date=$(by_lang "$lang" "Dernière mise à jour : 25 décembre 2026" "Last updated: 25 December 2026" "آخر تحديث: 25 ديسمبر 2026")
+        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 25/12/2026" || fail "$page ($lang) : date de mise à jour"
     done
 done
 
@@ -889,7 +890,7 @@ if grep -qE '\[dir="rtl"\][^{]*\.hero-photo' public/assets/css/site.css; then fa
 echo "Onglet actif et titre de « Pourquoi Noorwan » (v7)"
 for lang in fr en ar; do
     for tab in consulting solutions contact; do
-        html=$(curl -s "$BASE_URL/$(case "$tab" in consulting|connect) echo "$tab" ;; *) echo "$tab.php" ;; esac)?lang=$lang")
+        html=$(curl -s "$FULL_URL/$(case "$tab" in consulting|connect) echo "$tab" ;; *) echo "$tab.php" ;; esac)?lang=$lang")
         for menu in '<nav class="nav-desktop"' '<nav id="nav-mobile"'; do
             nav=$(sed -n "/$menu/,/<\/nav>/p" <<< "$html")
             expect "onglet actif unique sur $tab ($lang, $([[ $menu == *mobile* ]] && echo téléphone || echo ordinateur))" 1 "$(grep -c 'aria-current="page"' <<< "$nav")"
@@ -1014,11 +1015,12 @@ expect "noir du dessin éclairci dans les versions sombres (hors dessins pour fo
     "$(grep -li '#1D1D1F' public/assets/img/*-dark.svg | grep -vcE '/(connect-code)-dark\.svg$')"
 expect "theme-init.js servi" 200 "$(curl -s -o /dev/null -w '%{http_code}' "$BASE_URL/assets/js/theme-init.js")"
 # Thème du visiteur (socle du lanceur L6) : cookie nw_theme de six mois, jamais localStorage seul (ancien choix repris
-# une fois puis effacé) ; la page Cookies en a sa section, texte à fournir.
+# une fois puis effacé) ; la page Cookies en a sa section (texte du 25/12/2026).
 expect "theme-init.js : cookie nw_theme de six mois, ancien localStorage repris puis effacé" "1|1|1|0|0" \
     "$(grep -c "var COOKIE = 'nw_theme';" public/assets/js/theme-init.js)|$(grep -c 'var MAX_AGE = 182 \* 86400;' public/assets/js/theme-init.js)|$(grep -c 'localStorage.removeItem(LEGACY_KEY)' public/assets/js/theme-init.js)|$(grep -c 'localStorage.setItem' public/assets/js/theme-init.js)|$(grep -c "addEventListener('storage'" public/assets/js/theme-init.js)"
 for lang in fr en ar; do
-    expect "page Cookies : section nw_theme ($lang)" 1 "$(curl -s "$BASE_URL/cookies.php?lang=$lang" | grep -c '<h2>nw_theme</h2>')"
+    expect "page Cookies : section du cookie du thème, texte complet ($lang)" "1|1" \
+        "$(curl -s "$BASE_URL/cookies.php?lang=$lang" | grep -c "<h2>$(by_lang "$lang" 'Le cookie du thème' 'The theme cookie' 'ملف تعريف الارتباط الخاص بالمظهر')</h2>")|$(curl -s "$BASE_URL/cookies.php?lang=$lang" | grep -cE '<p>[^<]*nw_theme')"
 done
 # Les deux blocs de couleurs sombres (choix manuel, appareil sombre) sont identiques.
 css_block() { sed -n "/^$1/,/^ *}/p" public/assets/css/site.css | sed -e '1d' -e '$d' -e 's/^ *//'; }
@@ -1314,11 +1316,23 @@ for lang in fr en ar; do
     full=$(curl -s "$FULL_URL/?lang=$lang")
     expect "COMING_SOON=false : accueil complet, sans page d'attente ($lang)" "1|0|1" \
         "$(grep -c '<section id="top" class="band hero"' <<< "$full")|$(grep -c 'class="soon' <<< "$full")|$(grep -c 'class="menu-toggle"' <<< "$full")"
-    for page in contact.php connect edition.php mentions-legales.php; do
+    # Autres pages pendant l'attente (demande de Marwan du 25/12/2026) : joignables, en-tête réduit au logo et aux outils,
+    # pied réduit à la ligne légale ; aucune rubrique du futur site sur Contact ni sur les pages juridiques.
+    for page in contact.php connect edition.php consulting mentions-legales.php confidentialite.php cookies.php; do
         html=$(curl -s "$SOON_URL/$page?lang=$lang")
-        expect "page d'attente : /$page joignable, en-tête complet ($lang)" "200|1|0" \
-            "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/$page?lang=$lang")|$(grep -c 'class="menu-toggle"' <<< "$html")|$(grep -c 'class="soon' <<< "$html")"
+        header=$(sed -n '/<header class="site-header">/,/<\/header>/p' <<< "$html")
+        expect "page d'attente : /$page joignable, en-tête réduit, logo vers l'accueil, pied réduit ($lang)" "200|0|1|0|0|0|1" \
+            "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/$page?lang=$lang")|$(grep -cE 'class="(menu-toggle|nav-desktop|account-toggle)"' <<< "$header")|$(grep -cE "<a class=\"logo\" href=\"\./\?lang=$lang\"" <<< "$header")|$(grep -cE 'id="(menu-panel|connect-panel)"' <<< "$html")|$(grep -cE 'footer-(brand|tagline|cols)' <<< "$html")|$(grep -c 'class="soon' <<< "$html")|$(grep -cE '© 20[2-9][0-9] Noorwan SARL' <<< "$html")"
     done
+    for page in contact.php mentions-legales.php confidentialite.php cookies.php; do
+        html=$(curl -s "$SOON_URL/$page?lang=$lang")
+        expect "page d'attente : /$page sans rubrique du futur site ni marqueur ($lang)" "0|0" \
+            "$(grep -cE "$(by_lang "$lang" 'Consulting|Solutions|Édition|Amazon|couvertures de livres' 'Consulting|Solutions|Publishing|Amazon|book covers' 'الاستشارات|الحلول|النشر|أمازون|أغلفة الكتب')" <<< "$html")|$(grep -c 'COMPLÉTER' <<< "$html")"
+    done
+    expect "page d'attente : formulaire de contact sans choix d'univers, demande classée « Autre » ($lang)" "0|1" \
+        "$(curl -s "$SOON_URL/contact.php?lang=$lang&universe=consulting" | grep -c 'id="field-universe"')|$(curl -s "$SOON_URL/contact.php?lang=$lang" | grep -c '<input type="hidden" name="universe" value="autre">')"
+    expect "COMING_SOON=false : menu, univers du formulaire et pied complets sur Contact ($lang)" "1|1|1" \
+        "$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'class="menu-toggle"')|$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'id="field-universe"')|$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'class="footer-cols"')"
 done
 # Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
 soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
@@ -1329,6 +1343,11 @@ start_site PROD_SOON_URL true APP_ENV=production
 robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
 expect "production : X-Robots-Tag noindex sur la page d'attente, aucun sur Contact" "X-Robots-Tag: noindex|" \
     "$(robots_header "$PROD_SOON_URL/?lang=fr")|$(robots_header "$PROD_SOON_URL/contact.php?lang=fr")"
+# Pages du futur site pendant l'attente : hors des moteurs et du plan du site ; Contact et les pages juridiques y restent.
+expect "page d'attente : Consulting, Solutions, Édition et Connect en noindex, pas Contact ni les mentions" "1|1|1|1|0|0" \
+    "$(for page in consulting solutions.php edition.php connect contact.php mentions-legales.php; do curl -s "$SOON_URL/$page?lang=fr" | grep -c '<meta name="robots" content="noindex">'; done | paste -sd '|' -)"
+expect "plan du site : pages du futur site absentes pendant l'attente, présentes ensuite" "0|3|3|6" \
+    "$(curl -s "$SOON_URL/sitemap.xml" | grep -cE '<loc>[^<]*/(consulting|solutions\.php|edition\.php|connect)\?')|$(curl -s "$SOON_URL/sitemap.xml" | grep -cE '<loc>[^<]*/contact\.php\?')|$(curl -s "$SOON_URL/sitemap.xml" | grep -cE '<loc>[^<]*/mentions-legales\.php\?')|$(curl -s "$FULL_URL/sitemap.xml" | grep -cE '<loc>[^<]*/(consulting|connect)\?')"
 soon_css=$(sed -n '/Page d.attente « Bientôt » (COMING_SOON, 01\/12\/2026)/,$p' public/assets/css/site.css)
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$soon_css"; then fail "page d'attente : propriété physique (left, right)"; else pass "page d'attente : propriétés logiques seulement"; fi
 expect "page d'attente : point aux couleurs de Noorwan, Connect, Zayn" "noorwan|connect|zayn|noorwan" \

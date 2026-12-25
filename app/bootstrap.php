@@ -177,7 +177,8 @@ if (!defined('COMPTE_LINK_ENABLED')) {
 }
 
 // Page d'attente « Bientôt » à la place de l'accueil (demande de Marwan du 01/12/2026) : vraie par défaut, seul
-// COMING_SOON=false dans .env rend l'accueil complet. Les autres pages restent joignables par leur adresse.
+// COMING_SOON=false dans .env rend l'accueil complet. Les autres pages restent joignables par leur adresse, avec l'en-tête
+// et le pied réduits (site_reduced(), demande de Marwan du 25/12/2026).
 // Un script peut définir la constante avant l'amorçage ; une variable d'environnement l'emporte sur .env (tests/run.sh).
 if (!defined('COMING_SOON')) {
     define('COMING_SOON', strtolower(trim((string) env('COMING_SOON', 'true'))) !== 'false');
@@ -219,6 +220,25 @@ function preview_active(): bool
     } catch (RuntimeException) {
         return false;
     }
+}
+
+/**
+ * Site réduit (demande de Marwan du 25/12/2026) : tant que la page d'attente est en place, et hors aperçu, aucune page
+ * ne montre les rubriques du futur site. En-tête : le logo vers l'accueil, la langue, le thème et la grille des sites ;
+ * pied : la ligne légale ; page Contact : ni « Consulting », ni « Solutions », ni « Édition ».
+ */
+function site_reduced(): bool
+{
+    return COMING_SOON && !preview_active();
+}
+
+// Pages du futur site : ouvertes par leur adresse seulement tant que le site est réduit, donc hors des moteurs
+// (balise robots, posée par header.php) et du plan du site.
+const REDUCED_HIDDEN_PAGES = ['consulting', 'solutions', 'edition', 'connect'];
+
+function page_hidden_for_now(string $page): bool
+{
+    return site_reduced() && in_array($page, REDUCED_HIDDEN_PAGES, true);
 }
 
 /**

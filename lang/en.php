@@ -330,6 +330,7 @@ return [
         'title' => 'Let\'s talk about your project',
         'photo_alt' => 'Three people in a meeting around a table, with an open laptop in front of them.',
         'lead' => 'Consulting, a product demo or publishing a book: write to us and your message goes to the right team.',
+        'lead_reduced' => 'A question about Zayn or Connect, a project: write to us and we will reply to the address you give.',
         'form_label' => 'Contact form',
         'required_note' => 'All fields are required unless marked otherwise.',
         'name' => 'Name',
@@ -397,7 +398,7 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Legal information',
-        'updated' => 'Last updated: 26 November 2026',
+        'updated' => 'Last updated: 25 December 2026',
         'mentions' => [
             'title' => 'Legal notice',
             'intro' => 'Information about the publisher and the host of the noorwan.com website.',
@@ -414,13 +415,13 @@ return [
                 [
                     'title' => 'Intellectual property',
                     'body' => [
-                        'All content on the website (texts, logo, images, book covers) is protected by copyright and trademark law. Any reproduction or reuse, in whole or in part, without the prior written permission of Noorwan is prohibited.',
+                        'All content on the website (texts, logo, images) is protected by copyright and trademark law. Any reproduction or reuse, in whole or in part, without the prior written permission of Noorwan is prohibited.',
                     ],
                 ],
                 [
                     'title' => 'Links to other websites',
                     'body' => [
-                        'The website contains links to third-party websites, including Amazon for buying the books. Noorwan is not responsible for the content of these websites or for how they process your data.',
+                        'The website contains links to other websites. Noorwan is not responsible for the content of these websites or for how they process your data.',
                     ],
                 ],
                 [
@@ -439,7 +440,7 @@ return [
                     'title' => 'Data controller',
                     'body' => [
                         'The data controller is Noorwan SARL, publisher of the noorwan.com website.',
-                        'For any question about your data: contact@noorwan.com, or the form on the Contact page, choosing "Other".',
+                        'For any question about your data: contact@noorwan.com, or the form on the Contact page.',
                     ],
                 ],
                 [
@@ -450,7 +451,7 @@ return [
                             'list' => [
                                 'your name and email address;',
                                 'your phone number, only if you give it;',
-                                'the subject of your request (Consulting, Solutions, Publishing or Other) and your message;',
+                                'the subject of your request and your message;',
                                 'your choices about offers from Noorwan and from its partners, with the version of the consent text shown;',
                                 'the language of the website, the date and time of sending, and the type of browser used;',
                                 'an encrypted, irreversible fingerprint of your IP address, computed with a secret key. The IP address itself is never stored.',
@@ -499,7 +500,7 @@ return [
                 [
                     'title' => 'Withdrawing your consent',
                     'body' => [
-                        'You can withdraw your consent to receive offers from Noorwan or its partners at any time: write to us through the form on the Contact page (subject "Other") or at contact@noorwan.com. Every offer sent by email will also contain an unsubscribe link. Withdrawal applies to the future and does not affect past mailings.',
+                        'You can withdraw your consent to receive offers from Noorwan or its partners at any time: write to us through the form on the Contact page or at contact@noorwan.com. Every offer sent by email will also contain an unsubscribe link. Withdrawal applies to the future and does not affect past mailings.',
                         'Your consent to audience measurement and advertising is as easy to withdraw as to give: "Manage cookies" link at the bottom of every page of the Noorwan sites, or the Cookies page.',
                     ],
                 ],
@@ -534,11 +535,10 @@ return [
                         'When you click "Accept all", "Refuse all" or "Save", Noorwan SARL sets the nw_consent cookie, shared by all Noorwan sites (noorwan.com and its subdomains), which keeps your answer for six months: audience measurement accepted or not, advertising accepted or not. Its only purpose is not to ask you again on every page or every site. Your choice applies to all Noorwan sites: a new choice replaces the previous one everywhere. After six months, you are asked again.',
                     ],
                 ],
-                // Cookie du thème (socle du lanceur L6) : texte à fournir par Marwan.
                 [
-                    'title' => 'nw_theme',
+                    'title' => 'The theme cookie',
                     'body' => [
-                        '[À COMPLÉTER]',
+                        'If you choose the light or dark theme, the nw_theme cookie keeps that choice on your device for six months. It contains no personal data and serves no other purpose.',
                     ],
                 ],
                 [
@@ -570,7 +570,7 @@ return [
                 [
                     'title' => 'Third-party websites',
                     'body' => [
-                        'When you follow a link to Amazon or another website, that website\'s cookie policy applies.',
+                        'When you follow a link to another website, that website\'s cookie policy applies.',
                     ],
                 ],
             ],

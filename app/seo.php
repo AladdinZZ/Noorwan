@@ -24,8 +24,9 @@ function sitemap_xml(): string
     $out = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
         . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' . "\n";
     foreach (array_keys(PAGES) as $page) {
-        // Page d'une section masquée (Édition, 15/12/2026) : hors du plan du site tant que la section l'est
-        if (section_hidden($page)) {
+        // Page d'une section masquée (Édition, 15/12/2026) ou du futur site (REDUCED_HIDDEN_PAGES, 25/12/2026) : hors du
+        // plan du site tant qu'elle l'est
+        if (section_hidden($page) || page_hidden_for_now($page)) {
             continue;
         }
         $alternates = '';

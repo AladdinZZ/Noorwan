@@ -560,6 +560,11 @@ main:focus {
     margin-inline: 4px auto;
 }
 
+/* Le logo garde dir="ltr" : en arabe, son début est du côté du menu, donc à l'envers de ses propres marges logiques. */
+[dir='rtl'] .header-bar .logo {
+    margin-inline: auto 4px;
+}
+
 .nav-desktop {
     display: none;
     gap: 32px;
@@ -2964,6 +2969,10 @@ main:focus {
         margin-inline: 0 32px;
     }
 
+    [dir='rtl'] .header-bar .logo {
+        margin-inline: 32px 0;
+    }
+
     .nav-desktop {
         display: flex;
     }
@@ -3155,14 +3164,30 @@ main:focus {
     padding-block: 16px;
 }
 
-.page-soon .footer-bottom {
+.page-soon .footer-bottom,
+.page-reduced .footer-bottom {
     padding-block-start: 0;
     border-block-start: 0;
 }
 
-/* En-tête réduit : les trois outils en fin de ligne. */
-.page-soon .header-tools {
+/* En-tête réduit : les trois outils en fin de ligne. Hors de l'accueil (.page-reduced), le logo seul au début. */
+.page-soon .header-tools,
+.page-reduced .header-tools {
     margin-inline-start: auto;
+}
+
+@media (max-width: 899px) {
+    .page-reduced .header-bar .logo {
+        margin-inline: 12px auto;
+    }
+
+    [dir='rtl'] .page-reduced .header-bar .logo {
+        margin-inline: auto 12px;
+    }
+}
+
+.page-reduced .site-footer {
+    padding-block: 16px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

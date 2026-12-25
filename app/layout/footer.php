@@ -9,8 +9,9 @@ declare(strict_types=1);
 // (section_hidden('edition'), 15/12/2026). Connect (page /connect) est dans la colonne Noorwan.
 // Pas de « Powered by Noorwan » : noorwan.com est le site du groupe, pas un produit.
 // $bare = true (page d'attente, COMING_SOON, demande de Marwan du 22/12/2026) : la ligne légale seule. Depuis le
-// 23/12/2026 (demande de Marwan) : ni logo, ni phrase du site, ni lien « Contact ».
-$bare ??= false;
+// 23/12/2026 (demande de Marwan) : ni logo, ni phrase du site, ni lien « Contact ». Depuis le 25/12/2026, sur toutes les
+// pages tant que la page d'attente est en place (site_reduced()).
+$bare ??= site_reduced();
 $footerColumns = [
     'nav.consulting' => [
         ['label' => 'home.btn_explore', 'href' => url('consulting', 'expertises')],

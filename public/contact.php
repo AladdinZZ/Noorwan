@@ -7,7 +7,10 @@ require __DIR__ . '/../app/bootstrap.php';
 // Page Contact, maquette A épurée (M-56) : formulaire réel, enregistré en base, sur un panneau blanc.
 // Aucun e-mail envoyé.
 current_page('contact');
-$meta = ['title' => raw('meta.contact_title'), 'description' => raw('meta.contact_description')];
+// Site réduit (page d'attente, 25/12/2026) : ni conseil, ni démonstration, ni livre dans les textes de la page.
+$reduced = site_reduced();
+$contactLead = $reduced ? 'contact.lead_reduced' : 'contact.lead';
+$meta = ['title' => raw('meta.contact_title'), 'description' => raw($reduced ? $contactLead : 'meta.contact_description')];
 
 $form = ContactForm::blank($_GET['universe'] ?? null);
 $notice = null;
@@ -59,8 +62,8 @@ require ROOT_DIR . '/app/layout/header.php';
 <?= $heroPhoto !== '' ? '    ' . $heroPhoto . "\n" : '' ?>
     <div class="wrap">
         <p class="eyebrow eyebrow-muted"><?= t('contact.tag') ?></p>
-        <h1 id="page-title" class="h1 h1-page"><?= t('contact.title') ?></h1>
-        <p class="lead"><?= t('contact.lead') ?></p>
+        <h1 id="page-title" class="h1 h1-page"><?= t($reduced ? 'soon.contact' : 'contact.title') ?></h1>
+        <p class="lead"><?= t($contactLead) ?></p>
         <p class="cta-mail"><a href="mailto:<?= e(CONTACT_EMAIL) ?>" dir="ltr"><?= e(CONTACT_EMAIL) ?></a></p>
     </div>
 </section>
