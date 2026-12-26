@@ -38,6 +38,10 @@ $errorText = static fn (string $field): string => isset($errors[$field])
                 </div>
             </div>
 
+<?php if (site_reduced()): ?>
+<?php // Site réduit (25/12/2026) : les univers du futur site ne sont pas montrés ; la demande est classée « Autre ». ?>
+            <input type="hidden" name="universe" value="autre">
+<?php else: ?>
             <div class="field">
                 <label for="field-universe"><?= t('contact.universe') ?></label>
                 <select id="field-universe" name="universe" required<?= $invalid('universe') ?>>
@@ -48,6 +52,7 @@ $errorText = static fn (string $field): string => isset($errors[$field])
                 </select>
                 <?= $errorText('universe') ?>
             </div>
+<?php endif; ?>
 
             <div class="field">
                 <label for="field-message"><?= t('contact.message') ?></label>

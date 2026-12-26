@@ -10,10 +10,15 @@ declare(strict_types=1);
 // Attend $meta = ['title' => ..., 'description' => ...] (chaînes brutes, échappées ici), et 'noindex' => true pour une
 // page à tenir hors des moteurs (balise robots, en plus de X-Robots-Tag hors production).
 // $bare = true (page d'attente, COMING_SOON, demande de Marwan du 22/12/2026) : l'en-tête ne garde que la langue, le
-// thème et la grille des sites, avec son seul volet ; ni menu, ni logo, ni liens, ni « Connexion ».
+// thème et la grille des sites, avec son seul volet ; ni menu, ni liens, ni « Connexion ». Vaut pour toutes les pages tant
+// que la page d'attente est en place (site_reduced(), 25/12/2026) ; ailleurs que sur l'accueil, le logo reste seul, pour revenir.
 // $bodyClass : classe facultative de <body>.
-$bare ??= false;
-$bodyClass ??= '';
+$bare ??= site_reduced();
+$bareLogo = $bare && current_page() !== 'index';
+$bodyClass = trim(($bodyClass ?? '') . ($bareLogo ? ' page-reduced' : ''));
+if (page_hidden_for_now(current_page())) {
+    $meta['noindex'] = true;
+}
 
 // Accueil en une page (22/12/2026) : sur l'accueil, le menu mène aux sections par leurs ancres ; ailleurs, aux pages.
 $navHref = static fn (string $page): string => current_page() === 'index' ? '#' . ($page === 'index' ? 'top' : $page) : url($page);
@@ -114,6 +119,8 @@ $themeToggle = static function (): string {
             <a href="<?= e($item['href']) ?>"<?= $navCurrent($item) ?>><?= t($item['label']) ?></a>
 <?php endforeach; ?>
         </nav>
+<?php elseif ($bareLogo): ?>
+        <a class="logo" href="<?= e(url('index')) ?>" aria-label="<?= t('nav.home_label') ?>" dir="ltr">noorwan<span class="logo-dot">.</span></a>
 <?php endif; ?>
         <div class="header-tools">
             <details class="lang-menu">

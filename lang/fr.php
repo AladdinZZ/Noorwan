@@ -330,6 +330,7 @@ return [
         'title' => 'Parlons de votre projet',
         'photo_alt' => 'Trois personnes en réunion autour d\'une table, un ordinateur portable ouvert devant elles.',
         'lead' => 'Conseil, démonstration d\'une solution ou publication d\'un livre : écrivez-nous, votre message est transmis à l\'équipe concernée.',
+        'lead_reduced' => 'Une question sur Zayn ou Connect, un projet : écrivez-nous, nous vous répondrons à l\'adresse que vous donnez.',
         'form_label' => 'Formulaire de contact',
         'required_note' => 'Tous les champs sont obligatoires, sauf mention contraire.',
         'name' => 'Nom',
@@ -397,7 +398,7 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Informations légales',
-        'updated' => 'Dernière mise à jour : 26 novembre 2026',
+        'updated' => 'Dernière mise à jour : 25 décembre 2026',
         'mentions' => [
             'title' => 'Mentions légales',
             'intro' => 'Informations sur l\'éditeur et l\'hébergeur du site noorwan.com.',
@@ -414,13 +415,13 @@ return [
                 [
                     'title' => 'Propriété intellectuelle',
                     'body' => [
-                        'L\'ensemble des contenus du site (textes, logo, images, couvertures de livres) est protégé par le droit d\'auteur et le droit des marques. Toute reproduction ou réutilisation, totale ou partielle, sans l\'autorisation écrite préalable de Noorwan est interdite.',
+                        'L\'ensemble des contenus du site (textes, logo, images) est protégé par le droit d\'auteur et le droit des marques. Toute reproduction ou réutilisation, totale ou partielle, sans l\'autorisation écrite préalable de Noorwan est interdite.',
                     ],
                 ],
                 [
                     'title' => 'Liens vers d\'autres sites',
                     'body' => [
-                        'Le site contient des liens vers des sites tiers, notamment Amazon pour l\'achat des livres. Noorwan n\'est pas responsable du contenu de ces sites ni de la manière dont ils traitent vos données.',
+                        'Le site contient des liens vers d\'autres sites. Noorwan n\'est pas responsable du contenu de ces sites ni de la manière dont ils traitent vos données.',
                     ],
                 ],
                 [
@@ -439,7 +440,7 @@ return [
                     'title' => 'Responsable du traitement',
                     'body' => [
                         'Le responsable du traitement est Noorwan SARL, éditeur du site noorwan.com.',
-                        'Pour toute question sur vos données : contact@noorwan.com, ou le formulaire de la page Contact en choisissant « Autre ».',
+                        'Pour toute question sur vos données : contact@noorwan.com, ou le formulaire de la page Contact.',
                     ],
                 ],
                 [
@@ -450,7 +451,7 @@ return [
                             'list' => [
                                 'votre nom et votre adresse e-mail ;',
                                 'votre numéro de téléphone, seulement si vous le donnez ;',
-                                'l\'objet de votre demande (Consulting, Solutions, Édition ou Autre) et votre message ;',
+                                'l\'objet de votre demande et votre message ;',
                                 'vos choix concernant les offres de Noorwan et celles de ses partenaires, avec la version du texte de consentement affiché ;',
                                 'la langue du site, la date et l\'heure de l\'envoi, et le type de navigateur utilisé ;',
                                 'une empreinte chiffrée et irréversible de votre adresse IP, calculée avec une clé secrète. L\'adresse IP elle-même n\'est jamais enregistrée.',
@@ -499,7 +500,7 @@ return [
                 [
                     'title' => 'Retirer votre accord',
                     'body' => [
-                        'Vous pouvez retirer à tout moment votre accord pour recevoir les offres de Noorwan ou de ses partenaires : écrivez-nous par le formulaire de la page Contact (objet « Autre ») ou à contact@noorwan.com. Chaque offre envoyée par e-mail contiendra aussi un lien de désinscription. Le retrait vaut pour l\'avenir et ne remet pas en cause les envois passés.',
+                        'Vous pouvez retirer à tout moment votre accord pour recevoir les offres de Noorwan ou de ses partenaires : écrivez-nous par le formulaire de la page Contact ou à contact@noorwan.com. Chaque offre envoyée par e-mail contiendra aussi un lien de désinscription. Le retrait vaut pour l\'avenir et ne remet pas en cause les envois passés.',
                         'Votre accord à la mesure d\'audience et à la publicité se retire aussi simplement qu\'il se donne : lien « Gérer les cookies » en bas de chaque page des sites Noorwan, ou page Cookies.',
                     ],
                 ],
@@ -534,11 +535,10 @@ return [
                         'Quand vous cliquez sur « Tout accepter », « Tout refuser » ou « Enregistrer », Noorwan SARL dépose le cookie nw_consent, commun à tous les sites Noorwan (noorwan.com et ses sous-domaines), qui garde votre réponse six mois : mesure d\'audience acceptée ou non, publicité acceptée ou non. Il sert seulement à ne pas vous reposer la question à chaque page ni sur chaque site. Votre choix vaut pour tous les sites Noorwan : un nouveau choix remplace l\'ancien partout. Au bout de six mois, la question vous est posée à nouveau.',
                     ],
                 ],
-                // Cookie du thème (socle du lanceur L6) : texte à fournir par Marwan.
                 [
-                    'title' => 'nw_theme',
+                    'title' => 'Le cookie du thème',
                     'body' => [
-                        '[À COMPLÉTER]',
+                        'Si vous choisissez le thème clair ou sombre, le cookie nw_theme garde ce choix six mois sur votre appareil. Il ne contient aucune donnée personnelle et ne sert à rien d\'autre.',
                     ],
                 ],
                 [
@@ -570,7 +570,7 @@ return [
                 [
                     'title' => 'Sites tiers',
                     'body' => [
-                        'En suivant un lien vers Amazon ou un autre site, vous êtes soumis à la politique de cookies de ce site.',
+                        'En suivant un lien vers un autre site, vous êtes soumis à la politique de cookies de ce site.',
                     ],
                 ],
             ],
