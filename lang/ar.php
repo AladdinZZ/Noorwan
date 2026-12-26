@@ -101,6 +101,7 @@ return [
         'line' => 'Connecting Solutions',
         'zayn' => 'معلّمك في جيبك',
         'connect' => 'في كل مواقع Noorwan، بالحساب نفسه',
+        'next' => 'قريبًا',
         'open' => 'افتح',
         'contact' => 'اتصل بنا',
     ],

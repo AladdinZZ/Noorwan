@@ -341,6 +341,10 @@ function coming_soon_products(): array
     return $items;
 }
 
+// Prochain service, par sa lettre et son point seulement (page d'attente, demande de Marwan du 26/12/2026) : ni nom, ni lien,
+// ni texte qui le décrive ; il n'est pas dans VISIBLE_PRODUCTS. Vide : sa capsule disparaît.
+const COMING_SOON_NEXT = 'r';
+
 /**
  * Année de la ligne légale : la société naît en janvier 2027 (M-178), le site n'affiche donc jamais une année d'avant.
  */

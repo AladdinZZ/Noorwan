@@ -94,6 +94,7 @@ return [
         'line' => 'Connecting Solutions',
         'zayn' => 'Your teacher in your pocket',
         'connect' => 'Everywhere at Noorwan, with the same account',
+        'next' => 'Coming soon',
         'open' => 'Open',
         'contact' => 'Contact us',
     ],
