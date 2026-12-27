@@ -7,7 +7,7 @@ require __DIR__ . '/../../../app/bootstrap.php';
 // Page du partenaire Abdoulkalek (stores et rideaux), fournie par Marwan le 01/12/2026 (kit « version corrigée pour
 // Noorwan ») : contenu, mise en page et textes inchangés. Styles et script déplacés dans page.css et page.js (politique
 // de sécurité du contenu du site : aucun style ni script en ligne). Joignable même avec COMING_SOON vrai, sans en-tête
-// ni pied du site ; choix de cookies et mesure d'audience du site quand Tag Manager est réglé (app/partners.php).
+// ni pied du site ; choix de cookies et mesure d'audience du site quand Google Analytics est réglé (app/partners.php).
 $prefix = '../../';
 $canonical = rtrim((string) env('APP_URL', ''), '/') . '/partenaires/Abdoulkalek/';
 $version = static fn (string $file): string => $file . '?v=' . (string) @filemtime(__DIR__ . '/' . $file);

@@ -255,31 +255,16 @@
 
 // Choix de cookies commun (M-129). Sans JavaScript, les formulaires du bandeau et du volet « Choisir » vont à
 // consent.php et la page revient avec le choix enregistré. Ici : envoi en arrière-plan ; un nouvel accord à la mesure
-// charge Tag Manager selon le choix (publicité seulement si elle est acceptée) ; un accord retiré, ou un choix fait
+// charge Google Analytics selon le choix (publicité seulement si elle est acceptée) ; un accord retiré, ou un choix fait
 // depuis la page Cookies (état affiché), recharge la page sans mesure.
 (function () {
     'use strict';
 
     var panel = document.getElementById('consent-panel');
-    var bootstrap = document.getElementById('gtm-bootstrap');
-    if (!panel || !bootstrap || !window.fetch || !window.FormData) {
+    if (!panel || typeof window.nwMeasure !== 'function' || !window.fetch || !window.FormData) {
         return;
     }
     var banner = document.getElementById('consent');
-
-    function loadTagManager(ads) {
-        var state = ads ? 'granted' : 'denied';
-        window.gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: state, ad_user_data: state, ad_personalization: state });
-        if (document.querySelector('script[src^="https://www.googletagmanager.com/gtm.js"]')) {
-            return;
-        }
-        window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-        var script = document.createElement('script');
-        script.async = true;
-        script.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(bootstrap.getAttribute('data-gtm-id'));
-        script.setAttribute('nonce', bootstrap.nonce);
-        document.head.appendChild(script);
-    }
 
     function wanted(form, submitter) {
         var choice = submitter && submitter.name === 'choice' ? submitter.value : (form.elements.choice ? form.elements.choice.value : 'none');
@@ -316,7 +301,7 @@
                 boxes.elements.analytics.checked = next.analytics;
                 boxes.elements.ads.checked = next.ads;
                 if (next.analytics) {
-                    loadTagManager(next.ads);
+                    window.nwMeasure(next.ads);
                 }
                 if (banner) {
                     banner.hidden = true;
@@ -497,8 +482,8 @@
         standalone = true;
         hide();
         refreshEntries();
-        if (/(?:^|;\s*)nw_consent=v1\.a1\.m[01](?:;|$)/.test(document.cookie) && window.dataLayer) {
-            window.dataLayer.push({ event: 'app_installed' });
+        if (/(?:^|;\s*)nw_consent=v1\.a1\.m[01](?:;|$)/.test(document.cookie) && typeof window.gtag === 'function') {
+            window.gtag('event', 'app_installed');
         }
     });
 
