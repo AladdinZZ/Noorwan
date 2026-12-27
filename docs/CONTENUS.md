@@ -34,6 +34,8 @@ Mise à jour du 01/12/2026 (demande de Marwan, branche `feat/attente-apercu-part
 - Titre de l'onglet : « Bientôt | Noorwan », « Coming soon | Noorwan », « قريبًا | Noorwan » ; description : celle de l'accueil.
 - Ni en-tête (ni langue, ni thème, ni lanceur, ni « Connexion »), ni « © », ni Noorwan SARL, ni liens légaux. Le thème suit le choix déjà fait sur un autre site Noorwan, sinon l'appareil. Seul texte en bas : « Gérer les cookies » (si la mesure est réglée). Bandeau des cookies et barre d'installation inchangés. Page hors des moteurs (noindex).
 
+Mise à jour du 26/12/2026 (demande de Marwan : « un espace pour Reserva avec juste le r et son "." mais mettre connect en central ») : trois capsules sous la signature, Zayn, Connect au centre, puis « r. » avec « Bientôt » (« Coming soon », « قريبًا »), sans lien. Le nom du service reste confidentiel : il n'est écrit nulle part sur la page.
+
 ### Aperçu du site (PREVIEW_TOKEN)
 
 - Bandeau discret en haut du contenu, quand l'aperçu est ouvert et la page d'attente active, sur toutes les pages : « Aperçu » et le lien « Quitter l'aperçu » (textes de Marwan ; « Preview », « Leave preview » ; arabe « معاينة », « الخروج من المعاينة », à relire).

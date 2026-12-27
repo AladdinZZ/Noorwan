@@ -71,6 +71,7 @@
     --site-noorwan: #0071E3;
     --site-connect: #248A3D;
     --site-zayn: #C2412D;
+    --site-next: #0F6F66;
     /* Cartes des produits de la page Solutions (20/12/2026) : couleur de la charte de chaque site (--nw-site et
        --nw-on-site ; lien de Connect --link), texte posé dessus, couleur du texte sur le fond doux de la carte (8 % de la
        couleur sur --paper). Contrastes AA vérifiés en clair : texte sur le fond doux, Connect #0066CC 5,0, Zayn 4,6 ;
@@ -181,6 +182,7 @@
     --site-noorwan: #2997FF;
     --site-connect: #30D158;
     --site-zayn: #FF8A70;
+    --site-next: #4FC2B2;
     /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Zayn 9,1 ;
        blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3, Zayn 6,5. */
     --card-connect: #0071E3;
@@ -229,6 +231,7 @@
         --site-noorwan: #2997FF;
         --site-connect: #30D158;
         --site-zayn: #FF8A70;
+        --site-next: #4FC2B2;
         /* Cartes Solutions en sombre : teintes sombres des chartes ; texte noir sur Zayn 9,1 ;
            blanc sur le bleu de Connect 4,7 (identique dans ses deux thèmes) ; texte sur le fond doux : Connect #2997FF 5,3, Zayn 6,5. */
         --card-connect: #0071E3;
@@ -1463,6 +1466,10 @@ main:focus {
 
 .product-logo-zayn .product-logo-dot {
     color: var(--site-zayn);
+}
+
+.product-logo-next .product-logo-dot {
+    color: var(--site-next);
 }
 
 .product-text {
@@ -3063,14 +3070,15 @@ main:focus {
     line-height: 1.4;
 }
 
-/* Les deux produits publics sous la signature : logo du produit (point à sa couleur), phrase dessous ; l'un sous
-   l'autre au téléphone, côte à côte dès 640 px. Au survol et au clavier (25/12/2026) : la capsule se lève, son trait prend la
-   couleur du produit et « Ouvrir Zayn » arrive avec sa flèche ; aucun soulignement. */
+/* Les deux produits publics sous la signature, puis le prochain service (une lettre et un point, 26/12/2026) : logo (point
+   à sa couleur), phrase dessous ; l'un sous l'autre au téléphone, côte à côte dès 768 px, Connect au centre. Au survol et au
+   clavier (25/12/2026) : la capsule se lève, son trait prend la couleur du produit et « Ouvrir Zayn » arrive avec sa flèche ;
+   aucun soulignement. */
 .soon-products {
     display: grid;
     gap: 8px;
     width: 100%;
-    max-width: 720px;
+    max-width: 960px;
     margin: 28px 0 0;
     padding: 0;
     list-style: none;
@@ -3096,6 +3104,11 @@ main:focus {
 
 .soon-product-connect {
     --product: var(--site-connect);
+}
+
+/* Prochain service : même capsule, trait en pointillé, ni lien ni effet au survol. */
+.soon-product-next {
+    border-style: dashed;
 }
 
 .soon-product .product-logo {
@@ -3128,8 +3141,8 @@ main:focus {
     transform: scaleX(-1);
 }
 
-.soon-product:hover,
-.soon-product:focus-visible {
+a.soon-product:hover,
+a.soon-product:focus-visible {
     border-color: var(--product);
     background: var(--paper);
     box-shadow: 0 14px 32px -18px var(--product);
@@ -3142,8 +3155,8 @@ main:focus {
         opacity: 0;
     }
 
-    .soon-product:hover .soon-product-go,
-    .soon-product:focus-visible .soon-product-go {
+    a.soon-product:hover .soon-product-go,
+    a.soon-product:focus-visible .soon-product-go {
         opacity: 1;
     }
 }
@@ -3152,10 +3165,10 @@ main:focus {
     margin: 12px 0 0;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 768px) {
     .soon-products {
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
     }
 }
 
@@ -3195,8 +3208,8 @@ main:focus {
         transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
     }
 
-    .soon-product:hover,
-    .soon-product:focus-visible {
+    a.soon-product:hover,
+    a.soon-product:focus-visible {
         transform: translateY(-4px);
     }
 
@@ -3234,14 +3247,14 @@ main:focus {
             translate: 10px 0;
         }
 
-        .soon-product:hover .product-logo,
-        .soon-product:focus-visible .product-logo,
-        .soon-product:hover .soon-product-line,
-        .soon-product:focus-visible .soon-product-line,
-        .soon-product:hover .soon-product-go,
-        .soon-product:focus-visible .soon-product-go,
-        .soon-product:hover .soon-product-go svg,
-        .soon-product:focus-visible .soon-product-go svg {
+        a.soon-product:hover .product-logo,
+        a.soon-product:focus-visible .product-logo,
+        a.soon-product:hover .soon-product-line,
+        a.soon-product:focus-visible .soon-product-line,
+        a.soon-product:hover .soon-product-go,
+        a.soon-product:focus-visible .soon-product-go,
+        a.soon-product:hover .soon-product-go svg,
+        a.soon-product:focus-visible .soon-product-go svg {
             translate: 0 0;
         }
     }
