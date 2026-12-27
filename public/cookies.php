@@ -16,7 +16,7 @@ require ROOT_DIR . '/app/layout/header.php';
 require ROOT_DIR . '/app/layout/legal.php';
 
 // « Gérer vos choix » : choix actuel, et le bouton qui ouvre le volet « Choisir » (par son ancre sans JavaScript).
-if (GTM_ID !== ''):
+if (GA_ID !== ''):
     $manageChoice = consent_choice();
 ?>
 <section id="consent-manage" class="section section-legal" aria-labelledby="consent-manage-title">

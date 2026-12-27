@@ -68,7 +68,7 @@ start_site() { # start_site VARIABLE VALEUR_DE_COMING_SOON [VARIABLE=VALEUR...] 
     printf -v "$name" 'http://127.0.0.1:%s' "$port"
 }
 stop_sites() { for pid in "${SERVER_PIDS[@]}"; do kill "$pid" 2>/dev/null; done; }
-trap stop_sites EXIT
+trap 'stop_sites; rm -f "${GA_FILE:-}"' EXIT
 start_site FULL_URL false
 start_site SOON_URL true
 # Rendus en ligne de commande (public/index.php lu par PHP) : l'accueil complet, sauf réglage explicite.
@@ -321,21 +321,21 @@ grep -q '<option value="solutions" selected>' <<< "$(curl -s "$FULL_URL/contact.
 echo "2 decies. Date de mise à jour des pages légales"
 for page in mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        date=$(by_lang "$lang" "Dernière mise à jour : 25 décembre 2026" "Last updated: 25 December 2026" "آخر تحديث: 25 ديسمبر 2026")
-        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 25/12/2026" || fail "$page ($lang) : date de mise à jour"
+        date=$(by_lang "$lang" "Dernière mise à jour : 27 décembre 2026" "Last updated: 27 December 2026" "آخر تحديث: 27 ديسمبر 2026")
+        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 27/12/2026" || fail "$page ($lang) : date de mise à jour"
     done
 done
 
 echo "2 undecies. Aucun lien vers le Compte Noorwan hors de /connect (v5 bis)"
 # Rendu hors serveur, constantes fixées avant l'amorçage : les états se testent sans toucher au .env.
-# render PAGE LANGUE ACTIVÉ [ADRESSE, « - » pour une adresse vide] [GTM_ID] [CHOIX]
+# render PAGE LANGUE ACTIVÉ [ADRESSE, « - » pour une adresse vide] [GA_ID] [CHOIX]
 # Lanceur hors de compte.noorwan.com : les pages rendues ne dépendent pas des réglages du .env local et les liens
 # vers le Compte comptés ici sont ceux de l'en-tête et des volets, pas la tuile Connect du lanceur.
 render() {
-    LAUNCHER_CONNECT_URL=https://connect.example.invalid/home LAUNCHER_ZAYN_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_ZAYN_URL= "$PHP" -r '[, $page, $lang, $enabled, $url, $gtm, $consent] = $argv + [4 => "", 5 => "", 6 => ""];
+    LAUNCHER_CONNECT_URL=https://connect.example.invalid/home LAUNCHER_ZAYN_URL= ECOSYSTEM_CONNECT_URL= ECOSYSTEM_ZAYN_URL= "$PHP" -r '[, $page, $lang, $enabled, $url, $ga, $consent] = $argv + [4 => "", 5 => "", 6 => ""];
         define("COMPTE_LINK_ENABLED", $enabled === "true");
         if ($url === "-") { define("COMPTE_URL", ""); } elseif ($url !== "") { define("COMPTE_URL", $url); }
-        define("GTM_ID", $gtm);
+        define("GA_ID", $ga);
         if ($consent !== "") { $_COOKIE["nw_consent"] = $consent; }
         $_GET["lang"] = $lang;
         require "public/" . $page;' "$@" 2>&1
@@ -390,20 +390,32 @@ expect "site servi : aucun lien vers le Compte sur la page Solutions (hors lance
 expect "adresse du Compte vide : aucun lien" 0 "$(render connect.php fr true - | grep -cE 'nav-account|btn-account|connect-create')"
 grep -q '^COMPTE_LINK_ENABLED=false$' .env.example && pass ".env.example : lien désactivé par défaut" || fail ".env.example : COMPTE_LINK_ENABLED=false absent"
 
-echo "2 duodecies. Choix de cookies commun et Tag Manager (M-59, M-129)"
-GTM_TEST="GTM-TEST000"
+echo "2 duodecies. Choix de cookies commun et Google Analytics (M-59, M-129, M-338)"
+GA_TEST="G-TEST000000"
+GA_FILE="$(mktemp)"
+# Réglages que Maestro écrit pour le site (M-325) : settings APPLICATION VALEUR
+settings() { printf '{"version":1,"application":"%s","values":{"analytics.measurement_id":%s}}' "$1" "$2" > "$GA_FILE"; }
+ga_read() { GROUP_SETTINGS_FILE="$GA_FILE" "$PHP" -r 'require "app/bootstrap.php"; echo GA_ID;' 2>&1; }
+settings noorwan "\"$GA_TEST\""; expect "identifiant de Maestro lu" "$GA_TEST" "$(ga_read)"
+settings zayn "\"$GA_TEST\""; expect "fichier d'une autre application ignoré" "" "$(ga_read)"
+settings noorwan '"GTM-TEST000"'; expect "ancien conteneur Tag Manager ignoré" "" "$(ga_read)"
+settings noorwan '"G-x\"><script>"'; expect "identifiant mal formé ignoré" "" "$(ga_read)"
+settings noorwan '["G-TEST000000"]'; expect "valeur qui n'est pas un texte ignorée" "" "$(ga_read)"
+printf 'pas du json' > "$GA_FILE"; expect "fichier illisible : rien, sans erreur" "" "$(ga_read)"
+expect "fichier absent : rien, sans erreur" "" "$(GROUP_SETTINGS_FILE=/chemin/absent.json "$PHP" -r 'require "app/bootstrap.php"; echo GA_ID;' 2>&1)"
+settings noorwan "\"$GA_TEST\""
 for lang in fr en ar; do
     for page in index.php contact.php cookies.php; do
         html=$(render "$page" "$lang" false "" "")
-        expect "GTM_ID vide : ni Google, ni bandeau, ni volet, ni « Gérer les cookies », $page ($lang)" 0 \
-            "$(grep -cE 'googletagmanager|gtm-bootstrap|id="consent"|consent-panel|consent-manage' <<< "$html")"
+        expect "GA_ID vide : ni Google, ni bandeau, ni volet, ni « Gérer les cookies », $page ($lang)" 0 \
+            "$(grep -cE 'googletagmanager|ga-bootstrap|id="consent"|consent-panel|consent-manage' <<< "$html")"
     done
-    html=$(render index.php "$lang" false "" "$GTM_TEST")
-    expect "sans cookie : aucun script Tag Manager ($lang)" 0 "$(grep -c 'googletagmanager' <<< "$html")"
-    grep -q "<script nonce=\"[A-Za-z0-9+/=]\{24\}\" id=\"gtm-bootstrap\" data-gtm-id=\"$GTM_TEST\">" <<< "$html" && pass "sans cookie : amorçage avec nonce ($lang)" || fail "sans cookie : amorçage absent ($lang)"
+    html=$(render index.php "$lang" false "" "$GA_TEST")
+    expect "sans cookie : Google Analytics jamais appelé ($lang)" "0|0" "$(grep -c '<script[^>]* src="https://' <<< "$html")|$(grep -cE '>nwMeasure\(' <<< "$html")"
+    grep -q "<script nonce=\"[A-Za-z0-9+/=]\{24\}\" id=\"ga-bootstrap\" data-ga=\"$GA_TEST\">" <<< "$html" && pass "sans cookie : amorçage avec nonce ($lang)" || fail "sans cookie : amorçage absent ($lang)"
     grep -q "gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied' });" <<< "$html" \
         && pass "sans cookie : mode consentement tout refusé par défaut ($lang)" || fail "sans cookie : consentement par défaut ($lang)"
-    expect "sans cookie : aucune mise à jour du consentement ($lang)" 0 "$(grep -c "gtag('consent', 'update'" <<< "$html")"
+    grep -qF "cookie_expires: 33696000, allow_google_signals: false, allow_ad_personalization_signals: false });" <<< "$html" && pass "réglages communs : cookies de 13 mois, aucun signal de publicité ($lang)" || fail "réglages communs de Google Analytics ($lang)"
     banner=$(sed -n '/<section id="consent"/,/<\/section>/p' <<< "$html")
     text=$(by_lang "$lang" "Noorwan utilise des cookies pour mesurer l&apos;audience de ses sites et, si vous l&apos;acceptez, pour la publicité. Votre choix vaut pour tous les sites Noorwan." \
         "Noorwan uses cookies to measure the audience of its sites and, if you accept, for advertising. Your choice applies to all Noorwan sites." \
@@ -418,37 +430,34 @@ for lang in fr en ar; do
     grep -q "<a href=\"#consent-panel\" aria-controls=\"consent-panel\" aria-expanded=\"false\" data-panel-open>$(by_lang "$lang" "Gérer les cookies" "Manage cookies" "إدارة ملفات تعريف الارتباط")</a>" <<< "$(sed -n '/<div class="footer-legal">/,/<\/div>/p' <<< "$html")" \
         && pass "« Gérer les cookies » au pied de page rouvre le volet ($lang)" || fail "« Gérer les cookies » absent ou mal relié ($lang)"
 
-    html=$(render index.php "$lang" false "" "$GTM_TEST" v1.a1.m0)
-    grep -q "j.src = 'https://www.googletagmanager.com/gtm.js?id=' + i;" <<< "$html" && grep -q "'dataLayer', '$GTM_TEST');" <<< "$html" \
-        && pass "a1 : Tag Manager chargé ($lang)" || fail "a1 : Tag Manager absent ($lang)"
-    grep -q "gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });" <<< "$html" \
-        && pass "a1.m0 : mesure accordée, publicité refusée ($lang)" || fail "a1.m0 : mise à jour du consentement ($lang)"
+    html=$(render index.php "$lang" false "" "$GA_TEST" v1.a1.m0)
+    expect "a1.m0 : Google Analytics appelé une fois, publicité refusée ($lang)" "1|1" \
+        "$(grep -cE '>nwMeasure\(' <<< "$html")|$(grep -cE '<script nonce="[^"]+">nwMeasure\(false\);</script>' <<< "$html")"
     expect "a1 : tout script en ligne porte le nonce, un seul nonce ($lang)" "0|1" \
         "$(grep -E '<script( |>)' <<< "$html" | grep -v ' src=' | grep -vc 'nonce=')|$(grep -oE 'nonce="[^"]+"' <<< "$html" | sort -u | wc -l | tr -d ' ')"
     expect "a1 : bandeau absent, volet réglé sur le choix ($lang)" "0|1|1" \
         "$(grep -c '<section id="consent"' <<< "$html")|$(grep -c 'data-analytics="1" data-ads="0"' <<< "$html")|$(grep -c 'name="analytics" value="1" checked>' <<< "$html")"
-    html=$(render index.php "$lang" false "" "$GTM_TEST" v1.a1.m1)
-    grep -q "gtag('consent', 'update', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });" <<< "$html" \
+    html=$(render index.php "$lang" false "" "$GA_TEST" v1.a1.m1)
+    grep -qE '<script nonce="[^"]+">nwMeasure\(true\);</script>' <<< "$html" \
         && pass "a1.m1 : mesure et publicité accordées ($lang)" || fail "a1.m1 : publicité non accordée ($lang)"
     for value in v1.a0.m0 v1.a0.m1; do
-        html=$(render index.php "$lang" false "" "$GTM_TEST" "$value")
-        expect "$value : aucun Tag Manager, aucune mise à jour, bandeau fermé ($lang)" "0|0|0" \
-            "$(grep -c 'googletagmanager' <<< "$html")|$(grep -c "gtag('consent', 'update'" <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
+        html=$(render index.php "$lang" false "" "$GA_TEST" "$value")
+        expect "$value : Google Analytics jamais appelé, bandeau fermé ($lang)" "0|0" \
+            "$(grep -cE '>nwMeasure\(' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
     done
-    html=$(render index.php "$lang" false "" "$GTM_TEST" v2.a1.m1)
-    expect "valeur inconnue : comme sans cookie ($lang)" "0|1" "$(grep -c 'googletagmanager' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
-    html=$(render index.php "$lang" false "" "$GTM_TEST" granted)
-    expect "ancienne valeur « granted » reprise : mesure seule ($lang)" "1|1|0" \
-        "$(grep -c "ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });" <<< "$html")|$(grep -c "gtm.js?id=' + i;" <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
-    html=$(render index.php "$lang" false "" "$GTM_TEST" denied)
-    expect "ancienne valeur « denied » reprise : rien ($lang)" "0|0" "$(grep -c 'googletagmanager' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
-    html=$(render cookies.php "$lang" false "" "$GTM_TEST" v1.a1.m0)
+    html=$(render index.php "$lang" false "" "$GA_TEST" v2.a1.m1)
+    expect "valeur inconnue : comme sans cookie ($lang)" "0|1" "$(grep -cE '>nwMeasure\(' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
+    html=$(render index.php "$lang" false "" "$GA_TEST" granted)
+    expect "ancienne valeur « granted » reprise : mesure seule ($lang)" "1|0" \
+        "$(grep -c '>nwMeasure(false);' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
+    html=$(render index.php "$lang" false "" "$GA_TEST" denied)
+    expect "ancienne valeur « denied » reprise : rien ($lang)" "0|0" "$(grep -cE '>nwMeasure\(' <<< "$html")|$(grep -c '<section id="consent"' <<< "$html")"
+    html=$(render cookies.php "$lang" false "" "$GA_TEST" v1.a1.m0)
     manage=$(sed -n '/<section id="consent-manage"/,/<\/section>/p' <<< "$html")
     expect "page Cookies : choix actuel et bouton vers le volet ($lang)" "1|1|1" \
         "$(grep -c "$(by_lang "$lang" "Mesure d&apos;audience : acceptée" "Audience measurement: accepted" "قياس الجمهور: تم القبول")" <<< "$manage")|$(grep -c "$(by_lang "$lang" "Publicité : refusée" "Advertising: refused" "الإعلانات: تم الرفض")" <<< "$manage")|$(grep -c 'class="btn btn-outline consent-manage-open" href="#consent-panel"' <<< "$manage")"
 done
-expect "identifiant mal formé ignoré" 0 "$(GTM_ID='GTM-x"><script>' "$PHP" -r '$_GET["lang"]="fr"; require "public/index.php";' 2>&1 | grep -c 'gtm-bootstrap')"
-grep -q '^GTM_ID=$' .env.example && pass ".env.example : GTM_ID vide par défaut" || fail ".env.example : GTM_ID absent ou rempli"
+expect ".env.example : plus de conteneur Tag Manager" 0 "$(grep -c 'GTM' .env.example)"
 # Cookie commun : les deux cookies reçus sous le même nom (ancien de l'hôte, commun de .noorwan.com), la valeur commune l'emporte.
 expect "deux cookies nw_consent reçus : la valeur commune l'emporte" "v1.a0.m1" \
     "$("$PHP" -r '$_SERVER["HTTP_COOKIE"] = "nw_consent=granted; nw_consent=v1.a0.m1"; require "app/bootstrap.php"; $c = consent_choice(); echo "v1.a" . (int) $c["analytics"] . ".m" . (int) $c["ads"];' 2>&1)"
@@ -461,15 +470,15 @@ expect "faux sous-domaine (evilnoorwan.com) : hôte seul" "-" "$(options evilnoo
 echo "2 terdecies. CSP"
 csp_served=$(curl -sI "$FULL_URL/?lang=fr" | grep -i '^Content-Security-Policy:')
 if grep -q 'unsafe-inline' <<< "$csp_served"; then fail "CSP servie : unsafe-inline"; else pass "CSP servie : sans unsafe-inline"; fi
-if [[ -z "$(config GTM_ID)" ]]; then
-    if grep -qiE 'google|nonce-' <<< "$csp_served"; then fail "CSP servie sans GTM_ID : ouverte à Google"; else pass "CSP servie sans GTM_ID : fermée à Google"; fi
+if [[ -z "$("$PHP" -r 'require "app/bootstrap.php"; echo GA_ID;' 2>/dev/null)" ]]; then
+    if grep -qiE 'google|nonce-' <<< "$csp_served"; then fail "CSP servie sans GA_ID : ouverte à Google"; else pass "CSP servie sans GA_ID : fermée à Google"; fi
 fi
-csp_gtm=$(GTM_ID="$GTM_TEST" "$PHP" -r 'require "app/bootstrap.php"; echo content_security_policy();' 2>&1)
+csp_ga=$(GROUP_SETTINGS_FILE="$GA_FILE" "$PHP" -r 'require "app/bootstrap.php"; echo content_security_policy();' 2>&1)
 for part in "script-src 'self' 'nonce-" "https://www.googletagmanager.com" "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com" \
             "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com" "style-src 'self';"; do
-    grep -qF "$part" <<< "$csp_gtm" && pass "CSP avec GTM_ID : $part" || fail "CSP avec GTM_ID : « $part » absent ($csp_gtm)"
+    grep -qF "$part" <<< "$csp_ga" && pass "CSP avec GA_ID : $part" || fail "CSP avec GA_ID : « $part » absent ($csp_ga)"
 done
-if grep -q 'unsafe-inline\|unsafe-eval' <<< "$csp_gtm"; then fail "CSP avec GTM_ID : unsafe-inline ou unsafe-eval"; else pass "CSP avec GTM_ID : ni unsafe-inline ni unsafe-eval"; fi
+if grep -q 'unsafe-inline\|unsafe-eval' <<< "$csp_ga"; then fail "CSP avec GA_ID : unsafe-inline ou unsafe-eval"; else pass "CSP avec GA_ID : ni unsafe-inline ni unsafe-eval"; fi
 
 echo "2 quaterdecies. Enregistrement du choix (consent.php)"
 consent_token() { "$PHP" -r 'require "app/bootstrap.php"; echo Csrf::token("consent");' 2>/dev/null; }
@@ -598,7 +607,7 @@ done
 for lang in fr en ar; do
     expect "aucun produit confidentiel : page d'attente ($lang)" "" "$(curl -s "$SOON_URL/?lang=$lang" | names_in)"
     for page in index.php solutions.php connect.php contact.php; do
-        expect "aucun produit confidentiel, tout activé : $page ($lang)" "" "$(render "$page" "$lang" true "" "$GTM_TEST" granted | names_in)"
+        expect "aucun produit confidentiel, tout activé : $page ($lang)" "" "$(render "$page" "$lang" true "" "$GA_TEST" granted | names_in)"
     done
     # Ni métier d'un produit masqué dans les textes de Solutions (accueil, description de la page), ni produit à venir.
     expect "ni réservation, ni ressources humaines, ni intelligence artificielle, ni produit à venir ($lang)" 0 \
@@ -1062,10 +1071,10 @@ for word in djiboutien PromptEspace "Labo Tech" CEREBRO googleapis gstatic; do
 done
 
 echo "5. Charte commune (M-116, M-118, M-120)"
-# Rendu hors serveur avec tous les réglages : Compte en service, Tag Manager, adresses du lanceur.
+# Rendu hors serveur avec tous les réglages : Compte en service, Google Analytics, adresses du lanceur.
 full() {
     LAUNCHER_CONNECT_URL=https://connect.example.invalid LAUNCHER_ZAYN_URL=https://zayn.example.invalid \
-        "$PHP" -r '[, $page, $lang] = $argv; define("COMPTE_LINK_ENABLED", true); define("GTM_ID", "GTM-TEST000");
+        "$PHP" -r '[, $page, $lang] = $argv; define("COMPTE_LINK_ENABLED", true); define("GA_ID", "G-TEST000000");
         $_GET["lang"] = $lang; require "public/" . $page;' "$@" 2>&1
 }
 for page in index.php consulting.php solutions.php edition.php connect.php contact.php mentions-legales.php confidentialite.php cookies.php; do
@@ -1254,8 +1263,8 @@ for lang in fr en ar; do
     grep -q "data-install-open>$(by_lang "$lang" "Installer l&apos;application" "Install the app" "تثبيت التطبيق")</button>" <<< "$menu" && pass "entrée du menu traduite ($lang)" || fail "entrée du menu ($lang)"
     if grep -iE 'apple|safari' <<< "$bar" >/dev/null; then fail "barre : marque Apple ($lang)"; else pass "barre : aucune marque Apple ($lang)"; fi
 done
-# Les cookies d'abord : avec Tag Manager et sans choix, le bandeau des cookies vient avant la barre dans la page.
-html=$(render index.php fr false "" "$GTM_TEST")
+# Les cookies d'abord : avec Google Analytics et sans choix, le bandeau des cookies vient avant la barre dans la page.
+html=$(render index.php fr false "" "$GA_TEST")
 expect "bandeau des cookies puis barre d'installation, dans cet ordre" "consent|install-bar" \
     "$(grep -oE '<section id="(consent|install-bar)"' <<< "$html" | sed -E 's/.*id="([a-z-]+)"/\1/' | paste -sd '|' -)"
 expect "site.js : la barre attend le choix des cookies, puis vient (événement nw-consent-closed)" "1|1|1" \
@@ -1266,8 +1275,8 @@ expect "site.js : beforeinstallprompt gardé, téléphone Android, iPhone et iPa
 expect "site.js : « Plus tard » ferme la barre sans cookie ni stockage du navigateur" "1|0|0" \
     "$(grep -A2 '    function later() {' <<< "$install_js" | grep -c '^        hide();$')|$(grep -c 'document.cookie = ' <<< "$install_js")|$(grep -cE 'localStorage|sessionStorage' <<< "$install_js")"
 expect "site.js : seule l'étape app_installed, sans paramètre, après l'accord de mesure" 1 \
-    "$(grep -cF 'nw_consent=v1\.a1\.m[01](?:;|$)/.test(document.cookie) && window.dataLayer' <<< "$install_js")"
-grep -q "window.dataLayer.push({ event: 'app_installed' });" <<< "$install_js" && pass "site.js : étape app_installed" || fail "site.js : étape app_installed"
+    "$(grep -cF 'nw_consent=v1\.a1\.m[01](?:;|$)/.test(document.cookie) && typeof window.gtag ===' <<< "$install_js")"
+grep -q "window.gtag('event', 'app_installed');" <<< "$install_js" && pass "site.js : étape app_installed" || fail "site.js : étape app_installed"
 install_css=$(sed -n "/Installer l'application sans magasin (M-132)/,/^\.panel-install-btn {/p" public/assets/css/site.css)
 if grep -qE '(^|[^-])(left|right)\s*:|margin-(left|right)|padding-(left|right)|border-(left|right)|text-align: (left|right)' <<< "$install_css"; then fail "barre : propriété physique (left, right)"; else pass "barre : propriétés logiques seulement"; fi
 expect "barre : cachée tant que site.js ne l'ouvre pas (hidden), sans voile" "1|0" "$(grep -c '^\.install-bar\[hidden\],$' <<< "$install_css")|$(grep -c 'scrim' <<< "$install_css")"
@@ -1335,10 +1344,10 @@ for lang in fr en ar; do
     expect "COMING_SOON=false : menu, univers du formulaire et pied complets sur Contact ($lang)" "1|1|1" \
         "$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'class="menu-toggle"')|$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'id="field-universe"')|$(curl -s "$FULL_URL/contact.php?lang=$lang" | grep -c 'class="footer-cols"')"
 done
-# Bandeau des cookies et « Gérer les cookies » inchangés quand Tag Manager est réglé (rendu en ligne de commande).
-soon_gtm=$(env COMING_SOON=true GTM_ID=GTM-TEST123 "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
-expect "page d'attente avec Tag Manager : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
-    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_gtm")|$(grep -c '<div id="consent-panel"' <<< "$soon_gtm")|$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' <<< "$soon_gtm" | grep -c '<a href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')"
+# Bandeau des cookies et « Gérer les cookies » inchangés quand Google Analytics est réglé (rendu en ligne de commande).
+soon_ga=$(env COMING_SOON=true GROUP_SETTINGS_FILE="$GA_FILE" "$PHP" -r '$_GET["lang"] = "fr"; require "public/index.php";' 2>&1)
+expect "page d'attente avec Google Analytics : bandeau, volet, « Gérer les cookies » dans le pied" "1|1|1" \
+    "$(grep -c '<section id="consent" class="consent"' <<< "$soon_ga")|$(grep -c '<div id="consent-panel"' <<< "$soon_ga")|$(sed -n '/<footer class="site-footer">/,/<\/footer>/p' <<< "$soon_ga" | grep -c '<a href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open>Gérer les cookies</a>')"
 # Production : X-Robots-Tag noindex sur la page d'attente seulement (les autres pages restent indexables).
 start_site PROD_SOON_URL true APP_ENV=production
 robots_header() { curl -sI "$1" | grep -i '^X-Robots-Tag:' | tr -d '\r'; }
@@ -1413,13 +1422,13 @@ expect "page partenaire servie avec la page d'attente, sans en-tête ni bandeau 
     "$(curl -s -o /dev/null -w '%{http_code}' "$SOON_URL/partenaires/Abdoulkalek/")|$(grep -c 'site-header' <<< "$page")|$(grep -c 'preview-bar\|install-bar' <<< "$page")|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -i '^Content-Security-Policy:' | grep -c 'unsafe-inline')|$(curl -sI "$SOON_URL/partenaires/Abdoulkalek/" | grep -ci "^Content-Security-Policy: default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self'")"
 expect "page partenaire : aucun style ni script en ligne, ni gestionnaire on…, script et feuille de son dossier" "0|0|0|1|1" \
     "$(grep -cE ' style=' <<< "$page")|$(grep '<script' <<< "$page" | grep -vc ' src=')|$(grep -cE ' on[a-z]+="' <<< "$page")|$(grep -cE '<script src="page\.js\?v=[0-9]+"></script>' <<< "$page")|$(grep -cE '<link rel="stylesheet" href="page\.css\?v=[0-9]+">' <<< "$page")"
-expect "page partenaire sans Tag Manager : ni bandeau, ni script de Google" "0|0" "$(grep -c 'consent' <<< "$page")|$(grep -c 'googletagmanager' <<< "$page")"
-partner_gtm=$(cd "$PARTNER_DIR" && env GTM_ID=GTM-TEST123 "$PHP" index.php 2>&1)
-expect "page partenaire avec Tag Manager : amorçage avec nonce, bandeau, volet, « Gérer les cookies », feuille et script du site" "1|1|1|1|1|1|0" \
-    "$(grep -c '<script nonce="[^"]*" id="gtm-bootstrap" data-gtm-id="GTM-TEST123">' <<< "$partner_gtm")|$(grep -c '<section id="consent" class="consent"' <<< "$partner_gtm")|$(grep -c '<div id="consent-panel"' <<< "$partner_gtm")|$(grep -c '<p class="nw-consent-manage"><a href="#consent-panel"' <<< "$partner_gtm")|$(grep -cE 'href="\.\./\.\./partenaires/consent\.css\?v=[0-9]+"' <<< "$partner_gtm")|$(grep -cE '<script src="\.\./\.\./assets/js/site\.js\?v=[0-9]+" defer>' <<< "$partner_gtm")|$(grep '<script' <<< "$partner_gtm" | grep -v ' src=' | grep -vc 'nonce=')"
-expect "page partenaire avec Tag Manager : formulaires vers consent.php du site, retour vers la page" "2|2" \
-    "$(grep -c 'action="\.\./\.\./consent\.php?lang=fr"' <<< "$partner_gtm")|$(grep -c '<input type="hidden" name="back" value="partenaires/Abdoulkalek/">' <<< "$partner_gtm")"
-consent_token=$(grep -o 'name="token" value="[^"]*"' <<< "$partner_gtm" | head -n 1 | sed -e 's/.*value="//' -e 's/"$//')
+expect "page partenaire sans Google Analytics : ni bandeau, ni script de Google" "0|0" "$(grep -c 'consent' <<< "$page")|$(grep -c 'googletagmanager' <<< "$page")"
+partner_ga=$(cd "$PARTNER_DIR" && env GROUP_SETTINGS_FILE="$GA_FILE" "$PHP" index.php 2>&1)
+expect "page partenaire avec Google Analytics : amorçage avec nonce, bandeau, volet, « Gérer les cookies », feuille et script du site" "1|1|1|1|1|1|0" \
+    "$(grep -c '<script nonce="[^"]*" id="ga-bootstrap" data-ga="G-TEST000000">' <<< "$partner_ga")|$(grep -c '<section id="consent" class="consent"' <<< "$partner_ga")|$(grep -c '<div id="consent-panel"' <<< "$partner_ga")|$(grep -c '<p class="nw-consent-manage"><a href="#consent-panel"' <<< "$partner_ga")|$(grep -cE 'href="\.\./\.\./partenaires/consent\.css\?v=[0-9]+"' <<< "$partner_ga")|$(grep -cE '<script src="\.\./\.\./assets/js/site\.js\?v=[0-9]+" defer>' <<< "$partner_ga")|$(grep '<script' <<< "$partner_ga" | grep -v ' src=' | grep -vc 'nonce=')"
+expect "page partenaire avec Google Analytics : formulaires vers consent.php du site, retour vers la page" "2|2" \
+    "$(grep -c 'action="\.\./\.\./consent\.php?lang=fr"' <<< "$partner_ga")|$(grep -c '<input type="hidden" name="back" value="partenaires/Abdoulkalek/">' <<< "$partner_ga")"
+consent_token=$(grep -o 'name="token" value="[^"]*"' <<< "$partner_ga" | head -n 1 | sed -e 's/.*value="//' -e 's/"$//')
 expect "consent.php : retour accepté vers la page partenaire, refusé ailleurs" "Location: partenaires/Abdoulkalek/|Location: ./?lang=fr" \
     "$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Abdoulkalek/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')|$(curl -si -X POST --data-urlencode "token=$consent_token" -d choice=none -d back=partenaires/Inconnu/ "$BASE_URL/consent.php?lang=fr" | grep -i '^Location:' | tr -d '\r')"
 expect "adresse en minuscules : 301 vers la casse du nom (chemin et paramètres gardés), dossier complété d'une barre" "301 /partenaires/Abdoulkalek/|301 /partenaires/Abdoulkalek/carte-contact.html?x=1|301 /partenaires/Abdoulkalek/" \

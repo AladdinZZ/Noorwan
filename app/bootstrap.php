@@ -313,9 +313,9 @@ function launcher_sites(): array
     $sites = [
         $site('noorwan', url('index'), '#0071E3', 'n', true),
         $site('connect', $external('CONNECT', 'https://compte.noorwan.com/home'), '#248A3D', 'c'),
-        $site('reserva', $external('RESERVA', 'https://dev.reserva.noorwan.com'), '#0F6F66', 'r'),
-        $site('inteek', $external('INTEEK', 'https://dev.inteek.noorwan.com'), '#A85A00', 'i'),
-        $site('onepay', $external('ONEPAY', 'https://dev.onepay.noorwan.com'), '#5B34C7', 'o'),
+        $site('reserva', $external('RESERVA', 'https://reserva.noorwan.com'), '#0F6F66', 'r'),
+        $site('inteek', $external('INTEEK', 'https://inteek.noorwan.com'), '#A85A00', 'i'),
+        $site('onepay', $external('ONEPAY', 'https://onepay.noorwan.com'), '#5B34C7', 'o'),
         $site('zayn', $external('ZAYN', 'https://zayn.noorwan.com'), '#C2412D', 'z'),
     ];
 
@@ -482,12 +482,26 @@ ini_set('log_errors', '1');
 mb_internal_encoding('UTF-8');
 date_default_timezone_set('UTC');
 
-// Mesure d'audience par Google Tag Manager (M-59, M-129), chargée seulement après l'accord « mesure d'audience ».
-// GTM_ID vide ou mal formé : rien n'est chargé et la CSP reste fermée à Google (développement, tests).
-if (!defined('GTM_ID')) {
-    $gtmId = (string) env('GTM_ID', '');
-    define('GTM_ID', preg_match('/^GTM-[A-Z0-9]{4,12}$/', $gtmId) === 1 ? $gtmId : '');
-    unset($gtmId);
+/**
+ * Identifiant de Google Analytics du site, tenu dans Maestro, menu « Configuration » (M-325, M-338) : Maestro écrit un
+ * fichier par application sur le même serveur, relu à chaque page. Fichier absent ou illisible, autre application, valeur
+ * mal formée : vide, sans erreur ; le site marche donc sans Maestro, et rien d'autre ne se règle de là. Le contrat
+ * (chemin, forme du fichier) : note « Configuration-commune » du dépôt Maestro. GROUP_SETTINGS_FILE : chemin des tests.
+ */
+function group_analytics_id(): string
+{
+    $path = (string) env('GROUP_SETTINGS_FILE', '/var/www/maestro/application/storage/app/configuration/noorwan.json');
+    $content = $path !== '' && @is_readable($path) ? @file_get_contents($path) : false;
+    $data = is_string($content) ? json_decode($content, true) : null;
+    $value = is_array($data) && ($data['application'] ?? null) === 'noorwan' ? ($data['values']['analytics.measurement_id'] ?? null) : null;
+
+    return is_string($value) && preg_match('/^G-[A-Z0-9]{6,12}$/D', trim($value)) === 1 ? trim($value) : '';
+}
+
+// Mesure d'audience par Google Analytics (M-59, M-129, M-338), chargée seulement après l'accord « mesure d'audience ».
+// GA_ID vide : rien n'est chargé et la CSP reste fermée à Google (développement, tests).
+if (!defined('GA_ID')) {
+    define('GA_ID', group_analytics_id());
 }
 
 // Choix de cookies commun à tous les sites Noorwan (M-129, règle charte-commune/consentement.md), comme Connect :
@@ -640,7 +654,7 @@ function consent_migrate(): void
 }
 
 /**
- * Nonce de la requête, seule autorisation des scripts en ligne d'amorçage de Tag Manager (pas d'« unsafe-inline »).
+ * Nonce de la requête, seule autorisation des scripts en ligne de la mesure d'audience (pas d'« unsafe-inline »).
  */
 function csp_nonce(): string
 {
@@ -651,14 +665,14 @@ function csp_nonce(): string
 
 /**
  * Politique de sécurité du contenu. Aucun style en ligne ; aucun script en ligne sans le nonce.
- * Avec Tag Manager, elle s'ouvre seulement à ses domaines et à ceux de Google Analytics.
+ * Avec la mesure d'audience, elle s'ouvre seulement aux domaines de Google Analytics.
  */
 function content_security_policy(): string
 {
     $script = "'self'";
     $img = "'self' data:";
     $connect = "'self'";
-    if (GTM_ID !== '') {
+    if (GA_ID !== '') {
         $script .= " 'nonce-" . csp_nonce() . "' https://www.googletagmanager.com";
         $img .= ' https://www.googletagmanager.com https://*.google-analytics.com';
         $connect .= ' https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com';

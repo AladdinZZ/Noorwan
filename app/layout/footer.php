@@ -61,7 +61,7 @@ if (section_hidden('edition')) {
                 <a href="<?= e(url('mentions-legales')) ?>"><?= t('legal_nav.mentions') ?></a>
                 <a href="<?= e(url('confidentialite')) ?>"><?= t('legal_nav.privacy') ?></a>
                 <a href="<?= e(url('cookies')) ?>"><?= t('legal_nav.cookies') ?></a>
-<?php if (GTM_ID !== ''): ?>
+<?php if (GA_ID !== ''): ?>
                 <a href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open><?= t('consent.manage') ?></a>
 <?php endif; ?>
             </div>

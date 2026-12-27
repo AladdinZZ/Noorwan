@@ -101,7 +101,7 @@ $themeToggle = static function (): string {
 <link rel="preload" href="assets/fonts/IBMPlexSansArabic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <?php endif; ?>
 <link rel="stylesheet" href="<?= e($asset('assets/css/site.css')) ?>">
-<?php require ROOT_DIR . '/app/layout/gtm.php'; ?>
+<?php require ROOT_DIR . '/app/layout/analytics.php'; ?>
 <script src="<?= e($asset('assets/js/site.js')) ?>" defer></script>
 </head>
 <body<?= $bodyClass !== '' ? ' class="' . e($bodyClass) . '"' : '' ?>>

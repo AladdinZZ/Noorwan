@@ -399,7 +399,7 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Informations légales',
-        'updated' => 'Dernière mise à jour : 25 décembre 2026',
+        'updated' => 'Dernière mise à jour : 27 décembre 2026',
         'mentions' => [
             'title' => 'Mentions légales',
             'intro' => 'Informations sur l\'éditeur et l\'hébergeur du site noorwan.com.',
@@ -458,7 +458,7 @@ return [
                                 'une empreinte chiffrée et irréversible de votre adresse IP, calculée avec une clé secrète. L\'adresse IP elle-même n\'est jamais enregistrée.',
                             ],
                         ],
-                        'Lorsque vous acceptez la mesure d\'audience : Google Analytics enregistre, de façon statistique, les pages vues, la durée de la visite, le type d\'appareil et de navigateur, le pays approximatif et la page d\'origine. Google Analytics 4 n\'enregistre pas votre adresse IP.',
+                        'Lorsque vous acceptez la mesure d\'audience : Google Analytics enregistre, de façon statistique, les pages vues, la durée de la visite, le type d\'appareil et de navigateur, le pays approximatif et le site d\'où vous venez. Google Analytics 4 n\'enregistre pas votre adresse IP.',
                         'Sans votre accord, aucune de ces données n\'est collectée et aucun script de Google n\'est chargé. Aucun profilage ; la publicité seulement si vous l\'acceptez aussi. Les pages, les images et les polices de caractères sont servies par le site lui-même.',
                     ],
                 ],
@@ -545,7 +545,7 @@ return [
                 [
                     'title' => 'Mesure d\'audience et publicité, seulement avec votre accord',
                     'body' => [
-                        'Si vous acceptez, le site charge Google Tag Manager et Google Analytics, qui déposent les cookies _ga et _ga_ suivi d\'un identifiant (13 mois au plus) pour compter les visites de façon statistique. Ils ne servent pas au profilage.',
+                        'Si vous acceptez, le site charge Google Analytics, qui dépose les cookies _ga et _ga_ suivi d\'un identifiant (13 mois au plus) pour compter les visites de façon statistique. Ils ne servent pas au profilage.',
                         'Si vous acceptez aussi la publicité, Google peut s\'en servir pour mesurer et montrer les publicités de Noorwan. Sans cet accord, la publicité reste refusée.',
                         'Si vous refusez, ou tant que vous n\'avez pas répondu, aucun script de Google n\'est chargé et aucun de ces cookies n\'est déposé.',
                     ],

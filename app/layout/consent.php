@@ -9,7 +9,7 @@ declare(strict_types=1);
 // - Volet #consent-panel de fin de ligne : deux interrupteurs (mesure d'audience, publicité) réglés sur le choix actuel,
 //   « Enregistrer ». « Gérer les cookies » (pied de page, page Cookies) le rouvre.
 // Sans JavaScript, les formulaires vont à consent.php et le volet s'ouvre par son ancre.
-if (GTM_ID === '') {
+if (GA_ID === '') {
     return;
 }
 // Pages des partenaires (app/partners.php), servies depuis un sous-dossier : $consentPrefix mène à la racine du site

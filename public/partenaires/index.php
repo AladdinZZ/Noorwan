@@ -6,7 +6,7 @@ require __DIR__ . '/../../app/bootstrap.php';
 
 // Liste des partenaires (demande de Marwan du 01/12/2026) : page simple, hors des moteurs, liée de nulle part (ni la
 // page d'attente, ni le plan du site). Une ligne par partenaire de app/partners.php, vers sa page. Joignable même avec
-// COMING_SOON vrai. Feuille et thème du site (servis depuis la racine : « ../ »), choix de cookies commun si Tag Manager
+// COMING_SOON vrai. Feuille et thème du site (servis depuis la racine : « ../ »), choix de cookies commun si Google Analytics
 // est réglé.
 if (!headers_sent()) {
     header('X-Robots-Tag: noindex');
@@ -29,8 +29,8 @@ $closeIcon = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"
 <link rel="icon" href="<?= e($asset('favicon.svg')) ?>" type="image/svg+xml">
 <link rel="icon" href="<?= e($asset('favicon.ico')) ?>" sizes="48x48">
 <link rel="stylesheet" href="<?= e($asset('assets/css/site.css')) ?>">
-<?php require ROOT_DIR . '/app/layout/gtm.php'; ?>
-<?php if (GTM_ID !== ''): ?>
+<?php require ROOT_DIR . '/app/layout/analytics.php'; ?>
+<?php if (GA_ID !== ''): ?>
 <script src="<?= e($asset('assets/js/site.js')) ?>" defer></script>
 <?php endif; ?>
 </head>
@@ -44,7 +44,7 @@ $closeIcon = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"
 <?php endforeach; ?>
     </ul>
 </main>
-<?php if (GTM_ID !== ''): ?>
+<?php if (GA_ID !== ''): ?>
 <footer class="soon-foot">
     <a class="soon-foot-link" href="#consent-panel" aria-controls="consent-panel" aria-expanded="false" data-panel-open><?= t('consent.manage') ?></a>
 </footer>

@@ -399,7 +399,7 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Legal information',
-        'updated' => 'Last updated: 25 December 2026',
+        'updated' => 'Last updated: 27 December 2026',
         'mentions' => [
             'title' => 'Legal notice',
             'intro' => 'Information about the publisher and the host of the noorwan.com website.',
@@ -458,7 +458,7 @@ return [
                                 'an encrypted, irreversible fingerprint of your IP address, computed with a secret key. The IP address itself is never stored.',
                             ],
                         ],
-                        'When you accept audience measurement: Google Analytics records, statistically, the pages viewed, the length of the visit, the type of device and browser, the approximate country and the referring page. Google Analytics 4 does not store your IP address.',
+                        'When you accept audience measurement: Google Analytics records, statistically, the pages viewed, the length of the visit, the type of device and browser, the approximate country and the website you came from. Google Analytics 4 does not store your IP address.',
                         'Without your consent, none of this data is collected and no Google script is loaded. No profiling; advertising only if you also accept it. Pages, images and fonts are served by the website itself.',
                     ],
                 ],
@@ -545,7 +545,7 @@ return [
                 [
                     'title' => 'Audience measurement and advertising, only with your consent',
                     'body' => [
-                        'If you accept, the website loads Google Tag Manager and Google Analytics, which set the _ga cookie and a _ga_ cookie followed by an identifier (13 months at most) to count visits statistically. They are not used for profiling.',
+                        'If you accept, the website loads Google Analytics, which sets the _ga cookie and a _ga_ cookie followed by an identifier (13 months at most) to count visits statistically. They are not used for profiling.',
                         'If you also accept advertising, Google may use them to measure and show Noorwan advertising. Without that consent, advertising stays refused.',
                         'If you decline, or as long as you have not answered, no Google script is loaded and none of these cookies is set.',
                     ],

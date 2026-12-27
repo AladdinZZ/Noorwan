@@ -7,9 +7,9 @@ declare(strict_types=1);
 // Joignables même avec COMING_SOON vrai ; jamais liées depuis la page d'attente ni le plan du site ; la liste
 // /partenaires/ est hors des moteurs (noindex).
 // Une page de partenaire garde sa propre mise en page (fichiers fournis) : ni en-tête ni pied du site, mais le choix
-// de cookies commun (M-129) et la mesure d'audience après accord quand Tag Manager est réglé, comme sur le site.
+// de cookies commun (M-129) et la mesure d'audience après accord quand Google Analytics est réglé, comme sur le site.
 // Ses styles et scripts sont dans des fichiers de son dossier : la politique de sécurité du contenu du site s'applique
-// telle quelle (aucun style ni script en ligne, sauf l'amorçage de Tag Manager porteur du nonce).
+// telle quelle (aucun style ni script en ligne, sauf la mesure d'audience, porteuse du nonce).
 
 // Activité affichée dans la liste, reprise des textes fournis par le partenaire (carte de visite).
 const PARTNERS = [
@@ -43,24 +43,24 @@ function partner_asset(string $prefix, string $path): string
 }
 
 /**
- * Dans <head> d'une page de partenaire : amorçage de Tag Manager et feuille du choix de cookies, si GTM_ID est réglé.
+ * Dans <head> d'une page de partenaire : mesure d'audience et feuille du choix de cookies, si GA_ID est réglé.
  */
 function partner_head(string $prefix): void
 {
-    if (GTM_ID === '') {
+    if (GA_ID === '') {
         return;
     }
-    require ROOT_DIR . '/app/layout/gtm.php';
+    require ROOT_DIR . '/app/layout/analytics.php';
     echo '<link rel="stylesheet" href="' . e(partner_asset($prefix, 'partenaires/consent.css')) . "\">\n";
 }
 
 /**
- * Avant </body> : bandeau et volet du choix de cookies du site, et site.js qui les fait marcher, si GTM_ID est réglé.
+ * Avant </body> : bandeau et volet du choix de cookies du site, et site.js qui les fait marcher, si GA_ID est réglé.
  * $back : adresse de la page depuis la racine (retour après un choix fait sans JavaScript).
  */
 function partner_foot(string $prefix, string $back): void
 {
-    if (GTM_ID === '') {
+    if (GA_ID === '') {
         return;
     }
     $consentPrefix = $prefix;
