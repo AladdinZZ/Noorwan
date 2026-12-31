@@ -399,20 +399,37 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Informations légales',
-        'updated' => 'Dernière mise à jour : 27 décembre 2026',
+        'updated' => 'Dernière mise à jour : 31 décembre 2026',
         'mentions' => [
             'title' => 'Mentions légales',
             'intro' => 'Informations sur l\'éditeur et l\'hébergeur du site noorwan.com.',
-            'notice' => [
-                'title' => 'Page en cours de mise à jour',
-                'text' => 'Les informations légales complètes seront publiées prochainement. Ce qui est connu à ce jour :',
-                'list' => [
-                    'Site édité par Noorwan SARL.',
-                    'Contact : contact@noorwan.com',
-                    'Hébergement : serveur IONOS.',
-                ],
-            ],
             'sections' => [
+                [
+                    'title' => 'Éditeur',
+                    'body' => [
+                        'Ce site est édité par :',
+                        [
+                            'list' => [
+                                'Noorwan SARL, société à responsabilité limitée soumise au droit de Djibouti, en cours de création ;',
+                                'Siège : Plateau du Marabout, Djibouti ;',
+                                'Contact : contact@noorwan.com',
+                            ],
+                        ],
+                        'Le capital, le numéro au registre du commerce et le numéro d\'identification fiscale seront écrits ici dès l\'immatriculation de la société.',
+                    ],
+                ],
+                [
+                    'title' => 'Directeur de la publication',
+                    'body' => [
+                        'Le gérant de Noorwan SARL, joignable à contact@noorwan.com.',
+                    ],
+                ],
+                [
+                    'title' => 'Hébergement',
+                    'body' => [
+                        'IONOS SARL, 7 place de la Gare, 57200 Sarreguemines, France. Téléphone : +33 9 70 80 89 11.',
+                    ],
+                ],
                 [
                     'title' => 'Propriété intellectuelle',
                     'body' => [
@@ -440,7 +457,7 @@ return [
                 [
                     'title' => 'Responsable du traitement',
                     'body' => [
-                        'Le responsable du traitement est Noorwan SARL, éditeur du site noorwan.com.',
+                        'Le responsable du traitement est Noorwan SARL, société en cours de création, Plateau du Marabout, Djibouti, éditeur du site noorwan.com.',
                         'Pour toute question sur vos données : contact@noorwan.com, ou le formulaire de la page Contact.',
                     ],
                 ],
@@ -509,7 +526,7 @@ return [
                     'title' => 'Vos droits',
                     'body' => [
                         'Vous disposez d\'un droit d\'accès, de rectification, d\'effacement, de limitation, d\'opposition et de portabilité sur vos données. Pour les exercer, utilisez les moyens de contact indiqués plus haut ; une preuve d\'identité pourra vous être demandée en cas de doute.',
-                        'Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à l\'autorité de protection des données compétente (en France, la CNIL).',
+                        'Si vous estimez que vos droits ne sont pas respectés, vous pouvez saisir la Commission nationale de protection des données personnelles, créée par le Code du numérique de Djibouti, dès qu\'elle est installée (en France, la CNIL), et à tout moment la justice.',
                     ],
                 ],
                 [

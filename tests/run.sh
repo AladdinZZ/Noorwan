@@ -149,8 +149,9 @@ done
 for lang in fr en ar; do
     html=$(curl -s "$BASE_URL/mentions-legales.php?lang=$lang")
     if grep -q 'COMPLÉTER' <<< "$html"; then fail "Mentions légales ($lang) : marqueur [À COMPLÉTER] restant"; else pass "Mentions légales ($lang) : aucun [À COMPLÉTER]"; fi
-    grep -q 'class="legal-notice"' <<< "$html" && grep -q 'href="mailto:contact@noorwan.com"' <<< "$html" && grep -q 'IONOS' <<< "$html" \
-        && pass "Mentions légales ($lang) : encadré avec éditeur, contact et hébergement" || fail "Mentions légales ($lang) : encadré incomplet"
+    # Siège donné par Marwan le 31/12/2026 : plus d'encadré « Page en cours de mise à jour »
+    ! grep -q 'class="legal-notice"' <<< "$html" && grep -q 'Plateau du Marabout' <<< "$html" && grep -q 'href="mailto:contact@noorwan.com"' <<< "$html" && grep -q 'IONOS SARL' <<< "$html" \
+        && pass "Mentions légales ($lang) : éditeur, siège, contact et hébergeur" || fail "Mentions légales ($lang) : éditeur, siège ou hébergeur absent"
     grep -q 'A FAIRE RELIRE PAR UN JURISTE' <<< "$html" && pass "Mentions légales ($lang) : commentaire juriste conservé" || fail "Mentions légales ($lang) : commentaire juriste absent"
 done
 
@@ -321,8 +322,8 @@ grep -q '<option value="solutions" selected>' <<< "$(curl -s "$FULL_URL/contact.
 echo "2 decies. Date de mise à jour des pages légales"
 for page in mentions-legales.php confidentialite.php cookies.php; do
     for lang in fr en ar; do
-        date=$(by_lang "$lang" "Dernière mise à jour : 27 décembre 2026" "Last updated: 27 December 2026" "آخر تحديث: 27 ديسمبر 2026")
-        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 27/12/2026" || fail "$page ($lang) : date de mise à jour"
+        date=$(by_lang "$lang" "Dernière mise à jour : 31 décembre 2026" "Last updated: 31 December 2026" "آخر تحديث: 31 ديسمبر 2026")
+        grep -q "<p class=\"legal-updated\">$date</p>" <<< "$(curl -s "$BASE_URL/$page?lang=$lang")" && pass "$page ($lang) : mise à jour du 31/12/2026" || fail "$page ($lang) : date de mise à jour"
     done
 done
 
