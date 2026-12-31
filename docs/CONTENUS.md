@@ -13,7 +13,7 @@
 | À propos | À rédiger (hors menu). |
 | Connect (ex-Noorwan Connect) | Renommé « Connect » dans les textes affichés le 24/11/2026 (M-116, branche `feat/charte-commune`). Produit de l'univers Solutions depuis le 20/11/2026 : hors de la barre, ligne dans Solutions, page `/connect` (pied de page, plan du site), présenté aussi dans le volet de connexion. Textes **proposés par Maestro, à valider** par Marwan. Voir « État du site au 24/11/2026 (charte commune) ». |
 | Contact | En ligne. Photo de réunion depuis la v7 (branche `feat/v7-finitions`). Voir « État du site au 17/11/2026 (v7) ». |
-| Mentions légales, Confidentialité, Cookies | En ligne, **à faire relire par un juriste**. Mentions légales en cours de mise à jour (encadré). Confidentialité et Cookies réécrites en v2 pour la mesure d'audience avec accord (M-59), **à valider**. |
+| Mentions légales, Confidentialité, Cookies | En ligne, **à faire relire par un juriste**. Mentions légales complétées le 31/12/2026 (siège donné par Marwan, société en cours de création, hébergeur ; plus d'encadré), voir « État du site au 31/12/2026 ». Confidentialité et Cookies réécrites en v2 pour la mesure d'audience avec accord (M-59), **à valider**. |
 
 ## Page d'attente (01/12/2026, demande de Marwan, branche `feat/coming-soon`)
 
@@ -590,3 +590,10 @@ Demandes de Marwan du 15/12/2026, brief de Maestro (ce brief vaut validation des
 - Page `/connect`, « Pour les particuliers » : « Suivre les cours de votre enfant, suivre une demande » remplace « Prendre un rendez-vous, suivre une demande » (texte donné par Maestro ; EN « Follow your child's lessons, follow a request », AR « متابعة دروس طفلك أو متابعة طلب », traductions à relire).
 - Zayn : « L'école en ligne, de la 4e année à la 3e, pour les élèves de Djibouti. » (EN « from 4e année to 3e », AR « من السنة الرابعة (4e année) إلى السنة الثالثة (3e) », à relire). Décision de Marwan du 22/12/2026 : le CM1 s'appelle 4e année ; remplace « du CM1 à la 3e ».
 - Texte de remplacement de l'image de Solutions : il décrit maintenant ce qu'elle montre (des cubes reliés à trois pictogrammes), dans les trois langues.
+
+## État du site au 31/12/2026 (mentions légales, branche `chore/mentions-legales-completes`, à relire avant fusion)
+
+- Siège donné par Marwan le 31/12/2026 : « Plateau du Marabout, Djibouti ». L'encadré « Page en cours de mise à jour » disparaît ; à sa place, trois sections : Éditeur (« en cours de création » tant que la société n'est pas immatriculée), Directeur de la publication, Hébergement (IONOS SARL, adresse et téléphone).
+- Confidentialité : adresse du responsable ; réclamation auprès de la commission que le Code du numérique de Djibouti crée, « dès qu'elle est installée », de la CNIL en France, et de la justice à tout moment.
+- En arabe, « Directeur de la publication » se dit « المسؤول عن الموقع » : « مدير النشر » porterait le nom de la rubrique Édition, que le site réduit ne nomme pas. Arabe à relire.
+- À ajouter le jour de l'immatriculation : capital, numéro au registre du commerce, numéro d'identification fiscale.

@@ -399,20 +399,37 @@ return [
     // Pages légales : A FAIRE RELIRE PAR UN JURISTE.
     'legal' => [
         'eyebrow' => 'Legal information',
-        'updated' => 'Last updated: 27 December 2026',
+        'updated' => 'Last updated: 31 December 2026',
         'mentions' => [
             'title' => 'Legal notice',
             'intro' => 'Information about the publisher and the host of the noorwan.com website.',
-            'notice' => [
-                'title' => 'Page being updated',
-                'text' => 'The full legal information will be published soon. What is known to date:',
-                'list' => [
-                    'Website published by Noorwan SARL.',
-                    'Contact: contact@noorwan.com',
-                    'Hosting: IONOS server.',
-                ],
-            ],
             'sections' => [
+                [
+                    'title' => 'Publisher',
+                    'body' => [
+                        'This website is published by:',
+                        [
+                            'list' => [
+                                'Noorwan SARL, a limited liability company under the law of Djibouti, being set up;',
+                                'Registered office: Plateau du Marabout, Djibouti;',
+                                'Contact: contact@noorwan.com',
+                            ],
+                        ],
+                        'The share capital, the trade register number and the tax identification number will be written here as soon as the company is registered.',
+                    ],
+                ],
+                [
+                    'title' => 'Publication director',
+                    'body' => [
+                        'The manager of Noorwan SARL, who can be reached at contact@noorwan.com.',
+                    ],
+                ],
+                [
+                    'title' => 'Hosting',
+                    'body' => [
+                        'IONOS SARL, 7 place de la Gare, 57200 Sarreguemines, France. Telephone: +33 9 70 80 89 11.',
+                    ],
+                ],
                 [
                     'title' => 'Intellectual property',
                     'body' => [
@@ -440,7 +457,7 @@ return [
                 [
                     'title' => 'Data controller',
                     'body' => [
-                        'The data controller is Noorwan SARL, publisher of the noorwan.com website.',
+                        'The data controller is Noorwan SARL, a company being set up, Plateau du Marabout, Djibouti, publisher of the noorwan.com website.',
                         'For any question about your data: contact@noorwan.com, or the form on the Contact page.',
                     ],
                 ],
@@ -509,7 +526,7 @@ return [
                     'title' => 'Your rights',
                     'body' => [
                         'You have the right to access, rectify, erase, restrict, object to the processing of and port your data. To exercise these rights, use the contact details given above; proof of identity may be requested if there is any doubt.',
-                        'If you believe your rights are not respected, you can lodge a complaint with the competent data protection authority (in France, the CNIL).',
+                        'If you believe your rights are not respected, you can refer the matter to the National Commission for the Protection of Personal Data, created by the Digital Code of Djibouti, as soon as it is in place (in France, the CNIL), and to the courts at any time.',
                     ],
                 ],
                 [
